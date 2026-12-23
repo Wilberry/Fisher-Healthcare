@@ -1,3 +1,4 @@
+import { readJsonText, bodyErrorStatus, bodyErrorMessage } from '@fisher/auth';
 import { NextResponse, type NextRequest } from 'next/server';
 import { crossSiteRequest } from '../../../../../../../lib/patient-auth';
 import { patientApi } from '../../../../../../../lib/patient-api';
@@ -8,11 +9,10 @@ export async function POST(req:NextRequest,{params}:{
  const {id,action}=await params;
  if(!uuid.test(id) || !['cancel','reschedule','reconcile'].includes(action))
   return NextResponse.json({error:'Not found'},{status:404});
- if(Number(req.headers.get('content-length')??0)>1000)return NextResponse.json({error:'Request too large'},{status:413});
  let body:unknown={};
- try{const raw=await req.text();if(raw.length>1000)throw Error();
+ try{const raw=await readJsonText(req,1000);
   if(raw.length)body=JSON.parse(raw) as unknown;
- }catch{return NextResponse.json({error:'Invalid request'},{status:400});}
+ }catch(error){return NextResponse.json({error:bodyErrorMessage(error)},{status:bodyErrorStatus(error)});}
  if(!body||typeof body!=='object'||Array.isArray(body))return NextResponse.json({error:'Invalid request'},{status:400});
  const payload=body as Record<string,unknown>;
  const key=req.headers.get('idempotency-key')??undefined;

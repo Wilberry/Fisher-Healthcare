@@ -3,9 +3,12 @@ import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './module';
 import { HttpErrorFilter } from './http-error.filter';
+import { securityHeaders } from './security-headers';
 
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule, { bodyParser: true, rawBody: true });
+  app.getHttpAdapter().getInstance().disable('x-powered-by');
+  app.use(securityHeaders);
   app.setGlobalPrefix('api/v1');
   app.useGlobalFilters(new HttpErrorFilter());
   app.enableShutdownHooks();

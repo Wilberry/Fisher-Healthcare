@@ -1,3 +1,4 @@
+import { readBoundedBytes } from '@fisher/auth';
 import {readSession} from '../../../../../../lib/patient-auth';
 export const dynamic='force-dynamic';
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
@@ -20,13 +21,11 @@ export async function GET(_request:Request,{params}:{params:Promise<{id:string}>
   const target=new URL('/api/v1/results/'+id+'/document',api);
   const res=await fetch(target,{method:'GET',
     headers:{authorization:'Bearer '+session.accessToken},
-    cache:'no-store',signal:AbortSignal.timeout(10000)});
+    redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)});
   if(res.status===401)return unavailable(401);
   if(!res.ok||res.headers.get('content-type')?.split(';')[0]!=='application/pdf')
     return unavailable(res.status===503?503:404);
-  const size=Number(res.headers.get('content-length')||'0');
-  if(!Number.isSafeInteger(size)||size>2*1024*1024)return unavailable(503);
-  const bytes=await res.arrayBuffer();
+  const bytes=await readBoundedBytes(res,2*1024*1024);
   if(bytes.byteLength<1||bytes.byteLength>2*1024*1024)return unavailable(503);
   return new Response(bytes,{status:200,headers:{
     'content-type':'application/pdf','cache-control':'private, no-store',

@@ -1,3 +1,4 @@
+import { readJsonText, bodyErrorStatus, bodyErrorMessage } from '@fisher/auth';
 import { createCipheriv,createDecipheriv,createHash,createHmac,randomBytes } from 'node:crypto';
 import { cookies } from 'next/headers';
 export type StaffSession={type:'session';accessToken:string;subject:string;expires:number};
@@ -136,7 +137,7 @@ export async function verifyActiveStaff(accessToken:string,api:string):Promise<s
   let values:Response[];
   try {
     values=await Promise.all(urls.map(path=>fetch(new URL(path,api),{
-      headers:auth,cache:'no-store',signal:AbortSignal.timeout(8000)
+      headers:auth,redirect:'error',cache:'no-store',signal:AbortSignal.timeout(8000)
     })));
   } catch {throw new StaffSessionError('service_unavailable');}
   if(values.some(v=>v.status===401))throw new StaffSessionError('reauth_required');
@@ -165,7 +166,7 @@ export async function exchangeCode(code:string,pending:Pending):Promise<StaffSes
   if(secret)params.set('client_secret',secret);
   const exchanged=await fetch(config.token,{
     method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},
-    body:params,cache:'no-store',signal:AbortSignal.timeout(10000)
+    body:params,redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)
   });
   if(!exchanged.ok)throw new Error('Staff token exchange failed');
   const raw:unknown=await exchanged.json();
@@ -197,7 +198,7 @@ export async function staffApi(path:string){
       throw new StaffSessionError('access_denied');
     const url=new URL('/api/v1/'+path,cfg.api);
     const response=await fetch(url,{headers:{authorization:'Bearer '+session.accessToken},
-      cache:'no-store',signal:AbortSignal.timeout(8000)});
+      redirect:'error',cache:'no-store',signal:AbortSignal.timeout(8000)});
     if(response.status===401)return absent('reauth_required',false);
     if(response.status===403)return absent('access_denied',true);
     if(!response.ok)return absent('service_unavailable',true);
@@ -231,7 +232,7 @@ export async function staffAssignmentDetail(id:string):Promise<{
     if(subject!==session.subject)throw new Error('Session principal mismatch');
     const url=new URL('/api/v1/field/assignments/'+id,cfg.api);
     const response=await fetch(url,{headers:{authorization:'Bearer '+session.accessToken},
-      cache:'no-store',signal:AbortSignal.timeout(8000)});
+      redirect:'error',cache:'no-store',signal:AbortSignal.timeout(8000)});
     if(!response.ok)return {authorized:false,assignment:null};
     const raw:unknown=await response.json();
     if(!raw||typeof raw!=='object'||!('data' in raw)||
@@ -283,12 +284,11 @@ export async function forwardFieldAction(request:Request,path:string):Promise<Re
   if(!cfg)return reject(503,'Staff service unavailable');
   let raw:string;
   try{
-    raw=await request.text();
-    if(Buffer.byteLength(raw,'utf8')>16384)return reject(413,'Payload too large');
+    raw=await readJsonText(request,16384);
     const parsed:unknown=JSON.parse(raw);
     if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))
       return reject(400,'Invalid field action');
-  }catch{return reject(400,'Invalid JSON');}
+  }catch(error){return reject(bodyErrorStatus(error),bodyErrorMessage(error));}
   try{
     const subject=await verifyActiveStaff(session.accessToken,cfg.api);
     if(subject!==session.subject)return reject(401,'Staff identity changed');
@@ -296,7 +296,7 @@ export async function forwardFieldAction(request:Request,path:string):Promise<Re
       method:'POST',headers:{
         authorization:'Bearer '+session.accessToken,
         'content-type':'application/json'
-      },body:raw,cache:'no-store',signal:AbortSignal.timeout(10000)
+      },body:raw,redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)
     });
     if(!result.ok){
       const status=[400,401,403,404,409,413,422,503].includes(result.status)?
@@ -334,7 +334,7 @@ export async function staffCourierHandoff(id:string):Promise<{
     if(principal!==session.subject)return denied;
     const response=await fetch(new URL('/api/v1/field/handoff-offers/'+id.toLowerCase(),cfg.api),{
       headers:{authorization:'Bearer '+session.accessToken},
-      cache:'no-store',signal:AbortSignal.timeout(8000)
+      redirect:'error',cache:'no-store',signal:AbortSignal.timeout(8000)
     });
     if(!response.ok)return denied;
     const raw:unknown=await response.json();

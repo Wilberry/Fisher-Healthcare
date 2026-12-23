@@ -1,4 +1,5 @@
 import 'server-only';
+import { rejectsCrossOrigin, secureLocalReturn, verifiedOrigin } from '@fisher/auth';
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
 import { cookies } from 'next/headers';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
@@ -6,8 +7,7 @@ import { createRemoteJWKSet, jwtVerify } from 'jose';
 type Pending = { type:'pending'; state:string; nonce:string; verifier:string; next:string; expires:number };
 export type PatientSession = { type:'session'; accessToken:string; subject:string; expires:number };
 type Sealed = Pending|PatientSession;
-const prefix=process.env.NODE_ENV==='production'?'__Host-':'';
-const PENDING=prefix+'fisher_oidc_pending', SESSION=prefix+'fisher_patient_session';
+const prefix=()=>process.env.NODE_ENV==='production'?'__Host-':'';
 const context=Buffer.from('fisher.patient.web.session.v1');
 const unix=()=>Math.floor(Date.now()/1000);
 
@@ -25,16 +25,16 @@ export function loginConfig(){
  catch{return null;}
  const local=process.env.NODE_ENV!=='production' &&
   process.env.FISHER_AUTH_ALLOW_LOOPBACK_HTTP==='synthetic-only';
- if(urls.some(u=>u.protocol!=='https:' &&
-  !(local && u.protocol==='http:' && ['127.0.0.1','localhost'].includes(u.hostname))))
+ if(urls.some(u=>u.username||u.password||u.hash||(u.protocol!=='https:' &&
+  !(local && u.protocol==='http:' && ['127.0.0.1','localhost'].includes(u.hostname)))))
   return null;
- const configuredOrigin=process.env.FISHER_WEB_ORIGIN;
+ const configuredOrigin=verifiedOrigin(process.env.FISHER_WEB_ORIGIN,local);
  if(!configuredOrigin)return null;
  try{
-  if(new URL(redirectUri).origin!==new URL(configuredOrigin).origin||
-   new URL(redirectUri).pathname!=='/auth/callback')return null;
+  if(new URL(redirectUri).origin!==configuredOrigin.origin||
+   new URL(redirectUri).pathname!=='/auth/callback'||new URL(redirectUri).search)return null;
  }catch{return null;}
- return {issuer,jwks,audience,clientId,authorization,token,redirectUri,origin:configuredOrigin};
+ return {issuer,jwks,audience,clientId,authorization,token,redirectUri,origin:configuredOrigin.origin};
 }
 function secret():Buffer{
  const encoded=process.env.FISHER_WEB_SESSION_KEY;
@@ -78,11 +78,9 @@ export function unseal(raw:string|undefined):Sealed|null{
   return null;
  }catch{return null;}
 }
-export function cookieNames(){return {pending:PENDING,session:SESSION};}
+export function cookieNames(){return {pending:prefix()+'fisher_oidc_pending',session:prefix()+'fisher_patient_session'};}
 export function safeLocalRedirect(value:string|null|undefined):string{
- if(!value || !value.startsWith('/')||value.startsWith('//')||value.includes('\\')||
-  [...value].some(char=>char.charCodeAt(0)<32))return '/account';
- return value.slice(0,300);
+ return secureLocalReturn(value,'/account');
 }
 export function makePending(next:string):Pending{
  return {type:'pending',state:randomBytes(32).toString('base64url'),
@@ -98,7 +96,7 @@ export function authCookieOptions(maxAge:number){
 }
 export async function readSession():Promise<PatientSession|null>{
  const store=await cookies();
- const payload=unseal(store.get(SESSION)?.value);
+ const payload=unseal(store.get(cookieNames().session)?.value);
  return payload?.type==='session'?payload:null;
 }
 export async function exchangeCode(code:string,pending:Pending):Promise<PatientSession>{
@@ -108,7 +106,7 @@ export async function exchangeCode(code:string,pending:Pending):Promise<PatientS
   redirect_uri:config.redirectUri,client_id:config.clientId,code_verifier:pending.verifier});
  if(process.env.FISHER_OIDC_CLIENT_SECRET)req.set('client_secret',process.env.FISHER_OIDC_CLIENT_SECRET);
  const result=await fetch(config.token,{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},
-  body:req,cache:'no-store',signal:AbortSignal.timeout(10000)});
+  body:req,redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)});
  if(!result.ok)throw new Error('OIDC token exchange rejected');
  const body:unknown=await result.json();
  if(!body || typeof body!=='object')throw new Error('Invalid OIDC token response');
@@ -116,29 +114,28 @@ export async function exchangeCode(code:string,pending:Pending):Promise<PatientS
  if(typeof response.id_token!=='string'||typeof response.access_token!=='string'||
    response.token_type!=='Bearer')throw new Error('OIDC response missing required tokens');
  const jwks=createRemoteJWKSet(new URL(config.jwks));
- const options={issuer:config.issuer,algorithms:['RS256','ES256']};
+ const options={issuer:config.issuer,algorithms:['RS256','ES256'],maxTokenAge:'1h',clockTolerance:5};
  const id=await jwtVerify(response.id_token,jwks,{...options,audience:config.clientId});
  const access=await jwtVerify(response.access_token,jwks,{...options,audience:config.audience});
  if(id.payload.nonce!==pending.nonce || !id.payload.sub || id.payload.sub!==access.payload.sub ||
   typeof access.payload.exp!=='number' || typeof access.payload.iat!=='number' ||
-  access.payload.exp-access.payload.iat>3600 || access.payload.exp<=unix()+20)
+  access.payload.exp<=access.payload.iat || access.payload.exp-access.payload.iat>3600 || access.payload.exp<=unix()+20)
   throw new Error('OIDC signed claims invalid');
  return {type:'session',accessToken:response.access_token,subject:id.payload.sub,
   expires:Math.min(access.payload.exp,unix()+3600)};
 }
 export function crossSiteRequest(request:Request):boolean{
- const origin=request.headers.get('origin');
- return !origin || origin!==new URL(request.url).origin;
+ const local=process.env.NODE_ENV!=='production'&&process.env.FISHER_AUTH_ALLOW_LOOPBACK_HTTP==='synthetic-only';
+ return rejectsCrossOrigin(request,process.env.FISHER_WEB_ORIGIN,local);
 }
 
 export async function provisionPatientAccount(accessToken:string):Promise<void>{
  const root=process.env.FISHER_API_SERVER_URL;
  if(!root)throw new Error('API server unavailable');
- const base=new URL(root);
- if(!['http:','https:'].includes(base.protocol))throw new Error('API URL invalid');
- if(process.env.NODE_ENV==='production' && base.protocol!=='https:')throw new Error('Secure API required');
+ const base=verifiedOrigin(root,process.env.NODE_ENV!=='production');
+ if(!base)throw new Error('Secure API required');
  const url=new URL('/api/v1/me/bootstrap',base);
  const result=await fetch(url,{method:'POST',headers:{authorization:'Bearer '+accessToken},
-  cache:'no-store',signal:AbortSignal.timeout(8000)});
+  redirect:'error',cache:'no-store',signal:AbortSignal.timeout(8000)});
  if(!result.ok)throw new Error('Patient account provisioning unavailable');
 }

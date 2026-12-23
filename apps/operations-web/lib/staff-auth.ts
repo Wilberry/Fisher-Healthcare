@@ -137,7 +137,7 @@ export async function verifyActiveStaff(accessToken:string,api:string):Promise<s
   let values:Response[];
   try {
     values=await Promise.all(urls.map(path=>fetch(new URL(path,api),{
-      headers:auth,cache:'no-store',signal:AbortSignal.timeout(8000)
+      headers:auth,redirect:'error',cache:'no-store',signal:AbortSignal.timeout(8000)
     })));
   } catch {throw new StaffSessionError('service_unavailable');}
   if(values.some(v=>v.status===401))throw new StaffSessionError('reauth_required');
@@ -166,7 +166,7 @@ export async function exchangeCode(code:string,pending:Pending):Promise<StaffSes
   if(secret)params.set('client_secret',secret);
   const exchanged=await fetch(config.token,{
     method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},
-    body:params,cache:'no-store',signal:AbortSignal.timeout(10000)
+    body:params,redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)
   });
   if(!exchanged.ok)throw new Error('Staff token exchange failed');
   const raw:unknown=await exchanged.json();
@@ -200,7 +200,7 @@ export async function staffApi(path:string){
       throw new StaffSessionError('access_denied');
     const url=new URL('/api/v1/'+path,cfg.api);
     const response=await fetch(url,{headers:{authorization:'Bearer '+session.accessToken},
-      cache:'no-store',signal:AbortSignal.timeout(8000)});
+      redirect:'error',cache:'no-store',signal:AbortSignal.timeout(8000)});
     if(response.status===401)return absent('reauth_required',false);
     if(response.status===403)return absent('access_denied',true);
     if(!response.ok)return absent('service_unavailable',true);
@@ -237,7 +237,7 @@ export async function staffManifestDetail(id:string):Promise<{
     if(subject!==session.subject)return denied;
     const url=new URL('/api/v1/ops/lab-manifests/'+id.toLowerCase(),cfg.api);
     const res=await fetch(url,{headers:{authorization:'Bearer '+session.accessToken},
-      cache:'no-store',signal:AbortSignal.timeout(8000)});
+      redirect:'error',cache:'no-store',signal:AbortSignal.timeout(8000)});
     if(!res.ok)return denied;
     const raw:unknown=await res.json();
     if(!raw||typeof raw!=='object'||!('data' in raw)||!raw.data||

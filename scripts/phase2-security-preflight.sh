@@ -14,12 +14,15 @@ command -v pnpm >/dev/null || { echo "ERROR: pnpm is unavailable" >&2; exit 2; }
 node - <<'NODE'
 const fs = require('node:fs');
 const root = require('./package.json');
-const required = { multer:'2.4.0', lodash:'4.18.1', 'js-yaml':'4.3.2', postcss:'8.5.18' };
-for(const [name,version] of Object.entries(required)){
- if(root.pnpm?.overrides?.[name] !== version){
-  console.error('ERROR: Missing pnpm 9 root security override for '+name+'@'+version);
+const required = ['multer','lodash','js-yaml','postcss','vite','qs','file-type','path-to-regexp@8','cross-spawn@7','semver@6','semver@7'];
+for(const name of required){
+ if(!root.pnpm?.overrides?.[name]){
+  console.error('ERROR: Missing pnpm 9 root security override for '+name);
   process.exitCode=2;
  }
+}
+if(root.pnpm?.auditConfig?.ignoreCves?.length||root.pnpm?.auditConfig?.ignoreGhsas?.length){
+ console.error('ERROR: Audit exclusions require separately reviewed disposition');process.exitCode=2;
 }
 if(/^overrides:/m.test(fs.readFileSync('pnpm-workspace.yaml','utf8'))){
  console.error('ERROR: Duplicate workspace override configuration requires review');
@@ -61,14 +64,14 @@ fi
 
 PRODUCTION=PASS
 COMPLETE=PASS
-if pnpm audit --prod --audit-level high > "$LOG_DIR/02-production-audit.log" 2>&1; then
- echo "PASS: production dependency audit (high threshold)"
+if pnpm audit --prod --audit-level low > "$LOG_DIR/02-production-audit.log" 2>&1; then
+ echo "PASS: production dependency audit (all reported severities)"
 else
  PRODUCTION=FAIL
  echo "FAIL: production dependency audit — inspect 02-production-audit.log"
 fi
-if pnpm audit --audit-level high > "$LOG_DIR/03-full-audit.log" 2>&1; then
- echo "PASS: full dependency audit (high threshold)"
+if pnpm audit --audit-level low > "$LOG_DIR/03-full-audit.log" 2>&1; then
+ echo "PASS: full dependency audit (all reported severities)"
 else
  COMPLETE=FAIL
  echo "FAIL: full dependency audit — inspect 03-full-audit.log"

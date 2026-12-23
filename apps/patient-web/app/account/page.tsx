@@ -3,13 +3,16 @@ import { Card, Notice, SiteShell, PageIntro } from '@fisher/ui';
 import { patientAccountData } from '../../lib/patient-api';
 import { naira } from '../../lib/public-api';
 import { RevokePatient } from './revoke-patient';
+import { PatientSignOutSignal } from '../../components/patient-session-boundary';
 export const dynamic='force-dynamic';
-export default async function AccountPage(){
+export default async function AccountPage({searchParams}:{searchParams:Promise<{auth?:string|string[]}>}){
  const account=await patientAccountData();
+ const signedOut=!account.signedIn&&(await searchParams).auth==='signed_out';
  return <SiteShell subtitle="Patient and family account" navigation={[
   {href:'/',label:'Home'},{href:'/tests',label:'Diagnostic tests'},{href:'/book',label:'Plan a booking'},{href:'/support',label:'Support'}
  ]}>
   <section className="fisher-section"><div className="fisher-container">
+   {signedOut&&<PatientSignOutSignal/>}
    <PageIntro eyebrow="Private patient portal" title="Your account"
     actions={account.signedIn?<form method="post" action="/auth/logout"><button type="submit" className="fisher-button fisher-button--secondary">Sign out</button></form>:undefined}/>
    {!account.signedIn?<div>

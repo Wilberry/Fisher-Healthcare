@@ -1,4 +1,5 @@
 import 'server-only';
+import { verifiedOrigin } from '@fisher/auth';
 import { readSession } from './patient-auth';
 type Item=Record<string,unknown>;
 export type PatientRecord={id:string;display_name:string;relationship:string;can_book:boolean;verified:boolean};
@@ -11,16 +12,15 @@ export async function patientApi(path:string,method:'GET'|'POST'='GET',body?:unk
  const root=process.env.FISHER_API_SERVER_URL;
  if(!root)return {ok:false as const,status:503 as number,data:null as unknown};
  try {
-  const origin=new URL(root);
-  if(!['https:','http:'].includes(origin.protocol))throw new Error('API URL invalid');
-  if(process.env.NODE_ENV==='production'&&origin.protocol!=='https:')throw new Error('Insecure API URL');
+  const origin=verifiedOrigin(root,process.env.NODE_ENV!=='production');
+  if(!origin)throw new Error('API URL invalid');
   const url=new URL('/api/v1/'+path,origin);
   if(url.origin!==origin.origin)throw new Error('Unexpected API origin');
   const headers:Record<string,string>={authorization:'Bearer '+session.accessToken};
   if(body!==undefined)headers['content-type']='application/json';
   if(key)headers['idempotency-key']=key;
   const result=await fetch(url,{method,headers,...(body!==undefined?{body:JSON.stringify(body)}:{}),
-   cache:'no-store',signal:AbortSignal.timeout(8000)});
+   redirect:'error',cache:'no-store',signal:AbortSignal.timeout(8000)});
   const data:unknown=await result.json().catch(()=>null);
   return {ok:result.ok,status:result.status,data};
  }catch{return {ok:false as const,status:503,data:null as unknown};}

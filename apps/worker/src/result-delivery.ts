@@ -122,7 +122,7 @@ export async function dispatchResultEmail(pool:Pool,send:typeof fetch=fetch):Pro
         subject:'Your Fisher Clinical Care account has an update',
         text:'A secure update is available. Sign in to your Fisher Clinical Care account to view information you are permitted to access: '+config.portal+
           '/account/results . This message contains no medical information.'}),
-      signal:AbortSignal.timeout(10000)
+      redirect:'error',signal:AbortSignal.timeout(10000)
     });
     if(!reply.ok)throw new Error('Result notification rejected');
     const body:unknown=await reply.json();

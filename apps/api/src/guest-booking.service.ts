@@ -73,7 +73,7 @@ export class GuestBookingService implements OnModuleDestroy {
     body:JSON.stringify({from:cfg.from,to:[email],subject:'Fisher Clinical Care guest request verification',
      text:'Your synthetic Fisher Clinical Care guest request verification code is '+code+
       '. This code expires in 10 minutes. Do not share this code. No appointment is reserved.'}),
-    signal:AbortSignal.timeout(10000)
+    redirect:'error',signal:AbortSignal.timeout(10000)
    });
    const data:unknown=response.ok?await response.json():null;
    accepted=Boolean(data&&typeof data==='object'&&'id' in data&&typeof data.id==='string');

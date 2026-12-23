@@ -1,3 +1,4 @@
+import { readJsonText, bodyErrorStatus, bodyErrorMessage } from '@fisher/auth';
 import {crossSiteRequest} from '../../../../../../lib/patient-auth';
 import {patientApi} from '../../../../../../lib/patient-api';
 import {parsePhysicalCopyRequest} from '../../../../../../lib/physical-copy-input';
@@ -6,12 +7,9 @@ export async function POST(request:Request,{params}:{params:Promise<{id:string}>
  if(crossSiteRequest(request))return Response.json({error:'Invalid request origin'},{status:403});
  const {id}=await params;
  if(!uuid.test(id))return Response.json({error:'Invalid patient ID'},{status:400});
- if(request.headers.get('content-type')?.split(';')[0]!=='application/json')
-   return Response.json({error:'JSON required'},{status:415});
- const text=await request.text().catch(()=>null);
- if(!text||text.length>512)return Response.json({error:'Invalid request'},{status:400});
  let raw:unknown;
- try{raw=JSON.parse(text);}catch{return Response.json({error:'Invalid JSON'},{status:400});}
+ try{raw=JSON.parse(await readJsonText(request,512));}
+ catch(error){return Response.json({error:bodyErrorMessage(error)},{status:bodyErrorStatus(error)});}
  const value=parsePhysicalCopyRequest(raw);
  if(!value)return Response.json({error:'Invalid request'},{status:400});
  const result=await patientApi('patients/'+id+'/physical-copies','POST',value);

@@ -35,7 +35,7 @@ export class PaymentService implements OnModuleDestroy {
  }
  private async requestProvider(url:string,opts:RequestInit){
   let response:Response;
-  try{response=await fetch(url,{...opts,signal:AbortSignal.timeout(10000)});}
+  try{response=await fetch(url,{...opts,redirect:'error',signal:AbortSignal.timeout(10000)});}
   catch{throw new ServiceUnavailableException('Payment provider unavailable');}
   if(!response.ok)throw new ServiceUnavailableException('Payment provider rejected request');
   try{return await response.json() as unknown;}
