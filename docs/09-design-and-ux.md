@@ -2,7 +2,7 @@
 
 ## 1. Product experience
 
-Trustworthy, accessible, mobile-first, calm and direct. Branding uses the approved Fisher Healthcare logo assets when supplied; previous design concepts and placeholder logo are not implementation dependencies. UI is developed directly in code.
+Trustworthy, accessible, mobile-first, calm and direct. The approved Fisher Clinical Care emblem is traced from the supplied teal-and-navy logo, with the corrected brand name rendered as accessible live text. The shared navigation, receipt, browser/field icons and route-loading component use the same emblem. The loading motion is applied only to real pending routes and respects reduced-motion preferences. UI is developed directly in code.
 
 ## 2. Patient public navigation
 

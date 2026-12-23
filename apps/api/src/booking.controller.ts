@@ -1,5 +1,5 @@
 import { BadRequestException, Body, Controller, Get, Headers, Param, ParseUUIDPipe, Post, Query, Req, UseGuards } from '@nestjs/common';
-import { ApiBearerAuth, ApiUnauthorizedResponse } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiQuery, ApiUnauthorizedResponse } from '@nestjs/swagger';
 import { availabilitySearchInput, bookingDraftInput, bookingCommitInput, bookingQuoteInput, rescheduleInput } from '@fisher/contracts';
 import { BookingService } from './booking.service';
 import { PublicRateLimitService } from './public-rate-limit.service';
@@ -13,7 +13,7 @@ function parse<T>(schema:{safeParse(v:unknown):{success:boolean;data?:T}},v:unkn
 @Controller()
 export class BookingPublicController {
  constructor(private readonly bookings:BookingService,private readonly rate:PublicRateLimitService){}
- @Get('catalog/tests') catalogue(@Query('search') search?:unknown){return this.bookings.catalogue(search);}
+ @Get('catalog/tests') @ApiQuery({name:'search',required:false,type:String}) catalogue(@Query('search') search?:unknown){return this.bookings.catalogue(search);}
  @Get('catalog/labs') labs(){return this.bookings.labs();}
  @Get('catalog/tests/:id') test(@Param('id',ParseUUIDPipe) id:string){return this.bookings.testDetails(id);}
  @Get('service-zones') zones(){return this.bookings.zones();}

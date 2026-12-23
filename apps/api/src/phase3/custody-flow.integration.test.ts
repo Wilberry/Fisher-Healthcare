@@ -167,7 +167,7 @@ suite.sequential('Phase 3 full custody workflow (disposable PostgreSQL only)', (
       const info = await assignments.list(subs.collector, assignmentId);
       expect(info.data.specimens).toHaveLength(2);
       expect(info.data.specimens.every((item: Record<string,unknown>) =>
-        !Object.hasOwn(item,'barcode'))).toBe(true);
+        !Object.hasOwn(item,'barcode')&&item.label_verified===false)).toBe(true);
     } finally { await assignments.onModuleDestroy(); }
     await expect(dispatch.assign(identity(subs.dispatcher),ids.competingOrder,ids.collectorStaff,ids.shift))
       .rejects.toThrow('Staff shift not eligible');
@@ -198,6 +198,12 @@ suite.sequential('Phase 3 full custody workflow (disposable PostgreSQL only)', (
       expect((await labels.verify(identity(subs.collector),specimenId,{
         eventId:labelKey,observedBarcode:barcode,expectedVersion:0
       })).data.replayed).toBe(true);
+      const current=new Phase3FieldAssignmentsService();
+      try{
+        const detail=await current.list(subs.collector,assignmentId);
+        expect(detail.data.specimens.find((item:Record<string,unknown>)=>item.id===specimenId).label_verified).toBe(true);
+        expect(detail.data.specimens.every((item:Record<string,unknown>)=>!Object.hasOwn(item,'barcode'))).toBe(true);
+      }finally{await current.onModuleDestroy();}
       const collectionEvent=randomUUID();
       collectionReceipts.set(specimenId,{labelKey,barcode,collectionEvent});
       expect((await custody.apply(identity(subs.collector),specimenId,
@@ -307,9 +313,21 @@ suite.sequential('Phase 3 full custody workflow (disposable PostgreSQL only)', (
       "INSERT INTO payments(order_id,provider_reference,amount_kobo,status) " +
       "VALUES($1,$3,0,'paid'),($2,$4,0,'paid')",
       [firstOrder,secondOrder,'syn-concurrent-'+randomUUID(),'syn-concurrent-'+randomUUID()]);
+    // Ordinary paid bookings have no seeded clinical records. Dispatch needs
+    // explicitly supplied test kit labels before creating the assignment.
+    await expect(dispatch.assign(identity(subs.dispatcher),firstOrder,workerStaff,workerShift))
+      .rejects.toThrow('SPECIMEN_PLAN_REQUIRED');
+    await expect(dispatch.assign(identity(subs.dispatcher),firstOrder,workerStaff,workerShift,['real-field-label']))
+      .rejects.toThrow('Supply distinct synthetic specimen label IDs');
+    await expect(dispatch.assign(identity(subs.dispatcher),firstOrder,workerStaff,workerShift,['syn-duplicate','syn-duplicate']))
+      .rejects.toThrow('Supply distinct synthetic specimen label IDs');
+    const already=(await pool.query('SELECT barcode FROM specimens WHERE id=$1',[ids.specimenA])).rows[0].barcode as string;
+    await expect(dispatch.assign(identity(subs.dispatcher),firstOrder,workerStaff,workerShift,[already]))
+      .rejects.toThrow('specimen label already exists');
+    const labels=['syn-'+randomUUID(),'syn-'+randomUUID()];
     const outcomes = await Promise.allSettled([
-      dispatch.assign(identity(subs.dispatcher),firstOrder,workerStaff,workerShift),
-      dispatch.assign(identity(subs.dispatcher),secondOrder,workerStaff,workerShift)
+      dispatch.assign(identity(subs.dispatcher),firstOrder,workerStaff,workerShift,[labels[0]!]),
+      dispatch.assign(identity(subs.dispatcher),secondOrder,workerStaff,workerShift,[labels[1]!])
     ]);
     expect(outcomes.filter(outcome => outcome.status === 'fulfilled')).toHaveLength(1);
     expect(outcomes.filter(outcome => outcome.status === 'rejected')).toHaveLength(1);
@@ -317,5 +335,10 @@ suite.sequential('Phase 3 full custody workflow (disposable PostgreSQL only)', (
       'SELECT id FROM phase3_assignments WHERE order_id=ANY($1::uuid[])',
       [[firstOrder,secondOrder]]);
     expect(saved.rowCount).toBe(1);
+    const plan=await pool.query('SELECT order_id,barcode FROM specimens WHERE order_id=ANY($1::uuid[])',[[firstOrder,secondOrder]]);
+    expect(plan.rowCount).toBe(1);
+    expect(labels).toContain(plan.rows[0].barcode);
+    const audit=await pool.query("SELECT 1 FROM audit_events WHERE action='phase3.specimens.planned' AND resource_id=ANY($1::uuid[])",[[firstOrder,secondOrder]]);
+    expect(audit.rowCount).toBe(1);
   });
 });

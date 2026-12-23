@@ -4,3 +4,5 @@ export { Notice, type NoticeProps } from './notice';
 export { TextField, type TextFieldProps } from './text-field';
 export { SiteShell, type SiteShellProps } from './site-shell';
 export { StatusPill, type StatusPillProps } from './status-pill';
+export { BrandMark } from './brand-mark';
+export { BrandedLoading } from './branded-loading';

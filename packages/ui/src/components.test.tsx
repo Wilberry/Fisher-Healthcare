@@ -5,6 +5,7 @@ import { Button } from './button';
 import { TextField } from './text-field';
 import { SiteShell } from './site-shell';
 import { Notice } from './notice';
+import { BrandedLoading } from './branded-loading';
 
 describe('accessible Fisher UI primitives', () => {
   it('defaults buttons to non-submitting type', () => {
@@ -28,6 +29,15 @@ describe('accessible Fisher UI primitives', () => {
     expect(html).toContain('href="#main-content"');
     expect(html).toContain('id="main-content"');
     expect(html).toContain('aria-label="Main navigation"');
+    expect(html).toContain('Fisher Clinical Care home');
+    expect(html).toContain('Clinical Care');
+  });
+  it('renders an accessible shared branded route loading state',()=>{
+    const html=renderToStaticMarkup(createElement(BrandedLoading,{label:'Preparing your workspace'}));
+    expect(html).toContain('role="status"');
+    expect(html).toContain('Clinical Care');
+    expect(html).toContain('fisher-brand-heartbeat');
+    expect(html).toContain('Preparing your workspace');
   });
   it('announces the service pilot notice', () => {
     const html = renderToStaticMarkup(createElement(Notice, {

@@ -254,7 +254,7 @@ export class BookingService implements OnModuleDestroy {
   return {data:r.rows};
  }
  async history(subject:string){
-  const r=await this.db.query(`SELECT DISTINCT o.id,o.status,o.tier,o.total_kobo,o.currency,o.created_at
+  const r=await this.db.query(`SELECT DISTINCT o.id,o.status,o.tier,o.total_kobo,o.currency,o.created_at,o.quote_id
    FROM orders o JOIN patient_relationships rel ON rel.patient_id=o.patient_id
    JOIN users u ON u.id=rel.user_id WHERE u.identity_subject=$1
    AND rel.can_book AND rel.verified_at IS NOT NULL AND rel.revoked_at IS NULL

@@ -16,7 +16,7 @@ export default function Operations() {
     {href:'/dispatch',label:'Dispatch'},{href:'/lab-manifests',label:'Laboratory'},{href:'/results',label:'Results'},{href:'/finance',label:'Finance'}
   ]} primaryAction={{href:'/dispatch',label:'Open workspace'}}>
     <section className="fisher-workspace-hero"><div className="fisher-container fisher-workspace-intro">
-      <div><p className="fisher-eyebrow">Fisher Healthcare · Staff workspace</p><h1 className="fisher-section-title">Healthcare operations, connected.</h1>
+      <div><p className="fisher-eyebrow">Fisher Clinical Care · Staff workspace</p><h1 className="fisher-section-title">Healthcare operations, connected.</h1>
       <p className="fisher-lead">Navigate collection dispatch, specimen custody, laboratory coordination and financial oversight in one workspace.</p>
       <Link href="/dispatch" className="fisher-button fisher-button--primary">Go to dispatch</Link></div>
       <Card className="fisher-workspace-shield"><span className="fisher-eyebrow">Confidential by design</span><h2>Access governance</h2><p>Every protected workstream requires a current staff session and server-side authorization. No patient data or financial metrics appear here.</p>

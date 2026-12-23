@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Notice, SiteShell } from '@fisher/ui';
+import { Notice, SiteShell, StatusPill } from '@fisher/ui';
 import { readSession } from '../../../../lib/patient-auth';
 import { patientApi } from '../../../../lib/patient-api';
 import { naira } from '../../../../lib/public-api';
@@ -13,7 +13,15 @@ export default async function BookingDetail({params}:{params:Promise<{id:string}
  const data=response?.ok && response.data && typeof response.data==='object' &&
   'data' in response.data?response.data.data as Record<string,unknown>:null;
  const canChange=data?.status==='awaiting_payment'&&!data.payment_id&&typeof data.payment_expires_at==='string'&&Date.parse(data.payment_expires_at)>Date.now();
- const canCheckout=canChange&&process.env.FISHER_PHASE2_BOOKING_MODE==='synthetic'&&process.env.FISHER_PHASE2_PAYMENT_MODE==='staging'&&process.env.NODE_ENV!=='production';
+ const checkoutMode=process.env.FISHER_PHASE2_BOOKING_MODE==='synthetic'&&process.env.FISHER_PHASE2_PAYMENT_MODE==='staging'&&process.env.NODE_ENV!=='production';
+ const canCheckout=canChange&&checkoutMode;
+ let resumeUrl:string|null=null;
+ if(checkoutMode&&data?.status==='awaiting_payment'&&data.payment_status==='pending'&&typeof data.payment_id==='string'&&/^[0-9a-f-]{36}$/i.test(data.payment_id)){
+  const latest=await patientApi('payments/'+data.payment_id+'/checkout');
+  if(latest.ok&&latest.data&&typeof latest.data==='object'&&'authorizationUrl' in latest.data&&typeof latest.data.authorizationUrl==='string'){
+   try{const url=new URL(latest.data.authorizationUrl);if(url.origin==='https://checkout.paystack.com'&&!url.username&&!url.password)resumeUrl=url.href;}catch{/* No verified link available. */}
+  }
+ }
  let slots:{id:string;startsAt:string;remaining:number}[]=[];
  if(canChange && data && typeof data.zone_id==='string' && typeof data.lab_id==='string'
    && (data.tier==='regular'||data.tier==='premium')){
@@ -41,19 +49,21 @@ export default async function BookingDetail({params}:{params:Promise<{id:string}
    <h1 className="fisher-section-title">Booking details</h1>
    {!signedIn?<Notice title="Sign-in required">Please sign in again to access your booking records. <Link href={'/sign-in?next='+encodeURIComponent('/account/bookings/'+id)}>Sign in</Link>.</Notice>:
     !data?<Notice title="Booking unavailable">This booking is not found or cannot be accessed with your current permissions.</Notice>:
-    <div className="fisher-quiet-state">
-     <h2>Booking {String(data.id).slice(0,8).toUpperCase()}</h2>
-     <p><strong>Status:</strong> {String(data.status).replaceAll('_',' ')}</p>
-     <p><strong>Service:</strong> {String(data.tier)}</p>
-     <p><strong>Amount:</strong> {typeof data.total_kobo==='number'?naira(data.total_kobo):'Not available'}</p>
+    <div className="fisher-card fisher-detail-card">
+     <div className="fisher-detail-top"><div><p className="fisher-eyebrow">Collection reference</p><h2>Booking {String(data.id).slice(0,8).toUpperCase()}</h2></div>
+      <StatusPill tone={data.status==='confirmed'?'positive':data.status==='awaiting_payment'?'caution':'neutral'}>{String(data.status).replaceAll('_',' ')}</StatusPill></div>
+     <dl className="fisher-detail-list">
+     <div><dt>Service</dt><dd>{data.tier==='premium'?'Premium collection':'Regular collection'}</dd></div>
+     <div><dt>Amount</dt><dd>{typeof data.total_kobo==='number'?naira(data.total_kobo):'Not available'}</dd></div>
      {typeof data.collection_window_start==='string'&&
-      <p><strong>Collection:</strong> {new Date(data.collection_window_start).toLocaleString('en-NG',{timeZone:'Africa/Lagos',dateStyle:'medium',timeStyle:'short'})}</p>}
-     {typeof data.payment_status==='string'&&<p><strong>Payment:</strong> {data.payment_status}</p>}
+      <div><dt>Collection window (Lagos time)</dt><dd>{new Date(data.collection_window_start).toLocaleString('en-NG',{timeZone:'Africa/Lagos',dateStyle:'medium',timeStyle:'short'})}{typeof data.collection_window_end==='string'?' – '+new Date(data.collection_window_end).toLocaleString('en-NG',{timeZone:'Africa/Lagos',dateStyle:'medium',timeStyle:'short'}):''}</dd></div>}
+     {typeof data.payment_status==='string'&&<div><dt>Payment</dt><dd>{data.payment_status.replaceAll('_',' ')}</dd></div>}
      {typeof data.payment_expires_at==='string'&&data.status==='awaiting_payment'&&
-      <p><strong>Payment deadline:</strong> {new Date(data.payment_expires_at).toLocaleString('en-NG',{timeZone:'Africa/Lagos',dateStyle:'medium',timeStyle:'short'})}</p>}
+      <div><dt>Payment deadline (Lagos time)</dt><dd>{new Date(data.payment_expires_at).toLocaleString('en-NG',{timeZone:'Africa/Lagos',dateStyle:'medium',timeStyle:'short'})}</dd></div>}
+     </dl>
      {data.payment_status==='paid'&&
-      <p><Link href={'/account/bookings/'+id+'/receipt'}>View verified payment receipt</Link></p>}
-     <BookingActions id={id} status={String(data.status)} paymentId={typeof data.payment_id==='string'?data.payment_id:null} paymentStatus={typeof data.payment_status==='string'?data.payment_status:null} available={slots} canChange={canChange} canCheckout={canCheckout}/>
+      <p><Link className="fisher-button fisher-button--secondary" href={'/account/bookings/'+id+'/receipt'}>View verified payment receipt</Link></p>}
+     <BookingActions id={id} status={String(data.status)} paymentId={typeof data.payment_id==='string'?data.payment_id:null} paymentStatus={typeof data.payment_status==='string'?data.payment_status:null} available={slots} canChange={canChange} canCheckout={canCheckout} resumeUrl={resumeUrl}/>
      <p>Only verified payments can confirm bookings. Laboratory results are governed by a separate release and permission process.</p>
     </div>}
   </div></section>

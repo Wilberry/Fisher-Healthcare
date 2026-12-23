@@ -178,6 +178,10 @@ suite.sequential('phase 2 synthetic booking and payment PostgreSQL invariants',(
    const repeated=await payments.checkout(winner.sub,winner.bookingId,'synthetic_checkout_key_01');
    expect(repeated.paymentId).toBe(checkout.paymentId);
    expect(repeated.authorizationUrl).toBe(checkout.authorizationUrl);
+   const resumed=await payments.resumeCheckout(winner.sub,checkout.paymentId);
+   expect(resumed).toEqual(checkout);
+   const outsider=winner.sub===one.sub?two.sub:one.sub;
+   await expect(payments.resumeCheckout(outsider,checkout.paymentId)).rejects.toThrow('Checkout cannot be resumed');
    expect(providerFetch.mock.calls.filter(args=>args[0].endsWith('/transaction/initialize'))).toHaveLength(1);
    await expect(payments.checkout(winner.sub,winner.bookingId,'synthetic_another_key_01')).rejects.toThrow();
    const reference=(await pool.query('SELECT provider_reference FROM payments WHERE id=$1',[checkout.paymentId])).rows[0].provider_reference as string;
@@ -191,6 +195,7 @@ suite.sequential('phase 2 synthetic booking and payment PostgreSQL invariants',(
    verifiedAmount=35000;
    await payments.webhook(raw,signature);
    await payments.webhook(raw,signature);
+   await expect(payments.resumeCheckout(winner.sub,checkout.paymentId)).rejects.toThrow('Checkout cannot be resumed');
    const entries=await pool.query('SELECT amount_kobo FROM ledger_entries WHERE transaction_id=$1',[checkout.paymentId]);
    expect(entries.rows.map(r=>r.amount_kobo).sort((a:number,b:number)=>a-b)).toEqual([-35000,35000]);
    const after=await pool.query('SELECT status FROM orders WHERE id=$1',[winner.bookingId]);
@@ -257,6 +262,7 @@ suite.sequential('phase 2 synthetic booking and payment PostgreSQL invariants',(
    const checkout=await payments.checkout(two.sub,order.bookingId,'synthetic_late_checkout_key');
    await pool.query("UPDATE orders SET payment_expires_at=clock_timestamp()-interval '1 second' WHERE id=$1",
     [order.bookingId]);
+   await expect(payments.resumeCheckout(two.sub,checkout.paymentId)).rejects.toThrow('Checkout cannot be resumed');
    const ref=(await pool.query('SELECT provider_reference FROM payments WHERE id=$1',[checkout.paymentId])).rows[0].provider_reference as string;
    const raw=Buffer.from(JSON.stringify({event:'charge.success',data:{reference:ref}}));
    const signature=createHmac('sha512',process.env.PAYSTACK_SECRET_KEY!).update(raw).digest('hex');

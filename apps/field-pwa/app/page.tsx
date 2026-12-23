@@ -4,7 +4,7 @@ import { Card, Notice, SiteShell } from '@fisher/ui';
 export default function Field() {
   return <SiteShell subtitle="Field operations" navigation={[{href:'/visits',label:'Assigned visits'},{href:'/handoffs',label:'Handoffs'}]} primaryAction={{href:'/visits',label:'Open visits'}}>
     <section className="fisher-workspace-hero"><div className="fisher-container fisher-workspace-intro">
-      <div><p className="fisher-eyebrow">Fisher Healthcare · Field team</p><h1 className="fisher-section-title">Care on the move.</h1>
+      <div><p className="fisher-eyebrow">Fisher Clinical Care · Field team</p><h1 className="fisher-section-title">Care on the move.</h1>
       <p className="fisher-lead">A mobile-first workspace for assigned collections, specimen checks and secure handoffs.</p>
       <div className="fisher-workspace-actions"><Link href="/visits" className="fisher-button fisher-button--primary">View assigned visits</Link><Link href="/handoffs" className="fisher-button fisher-button--secondary">Review handoffs</Link></div></div>
       <Card className="fisher-workspace-shield"><p className="fisher-eyebrow">Secure field access</p><h2>Ready for your next assignment</h2><p>Sign in with your assigned staff account to access only the work authorized for you.</p><Notice title="Field operations have not been activated for live care">Clinical workflows remain restricted to approved controlled testing.</Notice></Card>

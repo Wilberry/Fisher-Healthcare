@@ -14,11 +14,11 @@ export default async function FieldVisits() {
     process.env.FISHER_PHASE3_OFFLINE_DEMO_MODE==='synthetic-only';
   return <SiteShell subtitle="Field · Visits" navigation={[{ href: '/', label: 'Overview' }]}>
     <section className="fisher-section"><div className="fisher-container">
-      <p className="fisher-eyebrow">Phase 3 · Collection and custody</p>
+      <p className="fisher-eyebrow">Collection and custody</p>
       <h1 className="fisher-section-title">Field visit workbench</h1>
       <p className="fisher-lead">An assignment-scoped workflow for specimen collection, label checks, exceptions and courier handoffs.</p>
       <p><Link href="/handoffs">Courier handoffs requiring my acknowledgment</Link></p>
-      <Notice title={assignments.authorized ? 'Authorized synthetic field assignments' :
+      <Notice title={assignments.authorized ? 'Authorized field assignments' :
         demo ? 'Synthetic training only' : 'Assigned staff sign-in required'} tone="warning">
         {assignments.authorized&&offlineEnabled&&<OfflineRecoveryPanel/>}
       {assignments.authorized ? 'Assigned work is verified by the API at request time, and operations remain synthetic-only.'
@@ -40,14 +40,14 @@ export default async function FieldVisits() {
       {assignments.authorized ?
         <section className="fisher-section" aria-label="Your assigned visits">
           <h2 className="fisher-section-title">Your assigned visits</h2>
-          {assignments.records.length ? <ul>
+          {assignments.records.length ? <ul className="fisher-visit-list">
             {assignments.records.map((item,index)=>{
               const id=typeof item.id==='string'?item.id:'';
               const status=typeof item.status==='string'?item.status:'';
-              const windowStart=typeof item.collection_window_start==='string'?item.collection_window_start:'';
+              const windowStart=typeof item.collection_window_start==='string'?new Date(item.collection_window_start).toLocaleString('en-NG',{timeZone:'Africa/Lagos',dateStyle:'medium',timeStyle:'short'}):'Unavailable';
               return <li key={id||index}>
                 <strong>{id?<Link href={'/visits/'+id}>Assignment {id.slice(0,8)}</Link>:
-                  'Assignment unavailable'}</strong> · {status} · {windowStart}
+                  'Assignment unavailable'}</strong><StatusPill tone={status==='collecting'?'positive':'neutral'}>{status.replaceAll('_',' ')}</StatusPill><span>{windowStart} (Lagos time)</span>
               </li>;
             })}
           </ul> : <p role="status">No assigned visits are available for this account.</p>}

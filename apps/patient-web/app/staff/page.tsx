@@ -30,7 +30,7 @@ export default async function StaffConsole(){
   {href:'/account',label:'Patient portal'},{href:'/book',label:'Booking planner'}
  ]}>
   <section className="fisher-section"><div className="fisher-container">
-   <h1 className="fisher-section-title">Fisher Healthcare operations</h1>
+   <h1 className="fisher-section-title">Fisher Clinical Care operations</h1>
    <Notice title="Restricted synthetic administration">Every action requires a validated staff bearer token, MFA, current database role and server-side audit. Approvals do not authorize clinical results, live charging, provider refunds or customer messaging.</Notice>
    {!session?<p><Link href="/sign-in?next=%2Fstaff">Sign in using authorized staff identity</Link></p>:
     !permitted?<Notice title="Staff role or MFA required">No operational queue is available to this identity. A patient session is not an operations permission.</Notice>:

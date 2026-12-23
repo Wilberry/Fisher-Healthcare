@@ -70,8 +70,8 @@ export class GuestBookingService implements OnModuleDestroy {
    const response=await fetch('https://api.resend.com/emails',{
     method:'POST',headers:{Authorization:'Bearer '+cfg.key,'Content-Type':'application/json',
      'Idempotency-Key':'fisher-guest-'+id},
-    body:JSON.stringify({from:cfg.from,to:[email],subject:'Fisher Healthcare guest request verification',
-     text:'Your synthetic Fisher Healthcare guest request verification code is '+code+
+    body:JSON.stringify({from:cfg.from,to:[email],subject:'Fisher Clinical Care guest request verification',
+     text:'Your synthetic Fisher Clinical Care guest request verification code is '+code+
       '. This code expires in 10 minutes. Do not share this code. No appointment is reserved.'}),
     signal:AbortSignal.timeout(10000)
    });

@@ -74,7 +74,7 @@ export default function Home() {
 
     <section className="fisher-section fisher-how" id="how-it-works">
       <div className="fisher-container">
-        <div className="fisher-centered-heading"><p className="fisher-eyebrow">Simple from start to finish</p><h2 className="fisher-section-title">How Fisher Healthcare will work</h2>
+        <div className="fisher-centered-heading"><p className="fisher-eyebrow">Simple from start to finish</p><h2 className="fisher-section-title">How Fisher Clinical Care will work</h2>
         <p className="fisher-lead">Three clear steps, from choosing a collection to securely accessing laboratory-validated results.</p></div>
         <div className="fisher-grid fisher-steps">
           {steps.map((step,i) => <Card key={step.title} className="fisher-step-card">

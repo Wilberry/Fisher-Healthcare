@@ -247,3 +247,21 @@
 @media(max-width:460px){.fisher-confirm-summary{padding:16px;align-items:flex-start}.fisher-confirm-summary>div:last-child strong{font-size:1.15rem}}
 
 .fisher-visually-hidden{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+
+.fisher-detail-card{max-width:830px;margin-block:24px}
+.fisher-detail-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.fisher-detail-top h2{margin:6px 0 0}.fisher-detail-top p{margin:0}
+.fisher-detail-list{margin-block:22px;display:grid;gap:0}
+.fisher-detail-list>div{padding:15px 0;display:grid;grid-template-columns:minmax(110px,.8fr) minmax(0,1.2fr);gap:12px;border-top:1px solid var(--fisher-border)}
+.fisher-detail-list dt{color:var(--fisher-muted);font-weight:700}.fisher-detail-list dd{margin:0;color:var(--fisher-navy);font-weight:700;overflow-wrap:anywhere}
+.fisher-detail-card .fisher-booking-actions section{border-top:1px solid var(--fisher-border);padding-top:15px;margin-top:22px}
+.fisher-receipt{max-width:700px;border:1px solid var(--fisher-border);background:#fff;border-radius:24px;overflow:hidden;box-shadow:var(--fisher-shadow);margin-top:25px}
+.fisher-receipt-banner{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;background:var(--fisher-navy);color:white;padding:30px}
+.fisher-receipt-banner h2{color:white;font-size:1.7rem;margin:12px 0 5px}.fisher-receipt-banner p{color:#d5e7e4;margin:0}
+.fisher-receipt-brand{font:800 1.25rem Manrope,sans-serif}.fisher-receipt-brand span{font-size:.88rem;letter-spacing:.05em;color:#8eddd1}
+.fisher-receipt-body{padding:30px}.fisher-receipt-amount{font:800 clamp(2rem,6vw,3rem) Manrope,sans-serif;color:var(--fisher-navy)}
+.fisher-receipt-print{margin-top:8px}.fisher-receipt-body>.fisher-notice{margin-block:10px}
+@media(max-width:540px){.fisher-detail-list>div{grid-template-columns:1fr;gap:3px}.fisher-receipt-banner,.fisher-receipt-body{padding:20px}.fisher-receipt-print{width:100%}}
+@media print{body{background:#fff!important}.fisher-header,.fisher-footer,.fisher-receipt-back,.fisher-receipt-page-title,.fisher-receipt-print,.fisher-skip{display:none!important}.fisher-section{padding:0!important}.fisher-container{width:100%!important}.fisher-receipt{margin:0;box-shadow:none;max-width:none;break-inside:avoid}.fisher-receipt-banner{background:white!important;color:#241b50!important;border-bottom:2px solid #086d64}.fisher-receipt-banner h2,.fisher-receipt-banner p,.fisher-receipt-brand span{color:#241b50!important}}
+
+.fisher-receipt-brand{display:flex;align-items:center;gap:10px}.fisher-receipt-logo{width:34px;height:43px;background:white;border-radius:9px;padding:4px;display:grid;place-items:center;flex:none}.fisher-receipt-logo svg{width:100%;height:100%}

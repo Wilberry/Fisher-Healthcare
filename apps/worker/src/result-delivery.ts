@@ -119,8 +119,8 @@ export async function dispatchResultEmail(pool:Pool,send:typeof fetch=fetch):Pro
         'Content-Type':'application/json',
         'Idempotency-Key':'fisher-result-availability-'+claim.result_id},
       body:JSON.stringify({from:config.from,to:[claim.recipient],
-        subject:'Your Fisher Healthcare account has an update',
-        text:'A secure update is available. Sign in to your Fisher Healthcare account to view information you are permitted to access: '+config.portal+
+        subject:'Your Fisher Clinical Care account has an update',
+        text:'A secure update is available. Sign in to your Fisher Clinical Care account to view information you are permitted to access: '+config.portal+
           '/account/results . This message contains no medical information.'}),
       signal:AbortSignal.timeout(10000)
     });

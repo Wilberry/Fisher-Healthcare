@@ -94,7 +94,7 @@ button:disabled { opacity: .56; cursor: not-allowed; }
 @font-face{font-family:"DM Sans";src:url("./fonts/dm-sans-bold.ttf") format("truetype");font-weight:600 900;font-style:normal;font-display:swap}
 @font-face{font-family:Manrope;src:url("./fonts/manrope-regular.ttf") format("truetype");font-weight:400 500;font-style:normal;font-display:swap}
 @font-face{font-family:Manrope;src:url("./fonts/manrope-bold.ttf") format("truetype");font-weight:600 900;font-style:normal;font-display:swap}
-:root{--fisher-navy:#241b50;--fisher-ink:#27233d;--fisher-teal:#109e90;--fisher-teal-dark:#086d64;--fisher-mint:#e8f7f4;--fisher-bg:#f8fbfa;--fisher-muted:#536078;--fisher-border:#dce9e7;--fisher-shadow:0 16px 46px -27px rgba(36,27,80,.28)}
+:root{--fisher-navy:#211953;--fisher-ink:#27233d;--fisher-teal:#0aa897;--fisher-teal-dark:#086d64;--fisher-mint:#e8f7f4;--fisher-bg:#f8fbfa;--fisher-muted:#536078;--fisher-border:#dce9e7;--fisher-shadow:0 16px 46px -27px rgba(36,27,80,.28)}
 body{background:var(--fisher-bg);font-family:"DM Sans",system-ui,sans-serif;line-height:1.6;min-width:0}
 h1,h2,h3,h4{font-family:Manrope,"DM Sans",sans-serif;line-height:1.2;text-wrap:pretty}
 button,input,select,textarea{font-family:inherit}
@@ -210,3 +210,45 @@ caption{padding:12px;text-align:left}
 .fisher-workspace-grid .fisher-button{margin-top:auto}
 .fisher-workspace-actions{display:flex;flex-wrap:wrap;gap:10px}
 @media(max-width:800px){.fisher-workspace-intro{grid-template-columns:1fr}.fisher-workspace-grid .fisher-button{align-self:stretch}.fisher-workspace-shield{padding:22px}}
+
+/* Protected workflow forms keep actions and review context readable on small screens. */
+.fisher-workflow-form{max-width:760px;display:grid;gap:14px;margin-block:24px}
+.fisher-workflow-form h2,.fisher-workflow-form h3,.fisher-workflow-form p{margin:0}
+.fisher-workflow-form label{font-weight:700;color:var(--fisher-navy)}
+.fisher-workflow-form select,.fisher-workflow-form textarea{width:100%;border:1px solid #a9c5c0;border-radius:12px;padding:12px;background:#fff;line-height:1.45}
+.fisher-workflow-form .fisher-button{justify-self:start}
+.fisher-workflow-review{background:#f0f8f5;border:1px solid var(--fisher-border);border-radius:16px;padding:18px;display:grid;gap:12px}
+.fisher-workflow-check{display:flex;align-items:flex-start;gap:10px}
+.fisher-workflow-check input{flex:none;margin-top:6px;accent-color:var(--fisher-teal-dark)}
+@media(max-width:540px){.fisher-workflow-form .fisher-button{width:100%}}
+
+.fisher-visit-list{display:grid;gap:12px;list-style:none;padding:0}
+.fisher-visit-list li{display:flex;align-items:center;flex-wrap:wrap;gap:12px;background:white;border:1px solid var(--fisher-border);border-radius:16px;padding:16px 20px}
+.fisher-visit-list li>span:last-child{color:var(--fisher-muted);font-size:.92rem;margin-left:auto}
+.fisher-field-actions select,.fisher-field-actions input{border:1px solid #a9c5c0;border-radius:12px;background:white;max-width:100%;min-height:44px}
+.fisher-field-actions select{margin-block:8px 12px}
+@media(max-width:540px){.fisher-field-actions .fisher-button{width:100%}.fisher-visit-list li>span:last-child{margin-left:0;flex-basis:100%}}
+
+/* The supplied teal-and-navy care/heartbeat emblem, with an accessible live wordmark. */
+.fisher-brand-symbol{width:36px;height:46px;background:transparent;border-radius:0;transform:none;box-shadow:none;flex:none}
+.fisher-brand-symbol svg{width:100%;height:100%;transform:none}
+.fisher-brand small{font-size:.66rem;letter-spacing:.07em}
+@media(max-width:800px){.fisher-brand-symbol{width:32px;height:40px}.fisher-brand-symbol svg{width:100%;height:100%}}
+@media(max-width:350px){.fisher-brand-symbol{width:28px;height:35px}.fisher-brand small{font-size:.58rem;letter-spacing:.035em}.fisher-brand{gap:7px}}
+.fisher-branded-loading{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:32px 20px;background:radial-gradient(ellipse at 50% 38%,#e2f6f0 0,#f9fbfa 52%,#fff 100%);color:var(--fisher-navy)}
+.fisher-loader-orbit{width:130px;height:130px;border-radius:40px;display:grid;place-items:center;background:#fff;border:1px solid #d1e8e2;box-shadow:0 18px 45px -25px #086d6490;position:relative}
+.fisher-loader-orbit::before{content:"";position:absolute;inset:-9px;border-radius:48px;border:2px solid transparent;border-top-color:#0aa897;border-right-color:#9ddbd1;animation:fisher-orbit 1.8s linear infinite}
+.fisher-loader-emblem{width:64px;height:86px;display:grid;place-items:center}
+.fisher-loader-emblem svg{width:100%;height:100%}
+.fisher-loader-emblem .fisher-brand-heartbeat{transform-box:fill-box;transform-origin:center;animation:fisher-heartbeat 1.8s ease-in-out infinite}
+.fisher-loader-wordmark{display:grid;line-height:1.14;text-align:center;margin-top:8px}
+.fisher-loader-wordmark strong{font:800 1.7rem Manrope,sans-serif;letter-spacing:-.045em}
+.fisher-loader-wordmark span{font-weight:700;color:var(--fisher-teal-dark);font-size:.94rem}
+.fisher-branded-loading p{color:var(--fisher-muted);font-size:.92rem;margin:0;display:flex;align-items:center;gap:8px}
+.fisher-loader-dots{display:inline-flex;gap:4px}
+.fisher-loader-dots i{width:5px;height:5px;border-radius:50%;background:#0aa897;animation:fisher-dot 1.35s ease-in-out infinite}
+.fisher-loader-dots i:nth-child(2){animation-delay:.16s}.fisher-loader-dots i:nth-child(3){animation-delay:.32s}
+@keyframes fisher-orbit{to{transform:rotate(360deg)}}
+@keyframes fisher-heartbeat{0%,48%,100%{transform:scale(1);opacity:1}18%{transform:scale(1.11);opacity:.85}30%{transform:scale(.96)}}
+@keyframes fisher-dot{0%,65%,100%{transform:translateY(0);opacity:.5}35%{transform:translateY(-4px);opacity:1}}
+@media(prefers-reduced-motion:reduce){.fisher-loader-orbit::before,.fisher-loader-emblem .fisher-brand-heartbeat,.fisher-loader-dots i{animation:none}}

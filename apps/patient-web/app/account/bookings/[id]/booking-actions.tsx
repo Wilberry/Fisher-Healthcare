@@ -3,8 +3,8 @@ import Link from 'next/link';
 import { useRef,useState } from 'react';
 import { useRouter } from 'next/navigation';
 type Slot={id:string;startsAt:string;remaining:number};
-export function BookingActions({id,status,paymentId,paymentStatus,available,canChange,canCheckout}:{
- id:string;status:string;paymentId:string|null;paymentStatus:string|null;available:Slot[];canChange:boolean;canCheckout:boolean}){
+export function BookingActions({id,status,paymentId,paymentStatus,available,canChange,canCheckout,resumeUrl}:{
+ id:string;status:string;paymentId:string|null;paymentStatus:string|null;available:Slot[];canChange:boolean;canCheckout:boolean;resumeUrl:string|null}){
  const router=useRouter();
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[message,setMessage]=useState('');
  const [slotId,setSlotId]=useState(available[0]?.id??'');
@@ -24,7 +24,7 @@ export function BookingActions({id,status,paymentId,paymentStatus,available,canC
     body:JSON.stringify(kind==='reschedule'?{slotId}:{}),credentials:'same-origin'
    });
    if(!res.ok)throw new Error(res.status===409?
-    'This change requires Fisher Healthcare support review.':'The action could not be completed. Check your booking status.');
+    'This change requires Fisher Clinical Care support review.':'The action could not be completed. Check your booking status.');
    setMessage(kind==='reconcile'?'Provider status checked. The confirmed state will appear only after payment verification.':
     'Your booking record was updated.');
    retryKey.current=null;setConfirmCancel(false);
@@ -50,7 +50,7 @@ export function BookingActions({id,status,paymentId,paymentStatus,available,canC
  }
  return <div className="fisher-booking-actions">
   {canCheckout&&!checkout&&<p><button type="button" className="fisher-button fisher-button--primary" disabled={busy} onClick={startCheckout}>Continue to test checkout</button></p>}
-  {checkout&&<p><a className="fisher-button fisher-button--primary" href={checkout} rel="noreferrer">Open secure test checkout</a></p>}
+  {(checkout||resumeUrl)&&<p><a className="fisher-button fisher-button--primary" href={checkout||resumeUrl!} rel="noreferrer">{checkout?'Open secure test checkout':'Resume secure test checkout'}</a></p>}
   {canChange&&!checkout&&<section>
    <h3>Manage an unpaid booking</h3>
    <p>Cancellation and rescheduling are available only before checkout starts. Paid changes are handled by support.</p>
