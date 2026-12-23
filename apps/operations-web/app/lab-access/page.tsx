@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import {Notice,SiteShell} from '@fisher/ui';
+import { Notice,SiteShell, PageIntro } from '@fisher/ui';
 import {oidcConfig,staffApi} from '../../lib/staff-auth';
 import {LabAccessActions} from './lab-access-actions';
 export const dynamic='force-dynamic';
@@ -29,8 +29,7 @@ export default async function LaboratoryStaffAdministration(){
   return <SiteShell subtitle="Operations · Internal lab onboarding"
     navigation={[{href:'/dispatch',label:'Dispatch'}]}>
     <section className="fisher-section"><div className="fisher-container">
-      <p className="fisher-eyebrow">Phase 3 · Dual-control administration</p>
-      <h1 className="fisher-section-title">Laboratory staff access</h1>
+      <PageIntro eyebrow="Phase 3 · Dual-control administration" title="Laboratory staff access"/>
       {!permitted?
         <Notice title={heading} tone="warning">
           {denial==='service_unavailable'?

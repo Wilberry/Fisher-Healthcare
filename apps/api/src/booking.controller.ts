@@ -1,6 +1,6 @@
 import { BadRequestException, Body, Controller, Get, Headers, Param, ParseUUIDPipe, Post, Query, Req, UseGuards } from '@nestjs/common';
-import { ApiBearerAuth, ApiUnauthorizedResponse } from '@nestjs/swagger';
-import { bookingDraftInput, bookingCommitInput, bookingQuoteInput, rescheduleInput } from '@fisher/contracts';
+import { ApiBearerAuth, ApiQuery, ApiUnauthorizedResponse } from '@nestjs/swagger';
+import { availabilitySearchInput, bookingDraftInput, bookingCommitInput, bookingQuoteInput, rescheduleInput } from '@fisher/contracts';
 import { BookingService } from './booking.service';
 import { PublicRateLimitService } from './public-rate-limit.service';
 import { IdentityGuard, type AuthenticatedRequest } from './identity.guard';
@@ -13,14 +13,14 @@ function parse<T>(schema:{safeParse(v:unknown):{success:boolean;data?:T}},v:unkn
 @Controller()
 export class BookingPublicController {
  constructor(private readonly bookings:BookingService,private readonly rate:PublicRateLimitService){}
- @Get('catalog/tests') catalogue(@Query('search') search?:string){return this.bookings.catalogue(search);}
+ @Get('catalog/tests') @ApiQuery({name:'search',required:false,type:String}) catalogue(@Query('search') search?:unknown){return this.bookings.catalogue(search);}
  @Get('catalog/labs') labs(){return this.bookings.labs();}
  @Get('catalog/tests/:id') test(@Param('id',ParseUUIDPipe) id:string){return this.bookings.testDetails(id);}
  @Get('service-zones') zones(){return this.bookings.zones();}
  @Post('availability/search') async availability(@Req() req:{ip?:string},@Body() body:unknown){
   await this.rate.enforce(req.ip,'availability');
-  const i=parse(bookingQuoteInput.pick({zoneId:true,labId:true,serviceTier:true}).strict(),body);
-  return this.bookings.availability(i.zoneId,i.labId,i.serviceTier);
+  const i=parse(availabilitySearchInput,body);
+  return this.bookings.availability(i.zoneId,i.labId,i.serviceTier,i.testIds);
  }
  @Post('quotes') async quote(@Req() req:{ip?:string},@Body() body:unknown){
   await this.rate.enforce(req.ip,'quote');

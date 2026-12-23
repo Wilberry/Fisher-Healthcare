@@ -215,7 +215,7 @@ export async function staffApi(path:string){
 }
 
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-export type FieldSpecimen={id:string;status:string;custodyVersion:number};
+export type FieldSpecimen={id:string;status:string;custodyVersion:number;labelVerified:boolean};
 export type FieldAssignment={
   id:string;status:string;eventVersion:number;
   collectionWindowStart:string;specimens:FieldSpecimen[]
@@ -247,7 +247,7 @@ export async function staffAssignmentDetail(id:string):Promise<{
       typeof entry.status==='string'&&typeof entry.custody_version==='number'&&
       Number.isSafeInteger(entry.custody_version)).map(entry=>({
         id:entry.id as string,status:entry.status as string,
-        custodyVersion:entry.custody_version as number
+        custodyVersion:entry.custody_version as number,labelVerified:entry.label_verified===true
       }));
     return {authorized:true,assignment:{
       id,status:d.status,eventVersion:d.event_version as number,

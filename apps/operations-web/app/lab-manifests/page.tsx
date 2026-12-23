@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import {SiteShell,Notice} from '@fisher/ui';
+import { SiteShell,Notice, PageIntro } from '@fisher/ui';
 import {staffApi,oidcConfig} from '../../lib/staff-auth';
 import {PrepareManifest} from './prepare-manifest';
 export const dynamic='force-dynamic';
@@ -9,8 +9,7 @@ export default async function LabManifests(){
   return <SiteShell subtitle="Operations · Lab handoff"
     navigation={[{href:'/dispatch',label:'Dispatch'}]}>
     <section className="fisher-section"><div className="fisher-container">
-      <p className="fisher-eyebrow">Phase 3 · Internal laboratory custody</p>
-      <h1 className="fisher-section-title">Laboratory manifests</h1>
+      <PageIntro eyebrow="Phase 3 · Internal laboratory custody" title="Laboratory manifests"/>
       {!manifests.authorized?
         <Notice title="Authorized staff required" tone="warning">
           Lab manifests are available only to approved dispatchers or lab-scoped coordinators.

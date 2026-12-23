@@ -45,7 +45,7 @@ function validateDocument(document: OpenAPIObject): void {
   const phase2Get = [
     '/api/v1/catalog/tests','/api/v1/catalog/labs','/api/v1/service-zones',
     '/api/v1/patients','/api/v1/me/bookings','/api/v1/me/notifications',
-    '/api/v1/bookings/{id}','/api/v1/bookings/{id}/receipt','/api/v1/payments/{id}',
+    '/api/v1/bookings/{id}','/api/v1/bookings/{id}/receipt','/api/v1/payments/{id}','/api/v1/payments/{id}/checkout',
     '/api/v1/me/support-cases','/api/v1/patients/{id}/addresses',
     '/api/v1/ops/catalog/reviews','/api/v1/ops/guest-booking/requests',
     '/api/v1/ops/work-queue/support','/api/v1/ops/work-queue/payment-exceptions',
@@ -74,7 +74,7 @@ function validateDocument(document: OpenAPIObject): void {
   }
   for(const [path,method] of [
     ['/api/v1/patients','get'],['/api/v1/me/bookings','get'],
-    ['/api/v1/bookings/{id}','get'],['/api/v1/payments/{id}','get'],
+    ['/api/v1/bookings/{id}','get'],['/api/v1/payments/{id}','get'],['/api/v1/payments/{id}/checkout','get'],
     ['/api/v1/bookings','post'],['/api/v1/booking-drafts','post'],
     ['/api/v1/payments/checkout','post'],
     ['/api/v1/me/bootstrap','post'],['/api/v1/support/cases','post'],
@@ -210,7 +210,7 @@ async function generate(): Promise<void> {
     const document = SwaggerModule.createDocument(
       app,
       new DocumentBuilder()
-        .setTitle('Fisher Healthcare API')
+        .setTitle('Fisher Clinical Care API')
         .setDescription('Phase 1 identity, Phase 2 booking/payment, Phase 3 dispatch/custody and Phase 4 results contracts. Phase 3 and Phase 4 operations require explicitly enabled synthetic test mode.')
         .setVersion('0.1.0')
         .addBearerAuth()
@@ -225,7 +225,7 @@ async function generate(): Promise<void> {
     mkdirSync(dirname(destination), { recursive: true });
     writeFileSync(destination, JSON.stringify(document, null, 2) + '\n', { encoding: 'utf8' });
 
-    console.info(`Generated Fisher Healthcare OpenAPI specification: ${Object.keys(document.paths).length} paths`);
+    console.info(`Generated Fisher Clinical Care OpenAPI specification: ${Object.keys(document.paths).length} paths`);
   } catch (error) {
     if (error instanceof OpenApiContractError) {
       console.error(error.message);

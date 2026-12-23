@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import {Notice,SiteShell} from '@fisher/ui';
+import { Notice,SiteShell, PageIntro } from '@fisher/ui';
 import {oidcConfig,staffApi} from '../../../lib/staff-auth';
 import {AssignCollector} from './assign-collector';
 
@@ -16,21 +16,21 @@ export default async function AssignmentPlanner({params}:{
        typeof entry.staff_id!=='string'||!uuid.test(entry.staff_id)||
        typeof entry.zone_code!=='string')return [];
     return [{shiftId:entry.id,staffId:entry.staff_id,zone:entry.zone_code,
-      start:typeof entry.starts_at==='string'?entry.starts_at:''}];
+      start:typeof entry.starts_at==='string'?entry.starts_at:'',
+      end:typeof entry.ends_at==='string'?entry.ends_at:'',
+      plannedCount:typeof entry.planned_specimen_count==='number'&&Number.isSafeInteger(entry.planned_specimen_count)?entry.planned_specimen_count:null}];
   });
   return <SiteShell subtitle="Dispatch · Collector assignment"
     navigation={[{href:'/dispatch',label:'Dispatch'}]}>
     <section className="fisher-section"><div className="fisher-container">
-      <p className="fisher-eyebrow">Phase 3 · Controlled dispatch</p>
-      <h1 className="fisher-section-title">Assign a collector</h1>
+      <PageIntro eyebrow="Collection dispatch" title="Assign a collector"/>
       {!valid||!shifts?.authorized?
         <Notice title="Dispatch identity required" tone="warning">
           This order is not available to your current staff session.
           {oidcConfig()&&<p><Link href="/auth/login?next=%2Fdispatch">Staff sign in</Link></p>}
         </Notice>:
         <>
-          <p>Order reference: {orderId.slice(0,8)}. Only currently eligible shift IDs
-            are shown; patient identity and contact details are not loaded.</p>
+          <p>Order reference: {orderId.slice(0,8)}. Only currently eligible shifts are shown. Patient identity and contact details remain private.</p>
           <AssignCollector orderId={orderId.toLowerCase()} shifts={eligible}/>
         </>}
       <p><Link href="/dispatch">Back to dispatch queue</Link></p>

@@ -1,3 +1,6 @@
 import '@fisher/ui/styles.css';
+import { MotionEnhancer } from '@fisher/ui/motion-enhancer';
+import type { Metadata } from 'next';
+export const metadata: Metadata = { title: 'Fisher Clinical Care | Field' };
 import { StaffSessionBoundary } from '../components/staff-session-boundary';
-export default function Layout({children}:{children:React.ReactNode}) { return <html lang="en"><body style={{fontFamily:'Arial,sans-serif',margin:0,padding:24}}><StaffSessionBoundary>{children}</StaffSessionBoundary></body></html>; }
+export default function Layout({children}:{children:React.ReactNode}) { return <html lang="en"><body><MotionEnhancer/><StaffSessionBoundary>{children}</StaffSessionBoundary></body></html>; }

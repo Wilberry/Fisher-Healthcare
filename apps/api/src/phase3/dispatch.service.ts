@@ -1,4 +1,4 @@
-import { ConflictException, ForbiddenException, Injectable, OnModuleDestroy, ServiceUnavailableException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, OnModuleDestroy, ServiceUnavailableException } from '@nestjs/common';
 import { Pool } from 'pg';
 import { requirePhase3SyntheticMode } from './phase3-mode';
 import { requireStaffMfa, type AuthenticatedIdentity } from '../identity';
@@ -17,7 +17,7 @@ export class Phase3DispatchService implements OnModuleDestroy {
     if (!this.pool) throw new ServiceUnavailableException('Data service unavailable');
     const result = await this.pool.query(
       'SELECT ord.id,ord.lab_id,ord.tier,ord.collection_window_start,ord.collection_window_end, ' +
-      'zone.code AS zone_code ' +
+      'zone.code AS zone_code, (SELECT count(*)::integer FROM specimens sp WHERE sp.order_id=ord.id AND sp.status=\'planned\') AS planned_specimen_count ' +
       'FROM orders ord JOIN collection_slots slot ON slot.id=ord.slot_id ' +
       'JOIN service_zones zone ON zone.id=slot.zone_id ' +
       'WHERE ord.status=$1 AND slot.active AND zone.active ' +
@@ -38,7 +38,8 @@ export class Phase3DispatchService implements OnModuleDestroy {
     // Suggestions are not reservations. Assignment rechecks worker/shift capacity
     // after a current staff lock and order payment verification inside a transaction.
     const shifts = await this.pool.query(
-      'SELECT sh.id,sh.staff_id,sh.zone_code,sh.starts_at,sh.ends_at ' +
+      'SELECT sh.id,sh.staff_id,sh.zone_code,sh.starts_at,sh.ends_at, ' +
+      "(SELECT count(*)::integer FROM specimens sp WHERE sp.order_id=ord.id AND sp.status='planned') AS planned_specimen_count " +
       'FROM orders ord ' +
       'JOIN collection_slots slot ON slot.id=ord.slot_id ' +
       'JOIN service_zones zone ON zone.id=slot.zone_id ' +
@@ -73,11 +74,15 @@ export class Phase3DispatchService implements OnModuleDestroy {
     return { data: result.rows };
   }
 
-  async assign(identity: AuthenticatedIdentity, orderId: string, staffId: string, shiftId: string) {
+  async assign(identity: AuthenticatedIdentity, orderId: string, staffId: string, shiftId: string, specimenLabels?: readonly string[]) {
     requirePhase3SyntheticMode();
     requireStaffMfa(identity);
     await this.access.requireStaffCapability(identity.subject, 'dispatch:manage');
     if (!this.pool) throw new ServiceUnavailableException('Data service unavailable');
+    if (specimenLabels !== undefined && (!Array.isArray(specimenLabels) || specimenLabels.length < 1 ||
+        specimenLabels.length > 30 || new Set(specimenLabels).size !== specimenLabels.length ||
+        specimenLabels.some(label => typeof label !== 'string' || !/^syn-[A-Za-z0-9._-]{1,96}$/.test(label))))
+      throw new BadRequestException('Supply distinct synthetic specimen label IDs');
     const client = await this.pool.connect();
     try {
       await client.query('BEGIN');
@@ -119,6 +124,27 @@ export class Phase3DispatchService implements OnModuleDestroy {
         ") FOR UPDATE OF sh",
         [shiftId, orderId, staffId]);
       if (eligible.rowCount !== 1) throw new ForbiddenException('Staff shift not eligible');
+      // The dispatcher records explicitly supplied, pre-approved synthetic kit
+      // labels. Never infer clinical sample counts or specimen types from tests.
+      // Order -> staff -> shift locks already serialize this assignment and plan.
+      const plan = await client.query<{id:string;status:string}>(
+        'SELECT id,status FROM specimens WHERE order_id=$1 FOR UPDATE',[orderId]);
+      if(plan.rows.some(item=>item.status!=='planned'))
+        throw new ConflictException('Existing specimen custody requires support review');
+      if(plan.rows.length===0){
+        if(!specimenLabels?.length)
+          throw new ConflictException('SPECIMEN_PLAN_REQUIRED');
+        await client.query(`INSERT INTO specimens(order_id,barcode)
+          SELECT $1,label FROM unnest($2::text[]) AS label`,[orderId,specimenLabels]);
+        const actor=await client.query<{id:string}>(
+          'SELECT id FROM users WHERE identity_subject=$1',[identity.subject]);
+        if(!actor.rows[0])throw new ForbiddenException('Staff access denied');
+        await client.query(`INSERT INTO audit_events(actor_id,action,resource_type,resource_id,metadata)
+          VALUES($1,'phase3.specimens.planned','order',$2,jsonb_build_object('count',$3::integer))`,
+          [actor.rows[0].id,orderId,specimenLabels.length]);
+      }else if(specimenLabels!==undefined){
+        throw new ConflictException('SPECIMEN_PLAN_ALREADY_EXISTS');
+      }
       const inserted = await client.query<{ id: string }>(
         `INSERT INTO phase3_assignments(order_id,staff_id,shift_id)
          VALUES($1,$2,$3) RETURNING id`, [orderId, staffId, shiftId]);
@@ -127,6 +153,8 @@ export class Phase3DispatchService implements OnModuleDestroy {
       return { data: { id: inserted.rows[0]!.id, orderId, staffId, status: 'assigned' } };
     } catch (error) {
       await client.query('ROLLBACK');
+      if(error && typeof error==='object' && 'code' in error && error.code==='23505')
+        throw new ConflictException('Assignment or specimen label already exists; review the queue');
       throw error;
     } finally { client.release(); }
   }

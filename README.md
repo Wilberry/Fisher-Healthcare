@@ -1,4 +1,6 @@
-# Fisher Healthcare
+# Fisher Clinical Care
+
+The public-facing brand is Fisher Clinical Care. Existing repository, package and service identifiers remain stable. Historical project documents may refer to the original Fisher Healthcare working name.
 
 **Healthcare diagnostics, home and workplace sample collection, and laboratory logistics | Lagos, Nigeria**
 
@@ -6,7 +8,7 @@
 
 ## Company and product overview
 
-Fisher Healthcare is developing an integrated healthcare diagnostics service that connects patients with professional sample collection and accredited partner laboratory services. The platform is designed to coordinate bookings, collection scheduling, specimen transportation, laboratory processing, secure result delivery, customer support, and financial settlement within a unified operating system.
+Fisher Clinical Care is developing an integrated healthcare diagnostics service that connects patients with professional sample collection and accredited partner laboratory services. The platform is designed to coordinate bookings, collection scheduling, specimen transportation, laboratory processing, secure result delivery, customer support, and financial settlement within a unified operating system.
 
 The initial market is Lagos, Nigeria, with expansion determined by service coverage, laboratory partnerships, and operational readiness.
 
@@ -16,7 +18,7 @@ To make routine diagnostic testing more accessible, convenient, and dependable t
 
 ## Planned service experience
 
-Fisher Healthcare will offer a digital booking experience for individuals and authorized family members. Customers will be able to explore supported diagnostic tests, review preparation requirements, choose an available collection window, receive a transparent price quotation, and complete payment through a unified checkout.
+Fisher Clinical Care will offer a digital booking experience for individuals and authorized family members. Customers will be able to explore supported diagnostic tests, review preparation requirements, choose an available collection window, receive a transparent price quotation, and complete payment through a unified checkout.
 
 Qualified collection personnel will attend scheduled visits and document specimen collection and handoff. Specimens will be transferred to partner laboratories for testing and clinical validation. Released results will be accessible through the patient's secure dashboard and through an approved secure email delivery process.
 
@@ -33,7 +35,7 @@ The service model includes **Regular** collection, organized around scheduled ba
 
 ## Technology strategy
 
-Fisher Healthcare is adopting a TypeScript-based modular platform with Next.js interfaces, a NestJS application API, PostgreSQL, Drizzle ORM, secure identity integration, private document storage, and dedicated background processing. The architecture emphasizes traceability, patient privacy, operational resilience, and controlled expansion.
+Fisher Clinical Care is adopting a TypeScript-based modular platform with Next.js interfaces, a NestJS application API, PostgreSQL, Drizzle ORM, secure identity integration, private document storage, and dedicated background processing. The architecture emphasizes traceability, patient privacy, operational resilience, and controlled expansion.
 
 The full technical design is maintained in the [Architecture and Technology Stack](docs/02-architecture-and-stack.md).
 

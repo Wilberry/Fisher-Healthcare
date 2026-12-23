@@ -2,9 +2,9 @@ import type { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Fisher Healthcare Field Operations',
+    name: 'Fisher Clinical Care Field Operations',
     short_name: 'Fisher Field',
-    description: 'Foundation interface for authorized Fisher Healthcare field teams. No active assignments.',
+    description: 'Secure collection and custody workspace for authorized Fisher Clinical Care field teams.',
     start_url: '/',
     scope: '/',
     display: 'standalone',

@@ -16,7 +16,7 @@ export function GuestIntake({quoteId}:{quoteId:string}){
    });
    const data:unknown=await response.json().catch(()=>null);
    if(!response.ok||!data||typeof data!=='object')
-    throw new Error('We could not verify this synthetic request. Check your code or use the authorized support channel.');
+    throw new Error('We could not verify this request. Check your code or contact customer assistance.');
    if(action==='start' && 'requestId' in data && typeof data.requestId==='string'){
     setRequestId(data.requestId);return;
    }
@@ -34,15 +34,15 @@ export function GuestIntake({quoteId}:{quoteId:string}){
  </div>;
  return <form className="fisher-patient-form" onSubmit={submit}>
   {!requestId?<>
-   <label htmlFor="guest-email">Approved synthetic test email</label>
+   <label htmlFor="guest-email">Email address</label>
    <input id="guest-email" required type="email" maxLength={320} autoComplete="email" value={email}
     onChange={e=>setEmail(e.target.value)} />
-   <p>We send a one-time verification code only to a staging-approved test inbox.</p>
+   <p>A one-time code can be sent only to approved test inboxes in this environment.</p>
    <label><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/>
-    I have read the <Link href="/policies/booking" target="_blank" rel="noreferrer">synthetic booking policy</Link>.
+    I have read the <Link href="/policies/booking" target="_blank" rel="noreferrer">booking terms</Link>.
     I understand that this request does not reserve a slot or confirm a payment.</label>
   </>:<>
-   <p>An eight-digit code was submitted to your approved test email inbox. It expires after ten minutes.</p>
+   <p>An eight-digit verification code was requested. It expires after ten minutes.</p>
    <label htmlFor="guest-code">Verification code</label>
    <input id="guest-code" inputMode="numeric" pattern="[0-9]{8}" minLength={8} maxLength={8}
     required autoComplete="one-time-code" value={code} onChange={e=>setCode(e.target.value)}/>

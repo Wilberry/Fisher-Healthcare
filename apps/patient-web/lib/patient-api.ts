@@ -2,7 +2,7 @@ import 'server-only';
 import { readSession } from './patient-auth';
 type Item=Record<string,unknown>;
 export type PatientRecord={id:string;display_name:string;relationship:string;can_book:boolean;verified:boolean};
-export type PatientBooking={id:string;status:string;tier:string;currency:string;total_kobo:number;created_at:string};
+export type PatientBooking={id:string;status:string;tier:string;currency:string;total_kobo:number;created_at:string;quote_id?:string|null};
 export type SupportCaseRecord={id:string;category:string;status:string;preferred_contact:string;created_at:string};
 export type NotificationRecord={id:string;channel:string;template:string;status:string;booking_id:string;created_at:string};
 export async function patientApi(path:string,method:'GET'|'POST'='GET',body?:unknown,key?:string){

@@ -20,6 +20,10 @@ export class PaymentPatientController {
  reconcile(@Req() req:AuthenticatedRequest,@Param('id',ParseUUIDPipe) id:string){
   return this.payments.reconcile(req.identity!.subject,id);
  }
+ @Get(':id/checkout')
+ resume(@Req() req:AuthenticatedRequest,@Param('id',ParseUUIDPipe) id:string){
+  return this.payments.resumeCheckout(req.identity!.subject,id);
+ }
  @Get(':id') payment(@Req() req:AuthenticatedRequest,@Param('id',ParseUUIDPipe) id:string){
   return this.bookings.payment(req.identity!.subject,id);
  }

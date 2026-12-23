@@ -93,13 +93,38 @@ export class PaymentService implements OnModuleDestroy {
   const checkoutUrl=provider.data.authorization_url;
   let u:URL;
   try{u=new URL(checkoutUrl);}catch{throw new ServiceUnavailableException('Invalid checkout URL');}
-  if(u.protocol!=='https:' || u.hostname!=='checkout.paystack.com')
+  if(u.origin!=='https://checkout.paystack.com' || u.username || u.password)
    throw new ServiceUnavailableException('Untrusted checkout URL');
   const persisted=await this.db.query(
    "UPDATE payments SET status='pending',checkout_url=$2,updated_at=now() WHERE id=$1 AND status='initiating' RETURNING id",
    [paymentId,checkoutUrl]);
   if(persisted.rowCount!==1)throw new ConflictException('Payment state changed during initialization');
   return {paymentId,bookingId,authorizationUrl:checkoutUrl};
+ }
+ /**
+  * Recover a previously issued test checkout URL without initiating another
+  * charge. Only the original booking account with current authority may resume.
+  */
+ async resumeCheckout(subject:string,id:string){
+  this.stagingKey();
+  const result=await this.db.query<{order_id:string;checkout_url:string;email:string|null}>(`SELECT
+   p.order_id,p.checkout_url,u.email FROM payments p
+   JOIN orders o ON o.id=p.order_id JOIN users u ON u.id=o.booked_by
+   WHERE p.id=$1 AND u.identity_subject=$2 AND p.status='pending' AND p.checkout_url IS NOT NULL
+    AND o.status='awaiting_payment' AND o.payment_expires_at>clock_timestamp()
+    AND p.amount_kobo=o.total_kobo AND EXISTS(
+     SELECT 1 FROM patient_relationships rel WHERE rel.user_id=u.id AND rel.patient_id=o.patient_id
+     AND rel.can_book AND rel.verified_at IS NOT NULL AND rel.revoked_at IS NULL)`,[id,subject]);
+  const row=result.rows[0];
+  const allow=(process.env.FISHER_STAGING_CHECKOUT_ALLOWLIST??'').split(',')
+    .map(v=>v.trim().toLowerCase()).filter(Boolean);
+  if(!row || !row.email || !allow.includes(row.email.toLowerCase()))
+   throw new ConflictException('Checkout cannot be resumed');
+  let url:URL;
+  try{url=new URL(row.checkout_url);}catch{throw new ConflictException('Checkout cannot be resumed');}
+  if(url.origin!=='https://checkout.paystack.com' || url.username || url.password)
+   throw new ConflictException('Checkout cannot be resumed');
+  return {paymentId:id,bookingId:row.order_id,authorizationUrl:url.href};
  }
  private async verifyWithProvider(reference:string,key:string):Promise<Verified>{
   if(!/^[A-Za-z0-9._-]{1,200}$/.test(reference))throw new BadRequestException('Invalid reference');

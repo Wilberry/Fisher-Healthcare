@@ -59,8 +59,8 @@ export async function dispatchNotification(pool:Pool, send:typeof fetch=fetch):P
    headers:{Authorization:'Bearer '+cfg.key,'Content-Type':'application/json',
     'Idempotency-Key':'fisher-booking-confirmed-'+claim.id},
    body:JSON.stringify({from:cfg.from,to:[claim.recipient],
-    subject:'Fisher Healthcare booking status',
-    text:'Your appointment has been confirmed. Sign in to your Fisher Healthcare account to view the details. Do not reply with medical information.'}),
+    subject:'Fisher Clinical Care booking status',
+    text:'Your appointment has been confirmed. Sign in to your Fisher Clinical Care account to view the details. Do not reply with medical information.'}),
    signal:AbortSignal.timeout(10000)
   });
   if(!result.ok)throw new Error('Provider rejected email request');

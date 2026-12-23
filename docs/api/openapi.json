@@ -384,7 +384,7 @@
         "parameters": [
           {
             "name": "search",
-            "required": true,
+            "required": false,
             "in": "query",
             "schema": {
               "type": "string"
@@ -525,6 +525,34 @@
         ],
         "responses": {
           "201": {
+            "description": ""
+          },
+          "401": {
+            "description": "OIDC authentication required"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/payments/{id}/checkout": {
+      "get": {
+        "operationId": "PaymentPatientController_resume",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
             "description": ""
           },
           "401": {
@@ -1288,6 +1316,47 @@
       "post": {
         "operationId": "Phase3DispatchController_assign",
         "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "orderId",
+                  "staffId",
+                  "shiftId"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "orderId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "staffId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "shiftId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "specimenLabels": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 30,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "pattern": "^syn-[A-Za-z0-9._-]{1,96}$"
+                    },
+                    "description": "Explicitly reviewed synthetic kit labels when no specimen plan exists"
+                  }
+                }
+              }
+            }
+          }
+        },
         "responses": {
           "201": {
             "description": ""
@@ -2379,7 +2448,7 @@
     }
   },
   "info": {
-    "title": "Fisher Healthcare API",
+    "title": "Fisher Clinical Care API",
     "description": "Phase 1 identity, Phase 2 booking/payment, Phase 3 dispatch/custody and Phase 4 results contracts. Phase 3 and Phase 4 operations require explicitly enabled synthetic test mode.",
     "version": "0.1.0",
     "contact": {}

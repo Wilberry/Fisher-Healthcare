@@ -64,6 +64,42 @@ suite.sequential('phase 2 synthetic booking and payment PostgreSQL invariants',(
    if(v===undefined)delete process.env[k];else process.env[k]=v;
   }
  });
+ it('rejects malformed catalogue search values and unsupported tests before showing collection windows',async()=>{
+  await expect(bookings.catalogue(['CBC','glucose'])).rejects.toThrow('Invalid search');
+  await expect(bookings.catalogue('bad\u0000query')).rejects.toThrow('Invalid search');
+  await expect(bookings.availability(zoneId,labId,'regular',[randomUUID()])).rejects.toThrow('UNSUPPORTED_LAB_TESTS');
+  const valid=await bookings.availability(zoneId,labId,'regular',[testId]);
+  expect(valid.data.find(s=>s.id===slotId)?.remaining).toBe(1);
+ });
+ it('reuses the live hold for concurrent retries without extending it or consuming additional capacity',async()=>{
+  const retrySlot=randomUUID();
+  await pool.query(`INSERT INTO collection_slots(id,zone_id,lab_id,tier,starts_at,ends_at,cutoff_at,capacity,active)
+   VALUES($1,$2,$3,'regular',now()+interval '10 days',now()+interval '10 days 1 hour',
+    now()+interval '9 days',1,true)`,[retrySlot,zoneId,labId]);
+  const q=await bookings.quote({zoneId,slotId:retrySlot,labId,serviceTier:'regular',testIds:[testId]});
+  const attempts=await Promise.all([1,2,3].map(()=>bookings.draft(one.sub,q.quoteId,one.patientId,one.addressId,true,'synthetic-2026-10')));
+  expect(new Set(attempts.map(a=>a.draftId)).size).toBe(1);
+  expect(new Set(attempts.map(a=>a.holdExpiresAt.getTime())).size).toBe(1);
+  const holds=await pool.query('SELECT COUNT(*)::integer AS total FROM slot_holds WHERE slot_id=$1',[retrySlot]);
+  expect(holds.rows[0].total).toBe(1);
+  await expect(bookings.draft(two.sub,q.quoteId,two.patientId,two.addressId,true,'synthetic-2026-10')).rejects.toThrow('SLOT_UNAVAILABLE');
+ });
+ it('finds eligible later slots after the first fifty windows have filled',async()=>{
+  // Use a separate tier so existing regular-slot capacity assertions remain independent.
+  const busySlots=await pool.query<{id:string}>(`INSERT INTO collection_slots(zone_id,lab_id,tier,starts_at,ends_at,cutoff_at,capacity,active)
+   SELECT $1,$2,'premium',now()+interval '15 days'+n*interval '2 hours',
+    now()+interval '15 days'+n*interval '2 hours'+interval '1 hour',now()+interval '14 days',1,true
+    FROM generate_series(1,50)n RETURNING id`,[zoneId,labId]);
+  for(const slot of busySlots.rows){
+   const q=await bookings.quote({zoneId,slotId:slot.id,labId,serviceTier:'premium',testIds:[testId]});
+   await bookings.draft(one.sub,q.quoteId,one.patientId,one.addressId,true,'synthetic-2026-10');
+  }
+  const later=randomUUID();
+  await pool.query(`INSERT INTO collection_slots(id,zone_id,lab_id,tier,starts_at,ends_at,cutoff_at,capacity,active)
+   VALUES($1,$2,$3,'premium',now()+interval '25 days',now()+interval '25 days 1 hour',now()+interval '24 days',1,true)`,[later,zoneId,labId]);
+  const result=await bookings.availability(zoneId,labId,'premium',[testId]);
+  expect(result.data).toEqual([expect.objectContaining({id:later,remaining:1})]);
+ },15000);
  it('issues immutable quote totals from active lab offerings',async()=>{
   const q=await bookings.quote({zoneId,slotId,labId,serviceTier:'regular',testIds:[testId]});
   expect(q.totalKobo).toBe(35000);
@@ -142,6 +178,10 @@ suite.sequential('phase 2 synthetic booking and payment PostgreSQL invariants',(
    const repeated=await payments.checkout(winner.sub,winner.bookingId,'synthetic_checkout_key_01');
    expect(repeated.paymentId).toBe(checkout.paymentId);
    expect(repeated.authorizationUrl).toBe(checkout.authorizationUrl);
+   const resumed=await payments.resumeCheckout(winner.sub,checkout.paymentId);
+   expect(resumed).toEqual(checkout);
+   const outsider=winner.sub===one.sub?two.sub:one.sub;
+   await expect(payments.resumeCheckout(outsider,checkout.paymentId)).rejects.toThrow('Checkout cannot be resumed');
    expect(providerFetch.mock.calls.filter(args=>args[0].endsWith('/transaction/initialize'))).toHaveLength(1);
    await expect(payments.checkout(winner.sub,winner.bookingId,'synthetic_another_key_01')).rejects.toThrow();
    const reference=(await pool.query('SELECT provider_reference FROM payments WHERE id=$1',[checkout.paymentId])).rows[0].provider_reference as string;
@@ -155,6 +195,7 @@ suite.sequential('phase 2 synthetic booking and payment PostgreSQL invariants',(
    verifiedAmount=35000;
    await payments.webhook(raw,signature);
    await payments.webhook(raw,signature);
+   await expect(payments.resumeCheckout(winner.sub,checkout.paymentId)).rejects.toThrow('Checkout cannot be resumed');
    const entries=await pool.query('SELECT amount_kobo FROM ledger_entries WHERE transaction_id=$1',[checkout.paymentId]);
    expect(entries.rows.map(r=>r.amount_kobo).sort((a:number,b:number)=>a-b)).toEqual([-35000,35000]);
    const after=await pool.query('SELECT status FROM orders WHERE id=$1',[winner.bookingId]);
@@ -221,6 +262,7 @@ suite.sequential('phase 2 synthetic booking and payment PostgreSQL invariants',(
    const checkout=await payments.checkout(two.sub,order.bookingId,'synthetic_late_checkout_key');
    await pool.query("UPDATE orders SET payment_expires_at=clock_timestamp()-interval '1 second' WHERE id=$1",
     [order.bookingId]);
+   await expect(payments.resumeCheckout(two.sub,checkout.paymentId)).rejects.toThrow('Checkout cannot be resumed');
    const ref=(await pool.query('SELECT provider_reference FROM payments WHERE id=$1',[checkout.paymentId])).rows[0].provider_reference as string;
    const raw=Buffer.from(JSON.stringify({event:'charge.success',data:{reference:ref}}));
    const signature=createHmac('sha512',process.env.PAYSTACK_SECRET_KEY!).update(raw).digest('hex');

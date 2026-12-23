@@ -49,3 +49,278 @@
 .fisher-patient-form{margin:26px 0;display:grid;gap:12px;max-width:600px}.fisher-patient-form label{font-weight:700;color:var(--fisher-navy)}.fisher-patient-form input,.fisher-patient-form select{padding:12px;border:1px solid #9baec2;background:white;border-radius:11px;min-width:0}.fisher-patient-form .fisher-button{justify-self:start}.fisher-patient-form p{color:var(--fisher-muted);line-height:1.6}
 
 .fisher-staff-action{display:grid;gap:10px;border-top:1px solid #d6e1e9;padding-top:12px}.fisher-staff-action label{font-weight:650;display:grid;gap:6px}.fisher-staff-action input{padding:10px;border:1px solid #96a7b8;border-radius:8px;width:min(100%,340px)}.fisher-staff-action button{justify-self:start}
+
+/* Patient experience — navy and fresh teal, inspired by the supplied Fisher design. */
+.fisher-hero{padding:clamp(48px,6.1vw,88px) 0 78px;background:radial-gradient(ellipse at 51% -8%,#d8f1eb 0%,transparent 39%),linear-gradient(125deg,#eff9f6,#f9f7ef 95%);overflow:hidden}
+.fisher-hero-grid{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(34px,5vw,73px)}
+.fisher-hero-copy{padding:10px 0;min-width:0}
+.fisher-eyebrow-icon{display:flex;align-items:center;gap:9px;margin:0 0 14px}
+.fisher-eyebrow-icon svg,.fisher-hero-values svg{width:19px;height:19px;flex:none}
+.fisher-hero h1{font-size:clamp(2.75rem,5.1vw,4.62rem);line-height:1.11;letter-spacing:-.057em;margin:17px 0 22px;max-width:720px}
+.fisher-hero h1 span{color:#087a70}
+.fisher-hero .fisher-lead{max-width:550px;font-size:clamp(1.05rem,1.48vw,1.19rem);line-height:1.7}
+.fisher-hero-links{margin-top:27px;gap:13px}
+.fisher-hero-links .fisher-button{min-height:53px}
+.fisher-hero-values{display:flex;flex-wrap:wrap;gap:12px 18px;color:#413b60;font-size:.91rem;font-weight:700;margin-top:23px}
+.fisher-hero-values span{display:flex;align-items:center;gap:7px}
+.fisher-hero-values svg{color:var(--fisher-teal-dark);width:16px;height:16px}
+.fisher-launch-note{max-width:510px;margin:14px 0 0;font-size:.88rem;color:#536078;line-height:1.55}
+.fisher-hero-visual{position:relative;min-width:0;isolation:isolate;padding:10px 12px}
+.fisher-hero-photo{background:#dfeee9;border:7px solid white;border-radius:49% 49% 27px 27px;overflow:hidden;aspect-ratio:1/1.08;box-shadow:0 27px 65px -24px #26395246}
+.fisher-hero-photo img,.fisher-trust-visual img{display:block;object-fit:cover;width:100%;height:100%;object-position:center 43%}
+.fisher-hero-float{display:flex;align-items:center;gap:10px;position:absolute;z-index:2;border:1px solid #e6eeea;border-radius:17px;background:#fffffff3;backdrop-filter:blur(10px);padding:14px;box-shadow:0 13px 35px -20px #241b5066;font-size:.92rem}
+.fisher-hero-float--top{right:0;top:16%}.fisher-hero-float--bottom{left:0;bottom:9%}
+.fisher-hero-float strong{display:block;color:var(--fisher-navy);line-height:1.3}
+.fisher-hero-float small{display:block;font-size:.79rem;color:var(--fisher-muted);line-height:1.4;margin-top:4px}
+.fisher-icon-tile{display:inline-grid;place-items:center;color:var(--fisher-teal-dark);background:#e5f6f1;border:1px solid #dfefec;width:45px;height:45px;border-radius:14px;flex:none}
+.fisher-icon-tile svg{width:22px;height:22px}
+.fisher-benefits{background:white;border-bottom:1px solid var(--fisher-border)}
+.fisher-benefit-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.fisher-benefit-grid>div{display:flex;align-items:center;justify-content:center;gap:13px;padding:24px 17px}
+.fisher-benefit-grid>div+div{border-left:1px solid var(--fisher-border)}
+.fisher-benefit-grid strong{font-size:1rem;color:var(--fisher-navy);font-weight:700}
+.fisher-benefit-grid p{font-size:.87rem;color:var(--fisher-muted);margin:1px 0;line-height:1.4}
+.fisher-centered-heading{text-align:center;max-width:790px;margin:auto}
+.fisher-centered-heading .fisher-lead{margin:12px auto 0;max-width:660px}
+.fisher-centered-heading .fisher-eyebrow{margin:0 0 14px}
+.fisher-steps{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:34px 0 0}
+.fisher-step-card{position:relative;padding:27px;box-shadow:0 13px 36px -25px #241b504d}
+.fisher-step-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.fisher-step-top .fisher-icon-tile{width:55px;height:55px;border-radius:17px}
+.fisher-step-top .fisher-step-number{font-family:Manrope,sans-serif;font-size:1rem;color:var(--fisher-teal-dark);background:#f0f9f6;border-radius:12px;padding:7px 11px;margin:0}
+.fisher-step-card h3{font-size:1.19rem;line-height:1.25;margin-bottom:12px}
+.fisher-step-card p{margin:0;line-height:1.67}
+.fisher-centered-action{text-align:center;margin-top:25px}
+.fisher-services{background:linear-gradient(135deg,#edf8f4,#f9fbfa);border-block:1px solid var(--fisher-border)}
+.fisher-two-col{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin:32px auto 0;max-width:1000px}
+.fisher-service-card{display:flex;flex-direction:column;padding:30px;border-radius:24px;box-shadow:0 18px 42px -26px #241b5052;border:1px solid #cfe5df}
+.fisher-service-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:20px}
+.fisher-service-top .fisher-icon-tile{height:51px;width:51px}
+.fisher-service-card h3{font-size:2.13rem;letter-spacing:-.04em;margin:0 0 10px}
+.fisher-service-card p{margin:0 0 15px}
+.fisher-service-card .fisher-button{margin-top:auto;width:100%}
+.fisher-service-card .fisher-check-list{margin:10px 0 26px;display:grid;gap:13px}
+.fisher-service-card .fisher-check-list li{padding-left:24px;font-size:.95rem}
+.fisher-service-premium{background:linear-gradient(150deg,#f0fbf7,#fff 58%);border:2px solid #2ca89d}
+.fisher-service-premium .fisher-button{background:var(--fisher-navy)}
+.fisher-about{grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);align-items:center;gap:clamp(30px,5vw,72px)}
+.fisher-trust-visual{position:relative;overflow:hidden;border-radius:24px;background:#e7f3ee;aspect-ratio:1/1.03;border:6px solid white;box-shadow:0 24px 55px -34px #27364980}
+.fisher-trust-visual img{object-position:center 36%}
+.fisher-trust-caption{position:absolute;left:14px;right:14px;bottom:15px;padding:15px 16px;display:flex;align-items:center;gap:9px;background:#fffffff0;backdrop-filter:blur(14px);border:1px solid white;border-radius:15px;font-weight:700;color:var(--fisher-navy);font-size:.95rem}
+.fisher-trust-caption svg{width:20px;height:20px;color:var(--fisher-teal-dark);flex:none}
+.fisher-trust-list{list-style:none;padding:0;margin:24px 0 0;display:grid;gap:17px}
+.fisher-trust-list li{display:flex;align-items:flex-start;gap:13px}
+.fisher-trust-list strong{font-size:1rem;color:var(--fisher-navy)}
+.fisher-trust-list p{margin:4px 0 0;line-height:1.55;color:var(--fisher-muted);font-size:.95rem}
+.fisher-booking-band{background:radial-gradient(ellipse at 92% 0%,#3a3469,transparent 58%),var(--fisher-navy);color:white}
+.fisher-booking-entry{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:center;gap:clamp(30px,5vw,72px)}
+.fisher-booking-band>.fisher-container>div:first-child .fisher-section-title{font-size:clamp(2.2rem,3.8vw,3.2rem);color:white}
+.fisher-booking-band>.fisher-container>div:first-child .fisher-eyebrow{color:#9edfd3}
+.fisher-booking-band>.fisher-container>div:first-child .fisher-lead{color:#dbd7eb}
+.fisher-booking-help{display:flex;align-items:center;gap:13px;padding:16px 17px;max-width:430px;background:#ffffff13;border:1px solid #ffffff2c;border-radius:16px;color:white;text-decoration:none;margin-top:26px}
+.fisher-booking-help:hover{color:white;background:#ffffff23}
+.fisher-booking-help .fisher-icon-tile{background:#28ad9f;color:#0d302c;border-color:#28ad9f}
+.fisher-booking-help strong{display:block;line-height:1.3}.fisher-booking-help small{display:block;font-size:.86rem;color:#e0dceb;margin-top:3px}
+.fisher-booking-entry-card{border:none;background:white;color:var(--fisher-ink);padding:32px;border-radius:25px;box-shadow:0 20px 65px -24px #100c32aa}
+.fisher-booking-entry-card .fisher-eyebrow{margin:0 0 8px}.fisher-booking-entry-card h3{color:var(--fisher-navy);font-size:1.65rem;margin:0 0 10px}
+.fisher-booking-entry-card p{line-height:1.6}
+.fisher-booking-mini-steps{list-style:none;padding:0;display:grid;gap:11px;margin:19px 0}
+.fisher-booking-mini-steps li{display:flex;align-items:center;gap:10px;font-weight:700;font-size:.94rem;color:var(--fisher-navy)}
+.fisher-booking-mini-steps span{width:28px;height:28px;flex:none;display:grid;place-items:center;border-radius:9px;background:#e2f4ef;color:var(--fisher-teal-dark)}
+.fisher-booking-entry-card .fisher-notice{font-size:.87rem;margin:17px 0;background:#f0f8f6}
+.fisher-full-width{width:100%}
+.fisher-account-link{text-align:center;font-size:.89rem;margin:15px 0 0}
+.fisher-account-link a{font-weight:700}
+.fisher-shell:has(.fisher-booking-band) .fisher-footer{margin-top:0}
+@media(max-width:900px){.fisher-hero-float{padding:11px;font-size:.84rem}.fisher-hero-float small{font-size:.73rem}.fisher-hero-float .fisher-icon-tile{width:36px;height:36px}}
+@media(max-width:800px){
+ .fisher-hero{padding:35px 0 40px}
+ .fisher-hero-grid,.fisher-about,.fisher-booking-entry{grid-template-columns:1fr;gap:28px}
+ .fisher-hero-copy{padding:0}
+ .fisher-hero h1{font-size:clamp(2.58rem,8.5vw,4.1rem);line-height:1.1;margin:14px 0 17px}
+ .fisher-hero .fisher-lead{max-width:650px}
+ .fisher-hero-visual{max-width:550px;width:100%;margin:0 auto;padding:7px}
+ .fisher-hero-photo{aspect-ratio:1/1.04}
+ .fisher-hero-float--top{top:13%;right:0}
+ .fisher-hero-float--bottom{bottom:9%;left:0}
+ .fisher-benefit-grid>div{padding:15px 12px;gap:9px}
+ .fisher-benefit-grid p{font-size:.8rem}
+ .fisher-benefit-grid strong{font-size:.91rem}
+ .fisher-benefit-grid .fisher-icon-tile{width:37px;height:37px}
+ .fisher-benefit-grid .fisher-icon-tile svg{width:19px;height:19px}
+ .fisher-two-col{grid-template-columns:1fr;gap:15px}
+ .fisher-steps{grid-template-columns:1fr;gap:13px;margin-top:24px}
+ .fisher-step-card{padding:23px}
+ .fisher-trust-visual{max-width:545px}
+ .fisher-booking-entry-card{padding:25px}
+}
+@media(max-width:520px){
+ .fisher-hero{padding:29px 0 31px}
+ .fisher-hero-grid{gap:22px}
+ .fisher-hero h1{font-size:clamp(2.15rem,9.2vw,3rem)}
+ .fisher-hero .fisher-lead{font-size:1rem}
+ .fisher-hero-links{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:19px}
+ .fisher-hero-links .fisher-button{font-size:.88rem;padding:11px 10px;min-height:50px}
+ .fisher-hero-values{gap:8px 12px;font-size:.82rem;margin-top:16px}
+ .fisher-launch-note{font-size:.84rem;margin-top:10px}
+ .fisher-hero-photo{border-width:5px;border-radius:47% 47% 20px 20px}
+ .fisher-hero-float{font-size:.78rem;gap:7px;padding:9px;border-radius:12px}
+ .fisher-hero-float small{font-size:.71rem}
+ .fisher-hero-float .fisher-icon-tile{height:31px;width:31px;border-radius:10px}
+ .fisher-hero-float .fisher-icon-tile svg{width:17px;height:17px}
+ .fisher-benefit-grid{grid-template-columns:1fr}
+ .fisher-benefit-grid>div{justify-content:flex-start;padding:12px 5px}
+ .fisher-benefit-grid>div+div{border-left:0;border-top:1px solid var(--fisher-border)}
+ .fisher-service-card{padding:23px;border-radius:20px}
+ .fisher-service-card h3{font-size:1.8rem}
+ .fisher-trust-visual{aspect-ratio:1/1.02}
+ .fisher-booking-entry-card{padding:22px}
+ .fisher-booking-entry-card h3{font-size:1.42rem}
+}
+@media(max-width:350px){.fisher-hero-links{grid-template-columns:1fr}.fisher-hero h1{font-size:2.05rem}.fisher-hero-float small{max-width:123px}.fisher-hero-float strong{font-size:.72rem}.fisher-booking-entry-card{padding:18px}}
+@media(prefers-reduced-motion:no-preference){
+ .fisher-hero-copy{animation:fisher-rise .64s cubic-bezier(.2,.75,.2,1) both}
+ .fisher-hero-visual{animation:fisher-rise .82s .1s cubic-bezier(.2,.75,.2,1) both}
+ @keyframes fisher-rise{from{opacity:.01;transform:translateY(18px)}to{opacity:1;transform:none}}
+ .fisher-hero-float--top{animation:fisher-float 6s 1s ease-in-out infinite}
+ @keyframes fisher-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+}
+.fisher-signin-section{min-height:calc(100vh - 120px);padding:clamp(34px,7vw,80px) 16px;display:grid;place-items:center;background:linear-gradient(125deg,#eff9f6,#f9f7ef)}
+.fisher-signin-card{width:min(100%,540px);padding:clamp(22px,4vw,43px);border-radius:26px;box-shadow:0 22px 63px -28px rgba(36,27,80,.26)}
+.fisher-signin-card>.fisher-icon-tile{width:60px;height:60px;border-radius:19px;margin-bottom:16px}
+.fisher-signin-card>.fisher-icon-tile svg{width:31px;height:31px}
+.fisher-signin-card .fisher-section-title{font-size:clamp(1.8rem,4vw,2.35rem);margin:9px 0 12px}
+.fisher-signin-card .fisher-eyebrow{margin:0}
+.fisher-signin-card .fisher-notice{margin:22px 0}
+.fisher-shell:has(.fisher-signin-section) .fisher-footer{margin-top:0}
+
+/* Responsive booking builder with a persistent summary without duplicating API state. */
+.fisher-planner-hero{padding:47px 0 41px;background:linear-gradient(115deg,#e8f7f2,#faf8f0);border-bottom:1px solid var(--fisher-border)}
+.fisher-planner-hero .fisher-eyebrow{margin:0 0 12px}
+.fisher-planner-hero .fisher-section-title{margin-bottom:13px}
+.fisher-planner-hero .fisher-lead{margin:0}
+.fisher-planner-section{padding-top:30px}
+.fisher-planner-section>.fisher-container>.fisher-notice{margin:0 0 24px}
+.fisher-planner-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,.77fr);gap:24px;align-items:start}
+.fisher-planner-layout .fisher-booking-planner{margin:0;gap:17px;min-width:0}
+.fisher-planner-progress{display:flex;justify-content:space-between;gap:5px;padding:0;margin:0 0 4px;list-style:none;background:#fff;border:1px solid var(--fisher-border);border-radius:15px;overflow-x:auto}
+.fisher-planner-progress li{display:flex;align-items:center;gap:7px;flex:1;min-width:0;justify-content:center;padding:12px 6px;color:var(--fisher-muted);font-size:.84rem;white-space:nowrap}
+.fisher-planner-progress li span{width:24px;height:24px;display:grid;place-items:center;border:1px solid #cdded9;border-radius:50%;flex:none;font-size:.79rem;font-weight:700}
+.fisher-planner-progress li[aria-current=step]{color:var(--fisher-teal-dark);background:#e8f7f4}
+.fisher-planner-progress li[aria-current=step] span,.fisher-planner-progress li.is-complete span{color:white;background:var(--fisher-teal-dark);border-color:var(--fisher-teal-dark)}
+.fisher-booking-planner fieldset{border-radius:19px;box-shadow:0 14px 35px -29px #241b504d;padding:22px;margin:0;min-width:0}
+.fisher-booking-planner legend{font-family:Manrope,sans-serif;font-size:1.08rem;letter-spacing:-.02em;display:flex;align-items:center;gap:7px}
+.fisher-booking-planner legend span{display:inline-flex;color:var(--fisher-teal-dark);background:#e4f5ef;padding:5px 8px;border-radius:8px;font-size:.78rem}
+.fisher-field-intro{font-size:.95rem;color:var(--fisher-muted);line-height:1.6;margin:0 0 16px}
+.fisher-test-grid,.fisher-slot-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}
+.fisher-test-choice label,.fisher-tier-grid label{display:flex;align-items:flex-start;gap:10px;background:white;border:1px solid #d8e5e2;border-radius:13px;padding:13px;cursor:pointer;min-width:0}
+.fisher-test-choice label.is-selected,.fisher-tier-grid label.is-selected{background:#eff9f5;border-color:#269488;box-shadow:0 0 0 1px #269488}
+.fisher-test-choice label span,.fisher-tier-grid label span{min-width:0;overflow-wrap:anywhere;font-weight:700;color:var(--fisher-navy);font-size:.94rem;line-height:1.4}
+.fisher-test-choice input,.fisher-tier-grid input{flex:none;accent-color:var(--fisher-teal-dark);width:18px;height:18px;margin:2px 0 0}
+.fisher-test-choice small,.fisher-tier-grid small{display:block;font-size:.83rem;line-height:1.4;font-weight:400;color:var(--fisher-muted);margin-top:4px}
+.fisher-booking-controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:12px 0 15px}
+.fisher-booking-controls select{width:100%;min-width:0;background:white;border:1px solid #b5cac6;min-height:45px;font-size:1rem}
+.fisher-tier-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:17px}
+.fisher-planner-empty{background:#f6faf8;border:1px dashed #c9deda;border-radius:13px;padding:15px;line-height:1.5;color:var(--fisher-muted);margin-bottom:17px}
+.fisher-selection-caption{font-size:.87rem;line-height:1.52;color:var(--fisher-muted);margin:10px 0 0}
+.fisher-planner-summary{position:sticky;top:110px;min-width:0;padding:25px;border:1px solid #dbe8e4;border-radius:20px;background:white;box-shadow:var(--fisher-shadow)}
+.fisher-planner-summary .fisher-eyebrow{margin:0 0 5px}
+.fisher-planner-summary h2{font-size:1.38rem;color:var(--fisher-navy);margin:5px 0 16px}
+.fisher-summary-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;line-height:1.45;padding:11px 0;border-top:1px solid var(--fisher-border);font-size:.92rem}
+.fisher-summary-row strong{max-width:65%;text-align:right;overflow-wrap:anywhere;color:var(--fisher-navy)}
+.fisher-summary-tests{list-style:none;padding:0;margin:0 0 10px;font-size:.86rem;color:var(--fisher-muted);display:grid;gap:5px}
+.fisher-summary-note{padding:14px;margin:15px 0;background:#eff8f5;border-radius:11px;color:var(--fisher-muted);font-size:.88rem}
+.fisher-summary-help{font-size:.9rem;font-weight:700;display:block;margin-top:15px}
+.fisher-quote-summary{margin-top:17px;padding-top:15px;border-top:2px solid #cce8df}
+.fisher-quote-summary h3{color:var(--fisher-navy);font-size:1.1rem;margin:0 0 12px}
+.fisher-quote-summary dl{margin:0}
+.fisher-quote-summary dl>div{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:8px 0;font-size:.89rem;line-height:1.4}
+.fisher-quote-summary dd{margin:0;font-weight:700;white-space:nowrap}
+.fisher-quote-summary .fisher-price-total{padding:13px 0;margin-top:6px;border-block:1px solid #cfe1db;font-size:1.08rem;font-weight:700;color:var(--fisher-navy)}
+.fisher-quote-summary .fisher-full-width{margin-top:17px}
+.fisher-quote-summary .fisher-account-link{font-size:.83rem;line-height:1.5}
+@media(max-width:870px){.fisher-planner-layout{grid-template-columns:1fr;gap:19px}.fisher-planner-summary{position:static}.fisher-planner-section{padding-top:22px}.fisher-booking-controls{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.fisher-planner-hero{padding:31px 0}.fisher-planner-progress li{gap:4px;font-size:.73rem;padding:11px 5px}.fisher-planner-progress li span{width:21px;height:21px;font-size:.7rem}.fisher-booking-planner fieldset{padding:16px}.fisher-booking-planner legend{font-size:1rem}.fisher-test-grid,.fisher-slot-grid,.fisher-booking-controls{grid-template-columns:1fr}.fisher-tier-grid{grid-template-columns:1fr}.fisher-planner-summary{padding:21px}.fisher-planner-progress li strong{font-size:.75rem}}
+@media(max-width:350px){.fisher-planner-progress li{flex-direction:column;gap:4px}}
+.fisher-confirm-summary{display:flex;align-items:center;justify-content:space-between;gap:15px;background:#fff;border:1px solid var(--fisher-border);border-radius:18px;padding:21px;box-shadow:var(--fisher-shadow);max-width:740px;margin:15px 0}
+.fisher-confirm-summary .fisher-eyebrow{margin:0 0 5px}.fisher-confirm-summary strong{display:block;font-family:Manrope,sans-serif;color:var(--fisher-navy);font-size:1.13rem}.fisher-confirm-summary p{margin:4px 0 0;color:var(--fisher-muted);font-size:.88rem}.fisher-confirm-summary>div:last-child{text-align:right;flex:none}.fisher-confirm-summary>div:last-child strong{font-size:1.3rem}
+@media(max-width:460px){.fisher-confirm-summary{padding:16px;align-items:flex-start}.fisher-confirm-summary>div:last-child strong{font-size:1.15rem}}
+
+.fisher-visually-hidden{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+
+.fisher-detail-card{max-width:830px;margin-block:24px}
+.fisher-detail-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.fisher-detail-top h2{margin:6px 0 0}.fisher-detail-top p{margin:0}
+.fisher-detail-list{margin-block:22px;display:grid;gap:0}
+.fisher-detail-list>div{padding:15px 0;display:grid;grid-template-columns:minmax(110px,.8fr) minmax(0,1.2fr);gap:12px;border-top:1px solid var(--fisher-border)}
+.fisher-detail-list dt{color:var(--fisher-muted);font-weight:700}.fisher-detail-list dd{margin:0;color:var(--fisher-navy);font-weight:700;overflow-wrap:anywhere}
+.fisher-detail-card .fisher-booking-actions section{border-top:1px solid var(--fisher-border);padding-top:15px;margin-top:22px}
+.fisher-receipt{max-width:700px;border:1px solid var(--fisher-border);background:#fff;border-radius:24px;overflow:hidden;box-shadow:var(--fisher-shadow);margin-top:25px}
+.fisher-receipt-banner{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;background:var(--fisher-navy);color:white;padding:30px}
+.fisher-receipt-banner h2{color:white;font-size:1.7rem;margin:12px 0 5px}.fisher-receipt-banner p{color:#d5e7e4;margin:0}
+.fisher-receipt-brand{font:800 1.25rem Manrope,sans-serif}.fisher-receipt-brand span{font-size:.88rem;letter-spacing:.05em;color:#8eddd1}
+.fisher-receipt-body{padding:30px}.fisher-receipt-amount{font:800 clamp(2rem,6vw,3rem) Manrope,sans-serif;color:var(--fisher-navy)}
+.fisher-receipt-print{margin-top:8px}.fisher-receipt-body>.fisher-notice{margin-block:10px}
+@media(max-width:540px){.fisher-detail-list>div{grid-template-columns:1fr;gap:3px}.fisher-receipt-banner,.fisher-receipt-body{padding:20px}.fisher-receipt-print{width:100%}}
+@media print{body{background:#fff!important}.fisher-header,.fisher-footer,.fisher-receipt-back,.fisher-receipt-page-title,.fisher-receipt-print,.fisher-skip{display:none!important}.fisher-section{padding:0!important}.fisher-container{width:100%!important}.fisher-receipt{margin:0;box-shadow:none;max-width:none;break-inside:avoid}.fisher-receipt-banner{background:white!important;color:#241b50!important;border-bottom:2px solid #086d64}.fisher-receipt-banner h2,.fisher-receipt-banner p,.fisher-receipt-brand span{color:#241b50!important}}
+
+.fisher-receipt-brand{display:flex;align-items:center;gap:10px}.fisher-receipt-logo{width:34px;height:43px;background:white;border-radius:9px;padding:4px;display:grid;place-items:center;flex:none}.fisher-receipt-logo svg{width:100%;height:100%}
+
+/* Layered glass stays on the editorial image and navigation, not on patient information. */
+.fisher-hero-visual{isolation:isolate}
+.fisher-hero-visual::before{content:"";position:absolute;z-index:-1;inset:6% 3% 0;border-radius:48%;background:radial-gradient(ellipse,#b9e9dc80,transparent 72%);pointer-events:none}
+.fisher-hero-float,.fisher-trust-caption{background:#ffffffed;border-color:#fff;box-shadow:0 14px 40px -21px #21195355}
+@supports (backdrop-filter:blur(16px)){
+ .fisher-hero-float,.fisher-trust-caption{background:rgba(255,255,255,.83);backdrop-filter:blur(16px) saturate(135%)}
+}
+.fisher-booking-help{background:#ffffff19;border-color:#ffffff38}
+.fisher-planner-progress{box-shadow:0 9px 28px -23px #2119534d}
+@media(prefers-reduced-motion:no-preference){
+ .fisher-hero-copy>*{animation:fisher-rise .62s var(--fisher-ease) both}
+ .fisher-hero-copy>h1{animation-delay:70ms}.fisher-hero-copy>.fisher-lead{animation-delay:125ms}
+ .fisher-hero-copy>.fisher-hero-links{animation-delay:180ms}
+ .fisher-hero-copy>.fisher-hero-values{animation-delay:215ms}
+ .fisher-hero-copy>.fisher-launch-note{animation:none}
+ .fisher-hero-copy{animation:none}
+ .fisher-hero-float--top{animation:fisher-float 6s .8s ease-in-out 2}
+ .fisher-step-card,.fisher-service-card,.fisher-booking-help,.fisher-test-choice label,.fisher-tier-grid label,.fisher-planner-progress li{transition:background-color .24s var(--fisher-ease),border-color .24s var(--fisher-ease),box-shadow .28s var(--fisher-ease),transform .24s var(--fisher-ease)}
+ .fisher-planner-progress li span{transition:background .25s var(--fisher-ease),color .25s var(--fisher-ease),border-color .25s var(--fisher-ease)}
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .fisher-step-card:hover,.fisher-service-card:has(a:hover){transform:translateY(-3px);box-shadow:0 22px 50px -28px #21195363}
+ .fisher-test-choice label:hover,.fisher-tier-grid label:hover{border-color:#5daea1;box-shadow:0 5px 20px -15px #2119536b}
+}
+@media(forced-colors:active){.fisher-hero-float,.fisher-trust-caption{background:Canvas;backdrop-filter:none}}
+@media print{#main-content{clip-path:none!important;opacity:1!important}.fisher-hero-copy>*{animation:none!important}}
+
+/* Patient catalogue, account and assistance surfaces: fewer competing borders, clearer actions. */
+.fisher-search{max-width:none;background:#fff;border:1px solid #dce9e4;padding:20px;border-radius:18px;margin:0 0 24px;box-shadow:0 14px 34px -28px #21195355}
+.fisher-search label{color:var(--fisher-navy);font-size:.92rem}
+.fisher-search-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+.fisher-search-controls input{background:#f9fcfb;border-color:#b9d3ca;min-height:49px}
+.fisher-search-clear{font-size:.9rem;font-weight:700;width:fit-content}
+.fisher-collection-grid .fisher-card{min-width:0}
+.fisher-catalog-card{display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:24px}
+.fisher-catalog-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:linear-gradient(140deg,#e1f4eb,#eff7f5);border:1px solid #d1e9e0;color:var(--fisher-teal-dark)}
+.fisher-catalog-icon svg{width:24px;height:24px}
+.fisher-catalog-card .fisher-eyebrow{margin:10px 0 0;color:var(--fisher-teal-dark);font-size:.76rem;letter-spacing:.075em}
+.fisher-catalog-card h2{font-size:1.23rem;margin:0;line-height:1.35}
+.fisher-catalog-card p:not(.fisher-eyebrow){font-size:.94rem;margin:0}
+.fisher-catalog-price{display:grid;gap:3px;width:100%;border-top:1px solid var(--fisher-border);margin-top:auto;padding:13px 0 5px}
+.fisher-catalog-price strong{color:var(--fisher-navy);font-family:Manrope,sans-serif;font-size:1.15rem;letter-spacing:-.02em}
+.fisher-catalog-price small{color:var(--fisher-muted);font-size:.84rem}
+.fisher-catalog-card .fisher-button{width:100%;margin-top:8px}
+.fisher-account-grid .fisher-card,.fisher-result-grid .fisher-card{padding:clamp(19px,2.5vw,28px)}
+.fisher-result-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start}
+.fisher-record-list{gap:0;margin:10px 0 16px}
+.fisher-record-list li{min-width:0;overflow-wrap:anywhere;padding:13px 0}
+.fisher-record-list li a{font-weight:700}
+.fisher-patient-form{background:white;border:1px solid #d9e8e3;border-radius:22px;padding:clamp(18px,3vw,28px);width:min(100%,680px);box-shadow:var(--fisher-shadow);gap:11px}
+.fisher-patient-form label{margin-top:5px}
+.fisher-patient-form input,.fisher-patient-form select,.fisher-patient-form textarea{min-height:46px;border-color:#aec9c1;width:100%}
+.fisher-patient-form>p{margin:6px 0}
+@media(max-width:520px){.fisher-search{padding:16px}.fisher-search-controls{grid-template-columns:minmax(0,1fr) auto;gap:7px}.fisher-search-controls .fisher-button{padding:10px 13px;font-size:.9rem}.fisher-search-controls input{padding:10px;font-size:.92rem}.fisher-patient-form .fisher-button{width:100%}.fisher-catalog-card{padding:20px}}
+/* A short catalogue should retain card proportions rather than stretching one offering. */
+.fisher-collection-grid:has(>.fisher-catalog-card){grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:900px){.fisher-collection-grid:has(>.fisher-catalog-card){grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.fisher-collection-grid:has(>.fisher-catalog-card){grid-template-columns:1fr}}

@@ -3,7 +3,7 @@ import { authCookieOptions, codeChallenge, cookieNames, loginConfig, makePending
 export async function GET(request:NextRequest){
  try{
   const config=loginConfig();
-  if(!config)return NextResponse.json({error:'Patient sign-in is not configured'},{status:503});
+  if(!config||request.nextUrl.origin!==new URL(config.origin).origin)return NextResponse.json({error:'Patient sign-in is not configured for this site'},{status:503});
   const pending=makePending(safeLocalRedirect(request.nextUrl.searchParams.get('next')));
   const url=new URL(config.authorization);
   const params=url.searchParams;

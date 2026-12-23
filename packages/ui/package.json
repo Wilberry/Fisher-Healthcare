@@ -9,7 +9,11 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
-    "./styles.css": "./styles.css"
+    "./styles.css": "./styles.css",
+    "./motion-enhancer": {
+      "types": "./dist/motion-enhancer.d.ts",
+      "default": "./dist/motion-enhancer.js"
+    }
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",

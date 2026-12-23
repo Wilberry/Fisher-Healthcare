@@ -32,8 +32,13 @@ export class Phase3FieldAssignmentsService implements OnModuleDestroy {
     // The assignment identity/role check above precedes this minimal specimen read.
     // Never include patient contact information, lab results or other assignments.
     const specimens = await this.pool.query(
-      'SELECT id,status,custody_version FROM specimens ' +
-      'WHERE order_id=$1 ORDER BY id LIMIT 100', [assigned.order_id]);
+      'SELECT sp.id,sp.status,sp.custody_version,EXISTS(' +
+      ' SELECT 1 FROM phase3_specimen_label_checks lc JOIN users usr ON usr.id=lc.checked_by' +
+      ' WHERE lc.specimen_id=sp.id AND lc.expected_version=sp.custody_version AND usr.identity_subject=$2' +
+      ') AS label_verified FROM specimens sp WHERE sp.order_id=$1 AND EXISTS(' +
+      ' SELECT 1 FROM phase3_assignments a JOIN staff st ON st.id=a.staff_id JOIN users usr ON usr.id=st.user_id' +
+      " WHERE a.id=$3 AND a.order_id=sp.order_id AND usr.identity_subject=$2 AND st.active AND st.role='phlebotomist'" +
+      " AND a.status IN ('assigned','arrived','collecting')) ORDER BY sp.id LIMIT 100", [assigned.order_id,subject,id]);
     return { data: { ...assigned, specimens: specimens.rows } };
   }
 }

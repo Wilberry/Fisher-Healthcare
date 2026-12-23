@@ -186,7 +186,7 @@ export function FieldVisitActions({assignment,couriers}:{
       courierStaffId:courier,requestKey:keyFor(operation)
     });
   }
-  return <section className="fisher-section" aria-labelledby="field-visit-actions">
+  return <section className="fisher-section fisher-field-actions" aria-labelledby="field-visit-actions">
     <h2 id="field-visit-actions" className="fisher-section-title">Record collection events</h2>
     <Notice title="Restricted synthetic field workflow" tone="warning">
       Physical collection requires approved patient identity verification, consent and clinical SOPs.
@@ -195,11 +195,11 @@ export function FieldVisitActions({assignment,couriers}:{
     {!online&&<p role="alert">Offline: only synthetic collection and packaging events can be encrypted locally. Label checks and handoffs require connectivity.</p>}
     <div style={{display:'flex',gap:12,flexWrap:'wrap',marginBottom:20}}>
       {assignment.status==='assigned'&&
-        <button type="button" disabled={busy||!online} onClick={()=>void assignmentEvent('arrive')}>
+        <button type="button" className="fisher-button fisher-button--primary" disabled={busy||!online} onClick={()=>void assignmentEvent('arrive')}>
           Mark arrived
         </button>}
       {assignment.status==='arrived'&&
-        <button type="button" disabled={busy||!online}
+        <button type="button" className="fisher-button fisher-button--primary" disabled={busy||!online}
           onClick={()=>void assignmentEvent('start_collection')}>Start collection</button>}
     </div>
     {['assigned','arrived','collecting'].includes(assignment.status)&&
@@ -215,7 +215,7 @@ export function FieldVisitActions({assignment,couriers}:{
               </option>)}
           </select>
         </label>
-        <button type="button" disabled={!failureCode||busy||!online}
+        <button type="button" className="fisher-button fisher-button--secondary" disabled={!failureCode||busy||!online}
           onClick={()=>void failVisit()}>Record failed visit with audit trail</button>
       </div>}
     <h3>Assigned specimens</h3>
@@ -225,22 +225,22 @@ export function FieldVisitActions({assignment,couriers}:{
         <h4>Specimen {specimen.id.slice(0,8)}</h4>
         <p>Custody: {specimen.status.replaceAll('_',' ')} · Version {specimen.custodyVersion}</p>
         {canCollect(assignment.status)&&specimen.status==='planned'&&<>
-          <label htmlFor={'label-'+specimen.id}>Scan the barcode printed on this specimen
+          {specimen.labelVerified?<p role="status">Label verified for this specimen. Follow the approved patient identity and collection procedure.</p>:<label htmlFor={'label-'+specimen.id}>Scan the barcode printed on this specimen
             <input id={'label-'+specimen.id} value={barcodes[specimen.id]??''} autoComplete="off"
               maxLength={100} onChange={e=>setBarcodes(values=>({...values,[specimen.id]:e.target.value}))}
               style={{display:'block',padding:10,marginTop:8,width:'100%'}}/>
-          </label>
+          </label>}
           <div style={{display:'flex',gap:8,marginTop:12,flexWrap:'wrap'}}>
-            <button type="button" disabled={busy||!online}
-              onClick={()=>void labelCheck(specimen.id,specimen.custodyVersion)}>Verify label</button>
-            <button type="button" disabled={busy}
+            {!specimen.labelVerified&&<button type="button" className="fisher-button fisher-button--secondary" disabled={busy||!online||!(barcodes[specimen.id]??'').trim()}
+              onClick={()=>void labelCheck(specimen.id,specimen.custodyVersion)}>Verify label</button>}
+            <button type="button" className="fisher-button fisher-button--primary" disabled={busy||!specimen.labelVerified}
               onClick={()=>void specimenEvent(specimen.id,'collect',specimen.custodyVersion)}>
               Record collection
             </button>
           </div>
         </>}
         {canCollect(assignment.status)&&specimen.status==='collected'&&
-          <button type="button" disabled={busy}
+          <button type="button" className="fisher-button fisher-button--primary" disabled={busy}
             onClick={()=>void specimenEvent(specimen.id,'package',specimen.custodyVersion)}>
             Record packaging
           </button>}
@@ -255,7 +255,7 @@ export function FieldVisitActions({assignment,couriers}:{
                   .map(kind=><option key={kind} value={kind}>{kind.replaceAll('_',' ')}</option>)}
               </select>
             </label>
-            <button type="button" disabled={!incidentKinds[specimen.id]||busy||!online}
+            <button type="button" className="fisher-button fisher-button--secondary" disabled={!incidentKinds[specimen.id]||busy||!online}
               onClick={()=>void reportIncident(specimen.id)}>Report and flag incident</button>
           </div>}
       </div>)}
@@ -277,7 +277,7 @@ export function FieldVisitActions({assignment,couriers}:{
           </select>
         </label>
         {!couriers.length&&<p>No eligible courier on a matching active shift.</p>}
-        <button type="button" disabled={!courier||busy||!online} onClick={()=>void offerCourier()}>
+        <button type="button" className="fisher-button fisher-button--primary" disabled={!courier||busy||!online} onClick={()=>void offerCourier()}>
           Offer handoff — receiving courier must acknowledge
         </button>
       </section>}
