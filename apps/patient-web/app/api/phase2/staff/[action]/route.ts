@@ -1,3 +1,4 @@
+import { readJsonText, bodyErrorStatus, bodyErrorMessage } from '@fisher/auth';
 import { NextResponse, type NextRequest } from 'next/server';
 import { crossSiteRequest } from '../../../../../lib/patient-auth';
 import { patientApi } from '../../../../../lib/patient-api';
@@ -9,11 +10,9 @@ const creation:Record<string,string>={
 export async function POST(req:NextRequest,{params}:{params:Promise<{action:string}>}){
  if(crossSiteRequest(req))return NextResponse.json({error:'Invalid Origin'},{status:403});
  const {action}=await params;
- const length=Number(req.headers.get('content-length')??0);
- if(length>6000)return NextResponse.json({error:'Request too large'},{status:413});
  let data:unknown;
- try{const raw=await req.text();if(raw.length>6000)throw Error();data=JSON.parse(raw) as unknown;}
- catch{return NextResponse.json({error:'Invalid request'},{status:400});}
+ try{const raw=await readJsonText(req,6000);data=JSON.parse(raw) as unknown;}
+ catch(error){return NextResponse.json({error:bodyErrorMessage(error)},{status:bodyErrorStatus(error)});}
  if(!data||typeof data!=='object'||Array.isArray(data))
   return NextResponse.json({error:'Invalid request'},{status:400});
  const body=data as Record<string,unknown>;

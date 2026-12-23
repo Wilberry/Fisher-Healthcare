@@ -1,3 +1,4 @@
+import { verifiedOrigin } from '@fisher/auth';
 export type TestPreview={id:string;code:string;name:string;specimen_type:string;starting_from_kobo:number};
 export type LabPreview={id:string;name:string;active_offerings:number};
 export type ZonePreview={id:string;code:string;name:string};
@@ -10,13 +11,13 @@ async function request(path:string):Promise<unknown>{
  if(!base)return null;
  let url:URL;
  try{
-  url=new URL('/'+path.replace(/^\/+/,''),base);
-  const target=new URL(base);
-  if(!['http:','https:'].includes(target.protocol) || url.origin!==target.origin ||
-   (process.env.NODE_ENV==='production' && target.protocol!=='https:'))return null;
+  const target=verifiedOrigin(base,process.env.NODE_ENV!=='production');
+  if(!target)return null;
+  url=new URL('/'+path.replace(/^\/+/,''),target);
+  if(url.origin!==target.origin)return null;
  }catch{return null;}
  try{
-  const r=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(5000)});
+  const r=await fetch(url,{redirect:'error',cache:'no-store',signal:AbortSignal.timeout(5000)});
   if(!r.ok)return null;
   return await r.json() as unknown;
  }catch{return null;}

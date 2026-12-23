@@ -1,3 +1,4 @@
+import { readJsonText, bodyErrorStatus, bodyErrorMessage } from '@fisher/auth';
 import {crossSite,oidcConfig,readStaffSession,verifyActiveStaff,StaffSessionError} from './staff-auth';
 
 // Deliberately narrow mutation set. Never accept a browser-selected upstream host.
@@ -39,8 +40,7 @@ export async function forwardOperationsAction(request:Request,path:string):Promi
   if(!config)return response(503,'Operations service unavailable');
   let payload:string;
   try{
-    payload=await request.text();
-    if(Buffer.byteLength(payload,'utf8')>16384)return response(413,'Payload too large');
+    payload=await readJsonText(request,16384);
     const parsed:unknown=JSON.parse(payload);
     if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))
       return response(400,'Invalid operational command');
@@ -48,12 +48,12 @@ export async function forwardOperationsAction(request:Request,path:string):Promi
     // details, free-text notes, actor IDs or forged release controls.
     if(path.startsWith('ops/pilot-readiness/')&&Object.keys(parsed).length!==0)
       return response(400,'Synthetic alert commands require an empty object');
-  }catch{return response(400,'Invalid JSON');}
+  }catch(error){return response(bodyErrorStatus(error),bodyErrorMessage(error));}
   try{
     const subject=await verifyActiveStaff(session.accessToken,config.api);
     if(subject!==session.subject)return response(401,'Staff identity changed');
     const upstream=await fetch(new URL('/api/v1/'+path,config.api),{
-      method:'POST',cache:'no-store',signal:AbortSignal.timeout(10000),
+      method:'POST',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000),
       headers:{authorization:'Bearer '+session.accessToken,
         'content-type':'application/json'},body:payload
     });

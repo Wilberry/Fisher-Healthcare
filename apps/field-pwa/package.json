@@ -10,10 +10,11 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "next": "^15.1.6",
+    "next": "15.5.29",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "@fisher/ui": "workspace:*"
+    "@fisher/ui": "workspace:*",
+    "@fisher/auth": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

@@ -9,7 +9,7 @@ export async function POST(request:NextRequest){
   response.cookies.set(cookieNames().session,'',{
     ...cookieOptions(0),expires:new Date(0)
   });
-  response.headers.set('Clear-Site-Data','"storage"');
+  response.headers.set('Clear-Site-Data','"cache", "storage"');
   response.headers.set('Cache-Control','no-store');
   return response;
 }

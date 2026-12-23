@@ -61,7 +61,7 @@ export async function dispatchNotification(pool:Pool, send:typeof fetch=fetch):P
    body:JSON.stringify({from:cfg.from,to:[claim.recipient],
     subject:'Fisher Clinical Care booking status',
     text:'Your appointment has been confirmed. Sign in to your Fisher Clinical Care account to view the details. Do not reply with medical information.'}),
-   signal:AbortSignal.timeout(10000)
+   redirect:'error',signal:AbortSignal.timeout(10000)
   });
   if(!result.ok)throw new Error('Provider rejected email request');
   const body:unknown=await result.json();

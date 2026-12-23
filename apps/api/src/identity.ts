@@ -54,7 +54,8 @@ export class IdentityVerifier {
         issuer: this.issuer,
         audience: this.audience,
         algorithms: ['RS256', 'ES256'],
-        clockTolerance: 5
+        clockTolerance: 5,
+        maxTokenAge: '1h'
       });
       if (!payload.sub || typeof payload.iat !== 'number' || typeof payload.exp !== 'number') {
         throw new Error('Required JWT claims missing');

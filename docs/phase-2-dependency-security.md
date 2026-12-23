@@ -1,6 +1,6 @@
 # Phase 2 dependency-security engineering register
 
-Status: OPEN until the pinned lockfile, production and full dependency audits, and all local acceptance gates have been verified. No waiver is applied.
+Historical Phase 2 record. See the [23 December 2026 security review](operations/clinical-care-security-audit-20261223.md) for the current locked graph and remediation evidence; historical versions and counts below are not current release constraints. No audit waiver is applied.
 
 ## Baseline observations
 
