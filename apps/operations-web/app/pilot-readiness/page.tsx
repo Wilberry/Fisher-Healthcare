@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import {Notice,SiteShell,Card} from '@fisher/ui';
+import { Notice,SiteShell,Card, PageIntro } from '@fisher/ui';
 import {oidcConfig,readStaffSession,verifyActiveStaff} from '../../lib/staff-auth';
 import {ReadinessAlerts} from './readiness-alerts';
 export const dynamic='force-dynamic';
@@ -51,8 +51,7 @@ export default async function PilotReadiness(){
  return <SiteShell subtitle="Phase 5 · Internal readiness"
   navigation={[{href:'/',label:'Operations'},{href:'/dispatch',label:'Dispatch'}]}>
   <section className="fisher-section"><div className="fisher-container">
-   <p className="fisher-eyebrow">Controlled Lagos pilot · Engineering preview</p>
-   <h1 className="fisher-section-title">Operational readiness</h1>
+   <PageIntro eyebrow="Controlled Lagos pilot · Engineering preview" title="Operational readiness"/>
    <Notice title="Pilot activation is not authorized" tone="warning">
      This page contains aggregate synthetic measurements only. It is not
      evidence of regulatory approval, clinical sign-off, disaster recovery

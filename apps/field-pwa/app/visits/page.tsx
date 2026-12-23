@@ -1,4 +1,4 @@
-import { Card, Notice, SiteShell, StatusPill } from '@fisher/ui';
+import { Card, Notice, SiteShell, StatusPill, PageIntro } from '@fisher/ui';
 import FieldTrainingWorkbench from './workbench';
 import {OfflineRecoveryPanel} from '../../components/offline-recovery-panel';
 import Link from 'next/link';
@@ -14,10 +14,9 @@ export default async function FieldVisits() {
     process.env.FISHER_PHASE3_OFFLINE_DEMO_MODE==='synthetic-only';
   return <SiteShell subtitle="Field · Visits" navigation={[{ href: '/', label: 'Overview' }]}>
     <section className="fisher-section"><div className="fisher-container">
-      <p className="fisher-eyebrow">Collection and custody</p>
-      <h1 className="fisher-section-title">Field visit workbench</h1>
-      <p className="fisher-lead">An assignment-scoped workflow for specimen collection, label checks, exceptions and courier handoffs.</p>
-      <p><Link href="/handoffs">Courier handoffs requiring my acknowledgment</Link></p>
+      <PageIntro eyebrow="Collection and custody" title="Field visit workbench"
+       description="An assignment-scoped workflow for specimen collection, label checks, exceptions and courier handoffs."
+       actions={<Link className="fisher-button fisher-button--secondary" href="/handoffs">Courier handoffs requiring my acknowledgment</Link>}/>
       <Notice title={assignments.authorized ? 'Authorized field assignments' :
         demo ? 'Synthetic training only' : 'Assigned staff sign-in required'} tone="warning">
         {assignments.authorized&&offlineEnabled&&<OfflineRecoveryPanel/>}

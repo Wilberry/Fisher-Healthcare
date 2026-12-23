@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import {Notice,SiteShell} from '@fisher/ui';
+import { Notice,SiteShell, PageIntro } from '@fisher/ui';
 import {oidcConfig,staffApi} from '../../../lib/staff-auth';
 import {AssignCollector} from './assign-collector';
 
@@ -23,8 +23,7 @@ export default async function AssignmentPlanner({params}:{
   return <SiteShell subtitle="Dispatch · Collector assignment"
     navigation={[{href:'/dispatch',label:'Dispatch'}]}>
     <section className="fisher-section"><div className="fisher-container">
-      <p className="fisher-eyebrow">Collection dispatch</p>
-      <h1 className="fisher-section-title">Assign a collector</h1>
+      <PageIntro eyebrow="Collection dispatch" title="Assign a collector"/>
       {!valid||!shifts?.authorized?
         <Notice title="Dispatch identity required" tone="warning">
           This order is not available to your current staff session.

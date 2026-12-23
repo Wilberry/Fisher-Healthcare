@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import {SiteShell,Notice} from '@fisher/ui';
+import { SiteShell,Notice, PageIntro } from '@fisher/ui';
 import {staffApi,oidcConfig} from '../../lib/staff-auth';
 
 export const dynamic='force-dynamic';
@@ -9,8 +9,7 @@ export default async function CourierHandoffs(){
   return <SiteShell subtitle="Field · Courier handoffs"
     navigation={[{href:'/visits',label:'Visits'}]}>
     <section className="fisher-section"><div className="fisher-container">
-      <p className="fisher-eyebrow">Phase 3 · Two-party specimen custody</p>
-      <h1 className="fisher-section-title">My pending courier handoffs</h1>
+      <PageIntro eyebrow="Phase 3 · Two-party specimen custody" title="My pending courier handoffs"/>
       {!queue.authorized?
         <Notice title="Assigned courier authentication required" tone="warning">
           Only authenticated couriers may acknowledge handoffs addressed to them.

@@ -1,4 +1,4 @@
-import { Card, Notice, SiteShell } from '@fisher/ui';
+import { Card, Notice, SiteShell, PageIntro } from '@fisher/ui';
 import { naira, testDetail } from '../../../lib/public-api';
 import Link from 'next/link';
 export const dynamic='force-dynamic';
@@ -12,9 +12,8 @@ export default async function TestDetail({params}:{params:Promise<{id:string}>})
   <section className="fisher-section"><div className="fisher-container">
    <Link href="/tests">← Back to catalogue</Link>
    {!item?<Notice title="Test not available">This offering is not currently available. Return to the active test catalogue.</Notice>:
-    <><p className="fisher-eyebrow">{String(item.code??'Diagnostic service')}</p>
-    <h1 className="fisher-section-title">{String(item.name)}</h1>
-    <p className="fisher-lead">Specimen type: {String(item.specimen_type??'Confirmed during booking')}</p>
+    <><PageIntro eyebrow={String(item.code??'Diagnostic service')} title={String(item.name)}
+      description={<>Specimen type: {String(item.specimen_type??'Confirmed during booking')}</>}/>
     <Notice title="Laboratory-reviewed preparation guidance">
      {typeof item.preparation_text==='string' && item.preparation_text.length>=5?
       item.preparation_text:'Laboratory preparation guidance is being reviewed.'}

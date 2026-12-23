@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Card, Notice, SiteShell } from '@fisher/ui';
+import { Card, Notice, SiteShell, PageIntro } from '@fisher/ui';
 import { staffAssignmentDetail,staffApi,oidcConfig } from '../../../lib/staff-auth';
 import { FieldVisitActions } from './visit-actions';
 export const dynamic='force-dynamic';
@@ -19,8 +19,7 @@ export default async function VisitDetails({params}:{
     {href:'/',label:'Home'},{href:'/visits',label:'My assignments'}
   ]}>
     <section className="fisher-section"><div className="fisher-container">
-      <p className="fisher-eyebrow">Collection and custody</p>
-      <h1 className="fisher-section-title">Collection visit</h1>
+      <PageIntro eyebrow="Collection and custody" title="Collection visit"/>
       {!result.authorized||!result.assignment ?
         <>
           <Notice title="Assignment access unavailable" tone="warning">

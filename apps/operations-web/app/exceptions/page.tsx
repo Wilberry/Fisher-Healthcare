@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import {Notice,SiteShell} from '@fisher/ui';
+import { Notice,SiteShell, PageIntro } from '@fisher/ui';
 import {staffApi,oidcConfig} from '../../lib/staff-auth';
 import {ReviewIncident} from './review-incident';
 export const dynamic='force-dynamic';
@@ -9,8 +9,7 @@ export default async function Exceptions(){
   return <SiteShell subtitle="Operations · Incident review"
     navigation={[{href:'/dispatch',label:'Dispatch'}]}>
     <section className="fisher-section"><div className="fisher-container">
-      <p className="fisher-eyebrow">Phase 3 · Chain-of-custody exceptions</p>
-      <h1 className="fisher-section-title">Open specimen incidents</h1>
+      <PageIntro eyebrow="Phase 3 · Chain-of-custody exceptions" title="Open specimen incidents"/>
       {!incidents.authorized?
         <Notice title="Dispatcher sign-in required" tone="warning">
           Incident details are restricted to authorized dispatch staff.

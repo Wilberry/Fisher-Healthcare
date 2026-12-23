@@ -304,3 +304,52 @@ html[data-fisher-scrolled] .fisher-header::after{opacity:1}
  .fisher-workspace-intro>div:first-child>.fisher-button,.fisher-workspace-actions{animation-delay:150ms}
  @keyframes fisher-workspace-enter{from{opacity:.65;transform:translateY(12px)}to{opacity:1;transform:none}}
 }
+
+/* Final interior design system: calm editorial headers, solid readable work surfaces. */
+.fisher-page-intro{position:relative;isolation:isolate;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;min-width:0;padding:clamp(23px,3.5vw,41px);margin:0 0 clamp(20px,3vw,32px);border-radius:24px;border:1px solid #d5e8e0;background:radial-gradient(ellipse at 100% 0%,#e0f3ec 0,transparent 54%),linear-gradient(135deg,#f7fbf9,#f3f2f9);overflow:hidden;box-shadow:0 16px 46px -34px #21195355}
+.fisher-page-intro::before{content:"";position:absolute;z-index:-1;width:205px;height:205px;right:-80px;top:-110px;border:1px solid #bde0d7;border-radius:50%;box-shadow:0 0 0 22px #ffffff40,0 0 0 46px #ffffff28;pointer-events:none}
+.fisher-page-intro-copy{min-width:0;flex:1 1 70%}
+.fisher-page-intro .fisher-eyebrow{display:flex;align-items:center;gap:9px;margin:0 0 11px;line-height:1.45;text-wrap:balance}
+.fisher-intro-indicator{display:inline-block;width:8px;height:8px;background:#0b8c7f;border-radius:50%;box-shadow:0 0 0 4px #cbeae1;flex:none;margin-inline:4px}
+.fisher-page-intro .fisher-section-title{font-size:clamp(1.85rem,3.5vw,3.1rem);line-height:1.14;letter-spacing:-.045em;margin:0;overflow-wrap:anywhere}
+.fisher-page-intro .fisher-lead{font-size:clamp(.98rem,1.5vw,1.08rem);max-width:750px;margin:13px 0 0;line-height:1.65}
+.fisher-page-intro-actions{display:flex;flex:0 1 auto;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:9px;min-width:0;max-width:380px}
+.fisher-page-intro-actions .fisher-button{font-size:.86rem;padding:11px 15px;min-height:44px;white-space:normal}
+.fisher-page-intro-actions .fisher-button--secondary{background:#fff;border-color:#bad7cf}
+.fisher-page-intro-actions .fisher-button--secondary:hover{background:#e8f7f4}
+.fisher-grid>.fisher-card{min-width:0;overflow-wrap:anywhere}
+.fisher-card>.fisher-status:first-child{margin-bottom:12px}
+.fisher-card>.fisher-status+h3{margin-top:0}
+.fisher-card h2,.fisher-card h3{line-height:1.28;letter-spacing:-.028em}
+.fisher-card h2+ p,.fisher-card h3+p{margin-top:9px}
+.fisher-notice{box-shadow:0 8px 26px -24px #21195352}
+.fisher-queue-table{min-width:650px}
+.fisher-table-scroll{scrollbar-width:thin;scrollbar-color:#9ccbc1 #f4f9f7}
+.fisher-queue-table td,.fisher-queue-table th{padding:15px 13px;vertical-align:middle}
+.fisher-queue-table tbody tr:nth-child(even){background:#f9fcfb}
+.fisher-queue-table tbody a{font-weight:750;text-decoration-thickness:1px}
+.fisher-visit-list li{box-shadow:0 13px 30px -24px #21195355;padding:17px 20px}
+.fisher-visit-list li>strong{min-width:0;overflow-wrap:anywhere}
+.fisher-visit-list li>strong a{text-decoration-thickness:1px}
+.fisher-visit-list .fisher-status{text-transform:capitalize}
+.fisher-header-inner .fisher-nav a{border:1px solid transparent}
+.fisher-header-inner .fisher-nav a[aria-current=page]{border-color:#c2e1d7}
+@media(max-width:900px){.fisher-page-intro{flex-direction:column;align-items:stretch;gap:18px}.fisher-page-intro-actions{max-width:none;justify-content:flex-start}}
+@media(min-width:601px) and (max-width:900px){.fisher-section>.fisher-container>.fisher-grid:not(.fisher-two-col):not(.fisher-steps):not(.fisher-result-grid){grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:800px){
+ .fisher-header-inner .fisher-nav{padding:4px 2px 6px;scroll-padding-inline:10px;scrollbar-width:thin;scrollbar-color:#a4cec2 transparent}
+ .fisher-header-inner .fisher-nav a{border-radius:11px;flex:none;min-height:42px;background:#eff6f3}
+ .fisher-header-inner .fisher-nav a[aria-current=page]{background:#dfefe8}
+ .fisher-header-inner .fisher-nav a:focus-visible{outline-offset:-2px}
+}
+@media(max-width:520px){
+ .fisher-page-intro{border-radius:20px;padding:21px 18px;gap:15px}
+ .fisher-page-intro-actions .fisher-button,.fisher-page-intro-actions>form{width:100%}
+ .fisher-page-intro-actions form .fisher-button{width:100%}
+ .fisher-page-intro .fisher-lead{margin-top:11px}
+}
+@media(forced-colors:active){.fisher-page-intro{background:Canvas;box-shadow:none}.fisher-page-intro::before,.fisher-intro-indicator{display:none}}
+@media print{.fisher-page-intro{background:white;box-shadow:none;border:none;padding:0;margin:0 0 12px}.fisher-page-intro::before,.fisher-page-intro-actions{display:none}}
+.fisher-page-intro-actions:has(>a:nth-of-type(2)){display:grid;grid-template-columns:minmax(0,1fr)}
+.fisher-page-intro-actions:has(>a:nth-of-type(2))>.fisher-button{width:100%}
+@media(min-width:521px) and (max-width:900px){.fisher-page-intro-actions:has(>a:nth-of-type(2)){grid-template-columns:repeat(2,minmax(0,1fr))}}

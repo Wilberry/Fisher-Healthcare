@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import {Notice,SiteShell} from '@fisher/ui';
+import { Notice,SiteShell, PageIntro } from '@fisher/ui';
 import {staffApi,oidcConfig} from '../../lib/staff-auth';
 import {ResultActions} from './result-actions';
 export const dynamic='force-dynamic';
@@ -14,8 +14,7 @@ export default async function ResultOperations(){
  return <SiteShell subtitle="Operations · Laboratory results"
    navigation={[{href:'/',label:'Operations'},{href:'/lab-manifests',label:'Manifests'}]}>
   <section className="fisher-section"><div className="fisher-container">
-    <p className="fisher-eyebrow">Phase 4 · Synthetic-only clinical workflow</p>
-    <h1 className="fisher-section-title">Result intake and independent release</h1>
+    <PageIntro eyebrow="Phase 4 · Synthetic-only clinical workflow" title="Result intake and independent release"/>
     {!authorized?<Notice title="Staff authorization required" tone="warning">
       Only verified result-release staff may access the review queue.
       {oidcConfig()&&<p><Link href="/auth/login?next=%2Fresults">Staff sign in</Link></p>}

@@ -6,6 +6,7 @@ import { TextField } from './text-field';
 import { SiteShell } from './site-shell';
 import { Notice } from './notice';
 import { BrandedLoading } from './branded-loading';
+import { PageIntro } from './page-intro';
 
 describe('accessible Fisher UI primitives', () => {
   it('defaults buttons to non-submitting type', () => {
@@ -38,6 +39,13 @@ describe('accessible Fisher UI primitives', () => {
     expect(html).toContain('Clinical Care');
     expect(html).toContain('fisher-brand-heartbeat');
     expect(html).toContain('Preparing your workspace');
+  });
+  it('renders a single page heading, readable introduction and existing action', () => {
+    const html=renderToStaticMarkup(createElement(PageIntro,{eyebrow:'Collection operations',title:'Dispatch workbench',description:'Review verified assignments',actions:createElement('a',{href:'/dispatch'},'Open dispatch')}));
+    expect(html.match(/<h1/g)).toHaveLength(1);
+    expect(html).toContain('Dispatch workbench');
+    expect(html).toContain('aria-hidden="true"');
+    expect(html).toContain('href="/dispatch"');
   });
   it('announces the service pilot notice', () => {
     const html = renderToStaticMarkup(createElement(Notice, {

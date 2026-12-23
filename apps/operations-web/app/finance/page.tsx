@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import {Notice,SiteShell} from '@fisher/ui';
+import { Notice,SiteShell, PageIntro } from '@fisher/ui';
 import {staffApi,oidcConfig} from '../../lib/staff-auth';
 import {FinanceActions} from './finance-actions';
 export const dynamic='force-dynamic';
@@ -20,8 +20,7 @@ export default async function Finance(){
  return <SiteShell subtitle="Operations · Finance"
    navigation={[{href:'/',label:'Operations'},{href:'/results',label:'Result review'}]}>
   <section className="fisher-section"><div className="fisher-container">
-   <p className="fisher-eyebrow">Phase 4 · Internal finance</p>
-   <h1 className="fisher-section-title">Reconciliation, refunds and lab settlements</h1>
+   <PageIntro eyebrow="Phase 4 · Internal finance" title="Reconciliation, refunds and lab settlements"/>
    {!allowed?<Notice title="Verified finance access required" tone="warning">
       No financial records are displayed without current finance authorization.
       {oidcConfig()&&<p><Link href="/auth/login?next=%2Ffinance">Staff sign in</Link></p>}

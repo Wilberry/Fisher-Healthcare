@@ -292,3 +292,35 @@
 }
 @media(forced-colors:active){.fisher-hero-float,.fisher-trust-caption{background:Canvas;backdrop-filter:none}}
 @media print{#main-content{clip-path:none!important;opacity:1!important}.fisher-hero-copy>*{animation:none!important}}
+
+/* Patient catalogue, account and assistance surfaces: fewer competing borders, clearer actions. */
+.fisher-search{max-width:none;background:#fff;border:1px solid #dce9e4;padding:20px;border-radius:18px;margin:0 0 24px;box-shadow:0 14px 34px -28px #21195355}
+.fisher-search label{color:var(--fisher-navy);font-size:.92rem}
+.fisher-search-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+.fisher-search-controls input{background:#f9fcfb;border-color:#b9d3ca;min-height:49px}
+.fisher-search-clear{font-size:.9rem;font-weight:700;width:fit-content}
+.fisher-collection-grid .fisher-card{min-width:0}
+.fisher-catalog-card{display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:24px}
+.fisher-catalog-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:linear-gradient(140deg,#e1f4eb,#eff7f5);border:1px solid #d1e9e0;color:var(--fisher-teal-dark)}
+.fisher-catalog-icon svg{width:24px;height:24px}
+.fisher-catalog-card .fisher-eyebrow{margin:10px 0 0;color:var(--fisher-teal-dark);font-size:.76rem;letter-spacing:.075em}
+.fisher-catalog-card h2{font-size:1.23rem;margin:0;line-height:1.35}
+.fisher-catalog-card p:not(.fisher-eyebrow){font-size:.94rem;margin:0}
+.fisher-catalog-price{display:grid;gap:3px;width:100%;border-top:1px solid var(--fisher-border);margin-top:auto;padding:13px 0 5px}
+.fisher-catalog-price strong{color:var(--fisher-navy);font-family:Manrope,sans-serif;font-size:1.15rem;letter-spacing:-.02em}
+.fisher-catalog-price small{color:var(--fisher-muted);font-size:.84rem}
+.fisher-catalog-card .fisher-button{width:100%;margin-top:8px}
+.fisher-account-grid .fisher-card,.fisher-result-grid .fisher-card{padding:clamp(19px,2.5vw,28px)}
+.fisher-result-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start}
+.fisher-record-list{gap:0;margin:10px 0 16px}
+.fisher-record-list li{min-width:0;overflow-wrap:anywhere;padding:13px 0}
+.fisher-record-list li a{font-weight:700}
+.fisher-patient-form{background:white;border:1px solid #d9e8e3;border-radius:22px;padding:clamp(18px,3vw,28px);width:min(100%,680px);box-shadow:var(--fisher-shadow);gap:11px}
+.fisher-patient-form label{margin-top:5px}
+.fisher-patient-form input,.fisher-patient-form select,.fisher-patient-form textarea{min-height:46px;border-color:#aec9c1;width:100%}
+.fisher-patient-form>p{margin:6px 0}
+@media(max-width:520px){.fisher-search{padding:16px}.fisher-search-controls{grid-template-columns:minmax(0,1fr) auto;gap:7px}.fisher-search-controls .fisher-button{padding:10px 13px;font-size:.9rem}.fisher-search-controls input{padding:10px;font-size:.92rem}.fisher-patient-form .fisher-button{width:100%}.fisher-catalog-card{padding:20px}}
+/* A short catalogue should retain card proportions rather than stretching one offering. */
+.fisher-collection-grid:has(>.fisher-catalog-card){grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:900px){.fisher-collection-grid:has(>.fisher-catalog-card){grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.fisher-collection-grid:has(>.fisher-catalog-card){grid-template-columns:1fr}}

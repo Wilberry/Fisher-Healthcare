@@ -1,4 +1,4 @@
-import { Card, Notice, SiteShell, StatusPill } from '@fisher/ui';
+import { Card, Notice, SiteShell, StatusPill, PageIntro } from '@fisher/ui';
 import DispatchWorkbench from './workbench';
 import Link from 'next/link';
 import {staffApi,oidcConfig} from '../../lib/staff-auth';
@@ -15,10 +15,9 @@ export default async function DispatchConsole() {
     process.env.FISHER_PHASE3_DEMO_MODE === 'synthetic-only';
   return <SiteShell subtitle="Operations · Dispatch" navigation={[{ href: '/', label: 'Overview' }]}>
     <section className="fisher-section"><div className="fisher-container">
-      <p className="fisher-eyebrow">Collection operations</p>
-      <h1 className="fisher-section-title">Collection dispatch workbench</h1>
-      <p className="fisher-lead">Plan assignments by zone, shift and capacity, then monitor exception-sensitive handoffs.</p>
-      <p><Link href="/exceptions">Review open custody incidents</Link> · <Link href="/lab-manifests">Laboratory handoffs</Link> · <Link href="/lab-access">Laboratory staff administration</Link></p>
+      <PageIntro eyebrow="Collection operations" title="Collection dispatch workbench"
+       description="Plan assignments by zone, shift and capacity, then monitor exception-sensitive handoffs."
+       actions={<><Link className="fisher-button fisher-button--secondary" href="/exceptions">Review open custody incidents</Link><Link className="fisher-button fisher-button--secondary" href="/lab-manifests">Laboratory handoffs</Link><Link className="fisher-button fisher-button--secondary" href="/lab-access">Laboratory staff administration</Link></>}/>
       <Notice title={queue.authorized ? 'Authorized collection queue' :
         demo ? 'Synthetic training mode only' : 'Staff identity verification required'} tone="warning">
         {queue.authorized ? 'Only authorized work items are shown. Collection operations remain restricted to controlled testing.'
@@ -42,7 +41,8 @@ export default async function DispatchConsole() {
           <h2 className="fisher-section-title">Authorized collection queue</h2>
           <p role="status">Server-verified dispatch items. No patient contact details or clinical results.</p>
           {queue.records.length ?
-            <div style={{overflowX:'auto'}}><table style={{width:'100%'}}>
+            // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- keyboard users must be able to scroll this labelled overflow region
+            <div className="fisher-table-scroll" role="region" aria-label="Scrollable collection queue" tabIndex={0}><table className="fisher-queue-table">
               <thead><tr><th scope="col">Order reference</th><th scope="col">Zone</th>
                 <th scope="col">Tier</th><th scope="col">Collection window</th><th scope="col">Specimen plan</th></tr></thead>
               <tbody>{queue.records.map((item,index)=>{

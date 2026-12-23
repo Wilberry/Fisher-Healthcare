@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Card, Notice, SiteShell } from '@fisher/ui';
+import { Card, Notice, SiteShell, PageIntro } from '@fisher/ui';
 import { patientAccountData } from '../../lib/patient-api';
 import { naira } from '../../lib/public-api';
 import { RevokePatient } from './revoke-patient';
@@ -10,15 +10,15 @@ export default async function AccountPage(){
   {href:'/',label:'Home'},{href:'/tests',label:'Diagnostic tests'},{href:'/book',label:'Plan a booking'},{href:'/support',label:'Support'}
  ]}>
   <section className="fisher-section"><div className="fisher-container">
-   <p className="fisher-eyebrow">Private patient portal</p><h1 className="fisher-section-title">Your account</h1>
+   <PageIntro eyebrow="Private patient portal" title="Your account"
+    actions={account.signedIn?<form method="post" action="/auth/logout"><button type="submit" className="fisher-button fisher-button--secondary">Sign out</button></form>:undefined}/>
    {!account.signedIn?<div>
     <p className="fisher-lead">Sign in to manage your bookings, family profiles and authorized laboratory results.</p>
     <Link href="/sign-in?next=%2Faccount" className="fisher-button fisher-button--primary">Sign in securely</Link>
     <Notice title="Private by design">Family booking permission never grants access to another patient&apos;s diagnostic results.</Notice>
    </div>:<>
-    <form method="post" action="/auth/logout" className="fisher-logout"><button type="submit" className="fisher-button fisher-button--secondary">Sign out</button></form>
     {!account.available&&<Notice title="Account information unavailable">We could not verify the current patient data. No stored records are shown in place of server-authorized information.</Notice>}
-    <div className="fisher-grid fisher-collection-grid">
+    <div className="fisher-grid fisher-collection-grid fisher-account-grid">
      <Card><h2>Booking history</h2>
       {account.bookings.length?<ul className="fisher-record-list">{account.bookings.map(b=><li key={b.id}>
        <Link href={'/account/bookings/'+b.id}>Booking {b.id.slice(0,8).toUpperCase()}</Link>

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import {Notice,SiteShell,Card} from '@fisher/ui';
+import { Notice,SiteShell,Card, PageIntro } from '@fisher/ui';
 import {patientAccountData,patientApi} from '../../../lib/patient-api';
 import {ResultEmailPreference} from './result-email-preference';
 import {PhysicalCopyActions} from './physical-copy-actions';
@@ -53,15 +53,14 @@ export default async function PatientResults(){
     {href:'/account',label:'My account'},{href:'/',label:'Home'}
   ]}>
     <section className="fisher-section"><div className="fisher-container">
-      <p className="fisher-eyebrow">Confidential patient records</p>
-      <h1 className="fisher-section-title">Your laboratory result history</h1>
+      <PageIntro eyebrow="Confidential patient records" title="Your laboratory result history"/>
       {!account.signedIn?
         <Notice title="Sign-in required">Sign in to access patient-specific results.
           <p><Link href="/sign-in?next=%2Faccount%2Fresults">Sign in securely</Link></p>
         </Notice>:
         !account.available?
         <Notice title="Result history unavailable">Your account could not be verified. No clinical information is displayed.</Notice>:
-        <div className="fisher-grid">
+        <div className="fisher-grid fisher-result-grid">
           {history.map(({patient,authorized,results,preference,availableAddresses,requestedCopies,canRequestCopies})=>
             <Card key={patient.id}>
               <h2>{patient.display_name}</h2>
