@@ -6,7 +6,7 @@
     "dev": "tsx watch src/main.ts",
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
+    "test": "pnpm run build && vitest run",
     "openapi:generate": "node dist/openapi.js",
     "lint": "eslint src",
     "openapi:generate:from-source": "pnpm run build && node dist/openapi.js"

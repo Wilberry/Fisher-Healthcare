@@ -1,43 +1,33 @@
 import Link from 'next/link';
-import { Card, Notice, SiteShell, StatusPill } from '@fisher/ui';
+import { Card, Notice, SiteShell } from '@fisher/ui';
 
-const areas = [
-  ['Order management', 'Bookings, confirmation status, customer support and lifecycle events'],
-  ['Dispatch operations', 'Coverage, staff capacity, assignments and collection scheduling'],
-  ['Specimen coordination', 'Collection records, identifiers, custody history and exceptions'],
-  ['Laboratory operations', 'Partner offerings, handoffs, processing updates and result release'],
-  ['Finance and oversight', 'Payment reconciliation, partner settlement and audit review'],
-  ['Access governance', 'Staff authorization, permissions and security controls']
+const workspaces = [
+  {title:'Dispatch', description:'Review eligible collection orders, assign staff and manage capacity.', href:'/dispatch', label:'Open dispatch'},
+  {title:'Specimen exceptions', description:'Investigate incidents that need resolution before the next handoff.', href:'/exceptions', label:'Review exceptions'},
+  {title:'Laboratory manifests', description:'Prepare and acknowledge specimen handoffs with custody checks.', href:'/lab-manifests', label:'Open manifests'},
+  {title:'Laboratory access', description:'Review and manage authorized laboratory staff access.', href:'/lab-access', label:'Manage access'},
+  {title:'Laboratory results', description:'Review results intake and controlled release workflows.', href:'/results', label:'Open results review'},
+  {title:'Finance and settlements', description:'Review payment reconciliation, partner payables and refund requests.', href:'/finance', label:'Open finance'},
+  {title:'Pilot readiness', description:'Review operational readiness evidence and release alerts.', href:'/pilot-readiness', label:'Review readiness'}
 ] as const;
 
 export default function Operations() {
-  return <SiteShell subtitle="Operations platform" navigation={[{ href: '#capabilities', label: 'Platform scope' }, { href: '#readiness', label: 'Readiness' }]}>
-    <section className="fisher-section">
-      <div className="fisher-container">
-        <p className="fisher-eyebrow">Internal operating platform · Foundation preview</p>
-        <h1 className="fisher-section-title">A coordinated view of healthcare operations.</h1>
-        <p className="fisher-lead">Fisher Healthcare&apos;s internal platform is being designed to connect customer service, collection operations, laboratory coordination and financial administration.</p>
-        <Notice title="Operational access is not active" tone="warning">
-          This application is a design and engineering foundation. It does not connect to live bookings, patient records or laboratory results. Protected functions will be enabled only after server-side authorization and operational verification.
-        </Notice>
-      </div>
-    </section>
-    <section className="fisher-section" id="capabilities">
-      <div className="fisher-container">
-        <p className="fisher-eyebrow">Planned internal functions</p>
-        <h2 className="fisher-section-title">Operational workstreams</h2>
-        <div className="fisher-grid">{areas.map(([title,description]) => <Card key={title}>
-          <StatusPill>Planned capability</StatusPill>
-          <h3 style={{marginTop:18}}>{title}</h3><p>{description}</p>
-        </Card>)}</div>
-      </div>
-    </section>
-    <section className="fisher-section" id="readiness">
-      <div className="fisher-container">
-        <h2 className="fisher-section-title">Controlled activation</h2>
-        <p className="fisher-lead">Staff access, role-specific workflows, accountability, and data handling controls remain mandatory before operational use. This environment does not display synthetic metrics as real operations.</p>
-        <p><Link href="/dispatch">Dispatch workbench</Link> · <Link href="/results">Phase 4 result review</Link> · <Link href="/finance">Phase 4 finance</Link> · <Link href="/pilot-readiness">Synthetic pilot readiness</Link> (staff access required)</p>
-      </div>
-    </section>
+  return <SiteShell subtitle="Operations platform" navigation={[
+    {href:'/dispatch',label:'Dispatch'},{href:'/lab-manifests',label:'Laboratory'},{href:'/results',label:'Results'},{href:'/finance',label:'Finance'}
+  ]} primaryAction={{href:'/dispatch',label:'Open workspace'}}>
+    <section className="fisher-workspace-hero"><div className="fisher-container fisher-workspace-intro">
+      <div><p className="fisher-eyebrow">Fisher Healthcare · Staff workspace</p><h1 className="fisher-section-title">Healthcare operations, connected.</h1>
+      <p className="fisher-lead">Navigate collection dispatch, specimen custody, laboratory coordination and financial oversight in one workspace.</p>
+      <Link href="/dispatch" className="fisher-button fisher-button--primary">Go to dispatch</Link></div>
+      <Card className="fisher-workspace-shield"><span className="fisher-eyebrow">Confidential by design</span><h2>Access governance</h2><p>Every protected workstream requires a current staff session and server-side authorization. No patient data or financial metrics appear here.</p>
+      <Notice title="Operational access is not active for live care">This workspace is restricted to approved controlled testing.</Notice></Card>
+    </div></section>
+    <section className="fisher-section" id="capabilities"><div className="fisher-container">
+      <p className="fisher-eyebrow">Workstreams</p><h2 className="fisher-section-title">Choose your workspace</h2>
+      <p className="fisher-lead">The server checks your current permissions before displaying records or allowing actions.</p>
+      <div className="fisher-grid fisher-workspace-grid">{workspaces.map(({title,description,href,label})=><Card key={href}>
+        <h3>{title}</h3><p>{description}</p><Link className="fisher-button fisher-button--secondary" href={href}>{label}</Link>
+      </Card>)}</div>
+    </div></section>
   </SiteShell>;
 }

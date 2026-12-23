@@ -61,8 +61,8 @@ export class BookingService implements OnModuleDestroy {
       OR (o.status='awaiting_payment' AND o.payment_expires_at>clock_timestamp()))) AS booked`,[id]);
   return capacity-Number(r.rows[0]?.holds??0)-Number(r.rows[0]?.booked??0);
  }
- async catalogue(search=''){
-  if(search.length>100 || [...search].some(char=>char.charCodeAt(0)<32))
+ async catalogue(search:unknown=''){
+  if(typeof search!=='string' || search.length>100 || [...search].some(char=>char.charCodeAt(0)<32))
    throw new BadRequestException('Invalid search');
   const r=await this.db.query(`SELECT t.id,t.code,t.name,t.specimen_type,
    MIN(o.price_kobo)::integer AS starting_from_kobo
@@ -96,8 +96,16 @@ export class BookingService implements OnModuleDestroy {
   const r=await this.db.query('SELECT id,code,name FROM service_zones WHERE active ORDER BY name');
   return {data:r.rows};
  }
- async availability(zoneId:string,labId:string,tier:'regular'|'premium'){
-  const r=await this.db.query(`SELECT s.id,s.starts_at,s.ends_at,s.capacity,
+ async availability(zoneId:string,labId:string,tier:'regular'|'premium',testIds?:readonly string[]){
+  if(testIds){
+   const supported=await this.db.query<{total:number}>(`SELECT COUNT(DISTINCT o.test_id)::integer AS total
+    FROM lab_offerings o JOIN tests t ON t.id=o.test_id AND t.active
+    JOIN laboratories l ON l.id=o.lab_id AND l.active
+    WHERE o.lab_id=$1 AND o.test_id=ANY($2::uuid[]) AND o.active`,[labId,testIds]);
+   if(supported.rows[0]?.total!==testIds.length)throw new ConflictException('UNSUPPORTED_LAB_TESTS');
+  }
+  // Apply the limit after excluding full slots, or a full early schedule can hide later capacity.
+  const r=await this.db.query(`WITH candidates AS (SELECT s.id,s.starts_at,s.ends_at,s.capacity,
    (SELECT COUNT(*)::integer FROM slot_holds h JOIN booking_drafts d ON d.id=h.draft_id
     WHERE h.slot_id=s.id AND h.expires_at>clock_timestamp() AND d.status='open') AS holds,
    (SELECT COUNT(*)::integer FROM orders o WHERE o.slot_id=s.id AND
@@ -108,7 +116,9 @@ export class BookingService implements OnModuleDestroy {
    JOIN laboratories l ON l.id=s.lab_id
    WHERE s.zone_id=$1 AND s.lab_id=$2 AND s.tier=$3 AND s.active
     AND z.active AND l.active AND s.cutoff_at>clock_timestamp() AND s.starts_at>clock_timestamp()
-   ORDER BY s.starts_at LIMIT 50`,[zoneId,labId,tier]);
+   )
+   SELECT id,starts_at,ends_at,capacity,holds,booked FROM candidates
+   WHERE capacity>holds+booked ORDER BY starts_at,id LIMIT 50`,[zoneId,labId,tier]);
   return {data:r.rows.map(row=>({id:row.id,startsAt:row.starts_at,endsAt:row.ends_at,
    remaining:Math.max(0,Number(row.capacity)-Number(row.holds)-Number(row.booked))}))
    .filter(slot=>slot.remaining>0)};
@@ -124,7 +134,7 @@ export class BookingService implements OnModuleDestroy {
     FROM lab_offerings o JOIN tests t ON t.id=o.test_id
     WHERE o.lab_id=$1 AND o.test_id=ANY($2::uuid[]) AND o.active AND t.active
     ORDER BY t.name`,[input.labId,input.testIds]);
-   if(offering.rows.length!==input.testIds.length)throw new ConflictException('Unsupported test');
+   if(offering.rows.length!==input.testIds.length)throw new ConflictException('UNSUPPORTED_LAB_TESTS');
    const zone=await c.query<{regular_fee_kobo:number;premium_fee_kobo:number}>(
     'SELECT regular_fee_kobo,premium_fee_kobo FROM service_zones WHERE id=$1 AND active',[input.zoneId]);
    if(!zone.rows[0])throw new ConflictException('Zone unavailable');
@@ -153,10 +163,20 @@ export class BookingService implements OnModuleDestroy {
    const q=await c.query<Quote>('SELECT * FROM booking_quotes WHERE id=$1',[quoteId]);
    if(!q.rows[0] || q.rows[0].expires_at<=new Date())throw new ConflictException('QUOTE_EXPIRED');
    const s=await this.slot(c,q.rows[0].slot_id);
-   if(await this.remaining(c,s.id,s.capacity)<1)throw new ConflictException('SLOT_UNAVAILABLE');
    const userId=await this.actor(c,subject);
    await this.authorize(c,userId,patientId);
    await this.approvedAddress(c,addressId,patientId,userId,q.rows[0].zone_id);
+   // The slot lock serializes draft creation. A retry of the same authorized selection
+   // must reuse the original live hold, even when it fills the final available slot.
+   // Do not lock the draft here: commit takes the draft lock before the slot lock.
+   const existing=await c.query<{id:string;expires_at:Date}>(`SELECT d.id,h.expires_at
+    FROM booking_drafts d JOIN slot_holds h ON h.draft_id=d.id
+    WHERE d.quote_id=$1 AND d.user_id=$2 AND d.patient_id=$3 AND d.address_id=$4
+     AND d.status='open' AND d.consent_version=$5 AND d.consented_at IS NOT NULL
+     AND h.slot_id=$6 AND h.expires_at>clock_timestamp()
+    ORDER BY d.created_at,d.id LIMIT 1`,[quoteId,userId,patientId,addressId,policyVersion,s.id]);
+   if(existing.rows[0])return {draftId:existing.rows[0].id,holdExpiresAt:existing.rows[0].expires_at};
+   if(await this.remaining(c,s.id,s.capacity)<1)throw new ConflictException('SLOT_UNAVAILABLE');
    const d=await c.query<{id:string}>(`INSERT INTO booking_drafts(user_id,patient_id,quote_id,address_id,consent_version,consented_at)
     VALUES($1,$2,$3,$4,$5,clock_timestamp()) RETURNING id`,[userId,patientId,quoteId,addressId,policyVersion]);
    await c.query(`INSERT INTO audit_events(actor_id,action,resource_type,resource_id,metadata)

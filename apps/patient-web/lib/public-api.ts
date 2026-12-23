@@ -10,9 +10,10 @@ async function request(path:string):Promise<unknown>{
  if(!base)return null;
  let url:URL;
  try{
-  url=new URL(path,base.endsWith('/')?base:base+'/');
+  url=new URL('/'+path.replace(/^\/+/,''),base);
   const target=new URL(base);
-  if(!['http:','https:'].includes(target.protocol) || url.origin!==target.origin)return null;
+  if(!['http:','https:'].includes(target.protocol) || url.origin!==target.origin ||
+   (process.env.NODE_ENV==='production' && target.protocol!=='https:'))return null;
  }catch{return null;}
  try{
   const r=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(5000)});
@@ -20,30 +21,40 @@ async function request(path:string):Promise<unknown>{
   return await r.json() as unknown;
  }catch{return null;}
 }
-async function list(path:string):Promise<Record<string,unknown>[]>{
+export type CatalogueResult<T> = { available: boolean; items: T[] };
+async function list(path:string):Promise<CatalogueResult<Record<string,unknown>>>{
  const response=await request(path);
- return record(response) && Array.isArray(response.data)?
-  response.data.filter(record):[];
+ if(!record(response)||!Array.isArray(response.data))return {available:false,items:[]};
+ return {available:true,items:response.data.filter(record)};
 }
-export async function tests(search=''):Promise<TestPreview[]>{
- const items=await list('api/v1/catalog/tests?search='+encodeURIComponent(search.slice(0,100)));
- return items.filter(v=>typeof v.id==='string' && typeof v.name==='string' &&
+export function scalarQuery(value:unknown,max=100){
+ return typeof value==='string'?value.trim().slice(0,max):'';
+}
+export function uuidQuery(value:unknown):string{
+ return typeof value==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)?value:'';
+}
+export async function testCatalogue(search=''):Promise<CatalogueResult<TestPreview>>{
+ const result=await list('api/v1/catalog/tests?search='+encodeURIComponent(scalarQuery(search)));
+ return {available:result.available,items:result.items.filter(v=>typeof v.id==='string' && typeof v.name==='string' &&
    typeof v.code==='string' && typeof v.specimen_type==='string' &&
-   typeof v.starting_from_kobo==='number').map(v=>({
+   typeof v.starting_from_kobo==='number' && Number.isSafeInteger(v.starting_from_kobo) && v.starting_from_kobo>=0).map(v=>({
     id:v.id as string,code:v.code as string,name:v.name as string,
     specimen_type:v.specimen_type as string,starting_from_kobo:v.starting_from_kobo as number
-   }));
+   }))};
 }
-export async function labs():Promise<LabPreview[]>{
- const items=await list('api/v1/catalog/labs');
- return items.filter(v=>typeof v.id==='string' && typeof v.name==='string')
- .map(v=>({id:v.id as string,name:v.name as string,active_offerings:Number(v.active_offerings??0)}));
+export async function tests(search=''):Promise<TestPreview[]>{return (await testCatalogue(search)).items;}
+export async function labCatalogue():Promise<CatalogueResult<LabPreview>>{
+ const result=await list('api/v1/catalog/labs');
+ return {available:result.available,items:result.items.filter(v=>typeof v.id==='string' && typeof v.name==='string')
+ .map(v=>({id:v.id as string,name:v.name as string,active_offerings:Number(v.active_offerings??0)}))};
 }
-export async function zones():Promise<ZonePreview[]>{
- const items=await list('api/v1/service-zones');
- return items.filter(v=>typeof v.id==='string' && typeof v.name==='string' && typeof v.code==='string')
- .map(v=>({id:v.id as string,name:v.name as string,code:v.code as string}));
+export async function labs():Promise<LabPreview[]>{return (await labCatalogue()).items;}
+export async function zoneCatalogue():Promise<CatalogueResult<ZonePreview>>{
+ const result=await list('api/v1/service-zones');
+ return {available:result.available,items:result.items.filter(v=>typeof v.id==='string' && typeof v.name==='string' && typeof v.code==='string')
+ .map(v=>({id:v.id as string,name:v.name as string,code:v.code as string}))};
 }
+export async function zones():Promise<ZonePreview[]>{return (await zoneCatalogue()).items;}
 export async function testDetail(id:string){
  if(!/^[0-9a-f-]{36}$/i.test(id))return null;
  const result=await request('api/v1/catalog/tests/'+encodeURIComponent(id));

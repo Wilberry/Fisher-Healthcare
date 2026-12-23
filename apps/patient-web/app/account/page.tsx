@@ -12,8 +12,8 @@ export default async function AccountPage(){
   <section className="fisher-section"><div className="fisher-container">
    <p className="fisher-eyebrow">Private patient portal</p><h1 className="fisher-section-title">Your account</h1>
    {!account.signedIn?<div>
-    <p className="fisher-lead">Sign in through the configured identity provider to see only the bookings and profiles you are authorized to access.</p>
-    <Link href="/auth/login?next=%2Faccount" className="fisher-button fisher-button--primary">Sign in securely</Link>
+    <p className="fisher-lead">Sign in to manage your bookings, family profiles and authorized laboratory results.</p>
+    <Link href="/sign-in?next=%2Faccount" className="fisher-button fisher-button--primary">Sign in securely</Link>
     <Notice title="Private by design">Family booking permission never grants access to another patient&apos;s diagnostic results.</Notice>
    </div>:<>
     <form method="post" action="/auth/logout" className="fisher-logout"><button type="submit" className="fisher-button fisher-button--secondary">Sign out</button></form>

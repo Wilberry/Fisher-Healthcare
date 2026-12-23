@@ -25,10 +25,11 @@ export default async function TestDetail({params}:{params:Promise<{id:string}>})
      const o=value as Record<string,unknown>;
      return <Card key={i}><h2>{String(o.labName??'Lab offering')}</h2>
       <p>Test fee: {typeof o.priceKobo==='number'?naira(o.priceKobo):'To be confirmed'}</p>
-      <p>Estimated processing: {String(o.turnaroundHours??'—')} hours from laboratory receipt, subject to validation.</p>
+      <p>Estimated processing: {typeof o.turnaroundHours==='number'&&o.turnaroundHours>0?o.turnaroundHours+' hours from laboratory receipt':'Confirm with laboratory'}, subject to validation.</p>
+      {typeof o.labId==='string'&&<Link className="fisher-button fisher-button--secondary" href={'/book?test='+encodeURIComponent(id)+'&lab='+encodeURIComponent(o.labId)}>Choose this laboratory</Link>}
      </Card>;
     })}</div>
-    <Link className="fisher-button fisher-button--primary" href="/book">Plan a collection</Link></>}
+    <Link className="fisher-button fisher-button--primary" href={'/book?test='+encodeURIComponent(id)}>Plan a collection</Link></>}
   </div></section>
  </SiteShell>;
 }

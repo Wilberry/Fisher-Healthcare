@@ -12,8 +12,10 @@ export default async function BookingDetail({params}:{params:Promise<{id:string}
  const response=valid&&signedIn?await patientApi('bookings/'+id):null;
  const data=response?.ok && response.data && typeof response.data==='object' &&
   'data' in response.data?response.data.data as Record<string,unknown>:null;
+ const canChange=data?.status==='awaiting_payment'&&!data.payment_id&&typeof data.payment_expires_at==='string'&&Date.parse(data.payment_expires_at)>Date.now();
+ const canCheckout=canChange&&process.env.FISHER_PHASE2_BOOKING_MODE==='synthetic'&&process.env.FISHER_PHASE2_PAYMENT_MODE==='staging'&&process.env.NODE_ENV!=='production';
  let slots:{id:string;startsAt:string;remaining:number}[]=[];
- if(data?.status==='awaiting_payment' && typeof data.zone_id==='string' && typeof data.lab_id==='string'
+ if(canChange && data && typeof data.zone_id==='string' && typeof data.lab_id==='string'
    && (data.tier==='regular'||data.tier==='premium')){
   try{
    const root=process.env.FISHER_API_SERVER_URL;
@@ -37,7 +39,7 @@ export default async function BookingDetail({params}:{params:Promise<{id:string}
   <section className="fisher-section"><div className="fisher-container">
    <Link href="/account">← Back to account</Link>
    <h1 className="fisher-section-title">Booking details</h1>
-   {!signedIn?<Notice title="Sign-in required">Please sign in again to access your booking records.</Notice>:
+   {!signedIn?<Notice title="Sign-in required">Please sign in again to access your booking records. <Link href={'/sign-in?next='+encodeURIComponent('/account/bookings/'+id)}>Sign in</Link>.</Notice>:
     !data?<Notice title="Booking unavailable">This booking is not found or cannot be accessed with your current permissions.</Notice>:
     <div className="fisher-quiet-state">
      <h2>Booking {String(data.id).slice(0,8).toUpperCase()}</h2>
@@ -49,9 +51,9 @@ export default async function BookingDetail({params}:{params:Promise<{id:string}
      {typeof data.payment_status==='string'&&<p><strong>Payment:</strong> {data.payment_status}</p>}
      {typeof data.payment_expires_at==='string'&&data.status==='awaiting_payment'&&
       <p><strong>Payment deadline:</strong> {new Date(data.payment_expires_at).toLocaleString('en-NG',{timeZone:'Africa/Lagos',dateStyle:'medium',timeStyle:'short'})}</p>}
-     {['confirmed','assigned','collected','completed'].includes(String(data.status))&&
+     {data.payment_status==='paid'&&
       <p><Link href={'/account/bookings/'+id+'/receipt'}>View verified payment receipt</Link></p>}
-     <BookingActions id={id} status={String(data.status)} paymentId={typeof data.payment_id==='string'?data.payment_id:null} available={slots}/>
+     <BookingActions id={id} status={String(data.status)} paymentId={typeof data.payment_id==='string'?data.payment_id:null} paymentStatus={typeof data.payment_status==='string'?data.payment_status:null} available={slots} canChange={canChange} canCheckout={canCheckout}/>
      <p>Only verified payments can confirm bookings. Laboratory results are governed by a separate release and permission process.</p>
     </div>}
   </div></section>

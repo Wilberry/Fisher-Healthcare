@@ -12,8 +12,8 @@ export default async function SupportPage(){
    <p className="fisher-eyebrow">Bookings and account assistance</p>
    <h1 className="fisher-section-title">Request help from Fisher Healthcare</h1>
    <p className="fisher-lead">Our team can review questions about scheduling, payment or account access when the service is operational.</p>
-   <Notice title="Assisted intake preview">Requests in this development environment are synthetic and do not contact a person. Selecting WhatsApp is a preference only; it does not send a message or imply WhatsApp service is active. Do not submit real health information.</Notice>
-   {!session?<Link className="fisher-button fisher-button--primary" href="/auth/login?next=%2Fsupport">Sign in to request help</Link>:
+   <Notice title="Contact and privacy">Online support intake is currently limited to controlled testing. Selecting WhatsApp records a preferred contact method; it does not send a message. Do not submit real health information.</Notice>
+   {!session?<Link className="fisher-button fisher-button--primary" href="/sign-in?next=%2Fsupport">Sign in to request help</Link>:
     <SupportRequestForm/>}
   </div></section>
  </SiteShell>;

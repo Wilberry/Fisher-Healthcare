@@ -43,6 +43,9 @@ function secret():Buffer{
  if(key.length!==32)throw new Error('Web session key must contain 32 bytes');
  return key;
 }
+export function patientLoginAvailable():boolean{
+ try{if(!loginConfig())return false;secret();return true;}catch{return false;}
+}
 export function seal(value:Sealed):string{
  const nonce=randomBytes(12);
  const cipher=createCipheriv('aes-256-gcm',secret(),nonce);

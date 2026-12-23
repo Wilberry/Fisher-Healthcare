@@ -1,12 +1,12 @@
 import Link from 'next/link';
 import { Notice, SiteShell } from '@fisher/ui';
 import { patientAccountData, patientApi } from '../../../lib/patient-api';
-import { quoteDetail } from '../../../lib/public-api';
+import { naira, quoteDetail, uuidQuery } from '../../../lib/public-api';
 import { readSession } from '../../../lib/patient-auth';
 import { BookingConfirmation } from './confirmation';
 export const dynamic='force-dynamic';
-export default async function Confirm({searchParams}:{searchParams:Promise<{quoteId?:string}>}){
- const quoteId=(await searchParams).quoteId??'';
+export default async function Confirm({searchParams}:{searchParams:Promise<{quoteId?:string|string[]}>}){
+ const quoteId=uuidQuery((await searchParams).quoteId);
  const valid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(quoteId);
  const quote=valid?await quoteDetail(quoteId):null;
  const session=await readSession();
@@ -33,14 +33,15 @@ export default async function Confirm({searchParams}:{searchParams:Promise<{quot
  ]}>
   <section className="fisher-section"><div className="fisher-container">
    <h1 className="fisher-section-title">Confirm patient and collection</h1>
-   {!quote?<Notice title="Invalid or expired quotation">Return to the booking planner to obtain a fresh quote.</Notice>:
+   {quote&&<div className="fisher-confirm-summary"><div><p className="fisher-eyebrow">Your quotation</p><strong>{quote.tier==='premium'?'Premium collection':'Regular collection'}</strong><p>Expires {new Date(quote.expires_at).toLocaleString('en-NG',{dateStyle:'medium',timeStyle:'short',timeZone:'Africa/Lagos'})} (Lagos time)</p></div><div><span>Total (NGN)</span><strong>{naira(quote.total_kobo)}</strong></div></div>}
+   {!quote?<Notice title="Invalid or expired quotation">Return to the booking planner to obtain a fresh quote. <Link href="/book">Request a new quotation</Link>.</Notice>:
    !session?<div>
     <Notice title="Verify your identity">To reserve a slot, you must sign in and have current booking authority for the patient.</Notice>
-    <Link href={'/auth/login?next='+encodeURIComponent('/book/confirm?quoteId='+quoteId)} className="fisher-button fisher-button--primary">Sign in to continue</Link>
+    <Link href={'/sign-in?next='+encodeURIComponent('/book/confirm?quoteId='+quoteId)} className="fisher-button fisher-button--primary">Sign in to continue</Link>
    </div>:!account?.available?<Notice title="Account unavailable">The patient service could not verify your account. Please try again after the service is available.</Notice>:
-   eligible.length===0?<Notice title="Patient authorization required">No approved patient booking profile is linked to this account. Submit a patient profile for verification or contact Fisher Healthcare support. Creating a profile does not grant permission.</Notice>:
+   eligible.length===0?<Notice title="Patient authorization required">No approved patient booking profile is linked to this account. Submit a patient profile for verification or contact Fisher Healthcare support. <Link href="/account/patients/new">Request a patient profile</Link>.</Notice>:
    !hasVerifiedAddress?<div>
-    <Notice title="Collection location verification required">No approved collection address is linked to these patients in the quoted service zone. Add a synthetic collection address for coverage review before committing the booking.</Notice>
+    <Notice title="Collection location verification required">No approved collection address is linked to these patients in the quoted service zone. Request collection address verification for coverage review before committing the booking.</Notice>
     <Link href={'/account/patients/'+eligible[0]!.id+'/addresses/new'} className="fisher-button fisher-button--secondary">Request address verification</Link>
    </div>:
     <BookingConfirmation quoteId={quoteId} eligible={choices.filter(v=>v.addresses.length>0)} paymentAvailable={paymentAvailable}/>}

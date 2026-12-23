@@ -57,7 +57,7 @@ export default async function PatientResults(){
       <h1 className="fisher-section-title">Your laboratory result history</h1>
       {!account.signedIn?
         <Notice title="Sign-in required">Sign in to access patient-specific results.
-          <p><Link href="/auth/login?next=%2Faccount%2Fresults">Sign in securely</Link></p>
+          <p><Link href="/sign-in?next=%2Faccount%2Fresults">Sign in securely</Link></p>
         </Notice>:
         !account.available?
         <Notice title="Result history unavailable">Your account could not be verified. No clinical information is displayed.</Notice>:
