@@ -35,3 +35,9 @@ Released results appear in the patient dashboard with test name, lab, sample dat
 ## 9. Visual acceptance
 
 Review mobile and desktop screens, real-world low-bandwidth behavior, elderly-friendly readability, form recovery, validation, accessible contrast and realistic clinical copy. Never use fictitious testimonials, lab credentials or availability as production claims.
+
+## 10. Motion and material
+
+Use restrained, origin-aware motion: when an ordinary internal page link or CTA is activated, reveal the arriving main content from the control's measured viewport rectangle over 380 ms. Preserve native routing, browser history, keyboard navigation and network/loading/error behavior; do not use snapshots of private clinical content. Direct navigation, same-page anchors, filters, auth redirects, reloads and expired transitions do not require this effect. The branded loading component remains reserved for genuine pending content, not a timed introduction.
+
+Use one-time first-intersection reveals on non-clinical landing content, staggered editorial headings, subtle press/hover feedback, and a frosted header with current-page emphasis. Keep specimen, result, finance, and consent surfaces opaque with stable geometry. Honor reduced motion and forced colors, and cancel an entering animation for user interaction; unsupported animation APIs must not stop navigation. No route names, patient identifiers, form values or screenshots are persisted by the motion enhancement; only short-lived normalized geometry may pass between same-origin documents.

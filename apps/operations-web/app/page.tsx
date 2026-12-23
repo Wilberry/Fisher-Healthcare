@@ -25,7 +25,7 @@ export default function Operations() {
     <section className="fisher-section" id="capabilities"><div className="fisher-container">
       <p className="fisher-eyebrow">Workstreams</p><h2 className="fisher-section-title">Choose your workspace</h2>
       <p className="fisher-lead">The server checks your current permissions before displaying records or allowing actions.</p>
-      <div className="fisher-grid fisher-workspace-grid">{workspaces.map(({title,description,href,label})=><Card key={href}>
+      <div data-fisher-reveal className="fisher-grid fisher-workspace-grid">{workspaces.map(({title,description,href,label})=><Card key={href}>
         <h3>{title}</h3><p>{description}</p><Link className="fisher-button fisher-button--secondary" href={href}>{label}</Link>
       </Card>)}</div>
     </div></section>

@@ -10,7 +10,7 @@ export default function Field() {
       <Card className="fisher-workspace-shield"><p className="fisher-eyebrow">Secure field access</p><h2>Ready for your next assignment</h2><p>Sign in with your assigned staff account to access only the work authorized for you.</p><Notice title="Field operations have not been activated for live care">Clinical workflows remain restricted to approved controlled testing.</Notice></Card>
     </div></section>
     <section className="fisher-section"><div className="fisher-container"><p className="fisher-eyebrow">Your workspaces</p><h2 className="fisher-section-title">Collection and custody</h2>
-      <div className="fisher-grid fisher-workspace-grid">
+      <div data-fisher-reveal className="fisher-grid fisher-workspace-grid">
         <Card><h3>Assigned visits</h3><p>Review scheduled tasks and follow the collection checklist.</p><Link className="fisher-button fisher-button--secondary" href="/visits">View visits</Link></Card>
         <Card><h3>Specimen checks</h3><p>Confirm specimen identifiers and report incidents within an authorized visit.</p><Link className="fisher-button fisher-button--secondary" href="/visits">Open collection workflow</Link></Card>
         <Card><h3>Courier handoffs</h3><p>Review transfers requiring authenticated receiving-party acknowledgment.</p><Link className="fisher-button fisher-button--secondary" href="/handoffs">View handoffs</Link></Card>

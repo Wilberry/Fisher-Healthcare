@@ -74,9 +74,9 @@ export default function Home() {
 
     <section className="fisher-section fisher-how" id="how-it-works">
       <div className="fisher-container">
-        <div className="fisher-centered-heading"><p className="fisher-eyebrow">Simple from start to finish</p><h2 className="fisher-section-title">How Fisher Clinical Care will work</h2>
+        <div data-fisher-reveal className="fisher-centered-heading"><p className="fisher-eyebrow">Simple from start to finish</p><h2 className="fisher-section-title">How Fisher Clinical Care will work</h2>
         <p className="fisher-lead">Three clear steps, from choosing a collection to securely accessing laboratory-validated results.</p></div>
-        <div className="fisher-grid fisher-steps">
+        <div data-fisher-reveal className="fisher-grid fisher-steps">
           {steps.map((step,i) => <Card key={step.title} className="fisher-step-card">
             <div className="fisher-step-top"><span className="fisher-icon-tile"><Icon name={step.icon}/></span><span className="fisher-step-number">{String(i+1).padStart(2,'0')}</span></div>
             <h3>{step.title}</h3><p>{step.description}</p>
@@ -88,10 +88,10 @@ export default function Home() {
 
     <section className="fisher-section fisher-services" id="services">
       <div className="fisher-container">
-        <div className="fisher-centered-heading"><p className="fisher-eyebrow">Collection options</p>
+        <div data-fisher-reveal className="fisher-centered-heading"><p className="fisher-eyebrow">Collection options</p>
         <h2 className="fisher-section-title">Care that fits your day</h2>
         <p className="fisher-lead">Collection windows, costs and estimated result times depend on approved test offerings and actual availability.</p></div>
-        <div className="fisher-grid fisher-two-col">
+        <div data-fisher-reveal className="fisher-grid fisher-two-col">
           <Card className="fisher-service-card">
             <div className="fisher-service-top"><span className="fisher-icon-tile"><Icon name="calendar"/></span><StatusPill>Scheduled service</StatusPill></div>
             <h3>Regular</h3><p>Plan ahead with an area-based scheduled collection.</p>
@@ -110,19 +110,19 @@ export default function Home() {
 
     <section className="fisher-section" id="safety">
       <div className="fisher-container fisher-about" id="about">
-        <div className="fisher-trust-visual">
+        <div data-fisher-reveal className="fisher-trust-visual">
           <Image src="/images/home-comfort.webp" width={880} height={1100} alt="Illustration of an older woman comfortable at home" sizes="(max-width: 800px) 90vw, 40vw"/>
           <span className="fisher-trust-caption"><Icon name="heart"/>Care in a place that feels familiar.</span>
         </div>
         <div>
           <p className="fisher-eyebrow">Made for every generation</p><h2 className="fisher-section-title">Easy to plan.<br/>Gentle and respectful.</h2>
           <p className="fisher-lead">Plan a collection for yourself or an authorized family member. Our approach prioritizes a clear process, professional care and private access to each patient&apos;s results.</p>
-          <ul className="fisher-trust-list">{trust.map(t=><li key={t.title}><span className="fisher-icon-tile"><Icon name={t.icon}/></span><div><strong>{t.title}</strong><p>{t.description}</p></div></li>)}</ul>
+          <ul data-fisher-reveal className="fisher-trust-list">{trust.map(t=><li key={t.title}><span className="fisher-icon-tile"><Icon name={t.icon}/></span><div><strong>{t.title}</strong><p>{t.description}</p></div></li>)}</ul>
         </div>
       </div>
     </section>
 
-    <section className="fisher-section fisher-booking-band" id="booking"><div className="fisher-container fisher-booking-entry">
+    <section className="fisher-section fisher-booking-band" id="booking"><div data-fisher-reveal className="fisher-container fisher-booking-entry">
       <div>
         <p className="fisher-eyebrow">Ready when you are</p>
         <h2 className="fisher-section-title">Plan your collection in a few easy steps.</h2>

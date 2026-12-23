@@ -265,3 +265,30 @@
 @media print{body{background:#fff!important}.fisher-header,.fisher-footer,.fisher-receipt-back,.fisher-receipt-page-title,.fisher-receipt-print,.fisher-skip{display:none!important}.fisher-section{padding:0!important}.fisher-container{width:100%!important}.fisher-receipt{margin:0;box-shadow:none;max-width:none;break-inside:avoid}.fisher-receipt-banner{background:white!important;color:#241b50!important;border-bottom:2px solid #086d64}.fisher-receipt-banner h2,.fisher-receipt-banner p,.fisher-receipt-brand span{color:#241b50!important}}
 
 .fisher-receipt-brand{display:flex;align-items:center;gap:10px}.fisher-receipt-logo{width:34px;height:43px;background:white;border-radius:9px;padding:4px;display:grid;place-items:center;flex:none}.fisher-receipt-logo svg{width:100%;height:100%}
+
+/* Layered glass stays on the editorial image and navigation, not on patient information. */
+.fisher-hero-visual{isolation:isolate}
+.fisher-hero-visual::before{content:"";position:absolute;z-index:-1;inset:6% 3% 0;border-radius:48%;background:radial-gradient(ellipse,#b9e9dc80,transparent 72%);pointer-events:none}
+.fisher-hero-float,.fisher-trust-caption{background:#ffffffed;border-color:#fff;box-shadow:0 14px 40px -21px #21195355}
+@supports (backdrop-filter:blur(16px)){
+ .fisher-hero-float,.fisher-trust-caption{background:rgba(255,255,255,.83);backdrop-filter:blur(16px) saturate(135%)}
+}
+.fisher-booking-help{background:#ffffff19;border-color:#ffffff38}
+.fisher-planner-progress{box-shadow:0 9px 28px -23px #2119534d}
+@media(prefers-reduced-motion:no-preference){
+ .fisher-hero-copy>*{animation:fisher-rise .62s var(--fisher-ease) both}
+ .fisher-hero-copy>h1{animation-delay:70ms}.fisher-hero-copy>.fisher-lead{animation-delay:125ms}
+ .fisher-hero-copy>.fisher-hero-links{animation-delay:180ms}
+ .fisher-hero-copy>.fisher-hero-values{animation-delay:215ms}
+ .fisher-hero-copy>.fisher-launch-note{animation:none}
+ .fisher-hero-copy{animation:none}
+ .fisher-hero-float--top{animation:fisher-float 6s .8s ease-in-out 2}
+ .fisher-step-card,.fisher-service-card,.fisher-booking-help,.fisher-test-choice label,.fisher-tier-grid label,.fisher-planner-progress li{transition:background-color .24s var(--fisher-ease),border-color .24s var(--fisher-ease),box-shadow .28s var(--fisher-ease),transform .24s var(--fisher-ease)}
+ .fisher-planner-progress li span{transition:background .25s var(--fisher-ease),color .25s var(--fisher-ease),border-color .25s var(--fisher-ease)}
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .fisher-step-card:hover,.fisher-service-card:has(a:hover){transform:translateY(-3px);box-shadow:0 22px 50px -28px #21195363}
+ .fisher-test-choice label:hover,.fisher-tier-grid label:hover{border-color:#5daea1;box-shadow:0 5px 20px -15px #2119536b}
+}
+@media(forced-colors:active){.fisher-hero-float,.fisher-trust-caption{background:Canvas;backdrop-filter:none}}
+@media print{#main-content{clip-path:none!important;opacity:1!important}.fisher-hero-copy>*{animation:none!important}}
