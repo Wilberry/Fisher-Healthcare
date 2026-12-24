@@ -6,6 +6,7 @@ export interface AuthenticatedIdentity {
   issuer: string;
   authenticationMethods: readonly string[];
   verifiedEmail?: string;
+  clientId?: string;
 }
 
 function bearerToken(authorization: string | undefined): string {
@@ -67,11 +68,19 @@ export class IdentityVerifier {
       const authenticationMethods = Array.isArray(methods)
         ? methods.filter((method): method is string => typeof method === 'string')
         : [];
-      const verifiedEmail = payload.email_verified === true && typeof payload.email === 'string' &&
-        payload.email.length <= 320 && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(payload.email)
-        ? payload.email : undefined;
+      // Some providers place verified contact in an explicitly configured namespaced
+      // access-token claim. Never take email or verification from a request body.
+      const namespace=process.env.FISHER_OIDC_CONTACT_CLAIM_NAMESPACE;
+      const prefix=namespace??'';
+      const namespaceValid=!namespace||/^https:\/\/[A-Za-z0-9.-]+(?:\/[A-Za-z0-9.-]+)*\/$/.test(namespace);
+      const email=payload[prefix+'email'], emailVerified=payload[prefix+'email_verified'];
+      const verifiedEmail=namespaceValid&&emailVerified===true&&typeof email==='string'&&email.length<=320&&
+        /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)?email:undefined;
+      const rawClient=payload.azp??payload.client_id;
+      const clientId=typeof rawClient==='string'&&rawClient.length<=255&&
+        (payload.azp===undefined||payload.client_id===undefined||payload.azp===payload.client_id)?rawClient:undefined;
       return { subject: payload.sub, issuer: this.issuer, authenticationMethods,
-        ...(verifiedEmail ? { verifiedEmail } : {}) };
+        ...(verifiedEmail ? { verifiedEmail } : {}), ...(clientId ? {clientId} : {}) };
     } catch {
       throw new UnauthorizedException('Invalid or expired identity token');
     }

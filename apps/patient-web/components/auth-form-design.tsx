@@ -39,12 +39,25 @@ function PasswordInput({id,label,placeholder,preview,hint}:{id:string;label:stri
  </div>;
 }
 
-/** Frontend presentation only. Public controls stay disabled and unnamed;
- * even the isolated design-preview inputs are never inside a submit form. */
-export function AuthFormDesign({mode,next,preview=false}:{mode:Mode;next:string;preview?:boolean}){
+/** Missing-provider presentation stays disabled and unnamed. When configured,
+ * credentials are entered at the provider's secure hosted form, never this page. */
+export function AuthFormDesign({mode,next,preview=false,connected=false,providers={google:false,apple:false}}:{mode:Mode;next:string;preview?:boolean;connected?:boolean;providers?:{google:boolean;apple:boolean}}){
  const id=useId();
  const registering=mode==='register',recovery=mode==='recover';
  const query=next==='/account'?'':'?next='+encodeURIComponent(next);
+ const href=(provider?:'google'|'apple')=>'/auth/login?'+new URLSearchParams({... (registering?{intent:'register'}:{}),next,...(provider?{provider}:{})}).toString();
+ if(connected)return <div className="fisher-auth-design" role="group" aria-label="Secure account access">
+  {!recovery&&(providers.google||providers.apple)&&<>
+   <div className="fisher-auth-socials">
+    {providers.google&&<a className="fisher-auth-social fisher-auth-social--google" href={href('google')}><Image src="/auth/google-g.png" width={20} height={20} alt="" unoptimized/><span>Continue with Google</span></a>}
+    {providers.apple&&<a className="fisher-auth-social fisher-auth-social--apple" href={href('apple')}><Image src="/auth/apple-mark.png" width={29} height={29} alt="" unoptimized/><span>Continue with Apple</span></a>}
+   </div>
+   {(providers.google||providers.apple)&&<div className="fisher-auth-divider"><span/><p>or continue with email</p><span/></div>}
+  </>}
+  <p className="fisher-auth-hint">{recovery?'Open the secure identity service, then choose its password recovery option.':"You'll enter your credentials on Fisher’s secure identity service."}</p>
+  <a className="fisher-button fisher-button--primary fisher-entry-action fisher-auth-primary" href={href()}>{recovery?'Continue to password recovery':registering?'Create account securely':'Continue to secure sign-in'}<Icon name="arrow"/></a>
+  {!registering&&!recovery&&<div className="fisher-auth-options"><Link href={'/forgot-password'+query}>Forgot password?</Link></div>}
+ </div>;
  return <div className="fisher-auth-design" role="group" aria-label={recovery?'Password recovery':registering?'Create an account':'Sign in with email'}>
   {!recovery&&<>
    <div className="fisher-auth-socials">
