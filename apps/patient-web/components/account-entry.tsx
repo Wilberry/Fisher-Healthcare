@@ -3,10 +3,10 @@
 import Link from 'next/link';
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
 import { SiteShell } from './patient-site-shell';
-import { AuthFormDesign } from './auth-form-design';
+import { AuthFormDesign, type BetterAuthFormOptions } from './auth-form-design';
 
 type Mode='login'|'register'|'recover';
-type Props={mode:Mode;next:string;signedIn:boolean;enabled:boolean;loginEnabled?:boolean;registrationEnabled?:boolean;failed?:boolean};
+type Props={mode:Mode;next:string;signedIn:boolean;enabled:boolean;loginEnabled?:boolean;registrationEnabled?:boolean;failed?:boolean;providers?:{google:boolean;apple:boolean};better?:BetterAuthFormOptions|undefined;verified?:boolean;resetDone?:boolean};
 
 function AccountIcon({name}:{name:'shield'|'lock'|'arrow'}){
  const paths={
@@ -16,7 +16,7 @@ function AccountIcon({name}:{name:'shield'|'lock'|'arrow'}){
  };
  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
 }
-export function AccountEntry({mode:initialMode,next,signedIn,enabled:initialEnabled,loginEnabled,registrationEnabled,failed:initialFailed=false}:Props){
+export function AccountEntry({mode:initialMode,next,signedIn,enabled:initialEnabled,loginEnabled,registrationEnabled,failed:initialFailed=false,providers={google:false,apple:false},better,verified:initialVerified=false,resetDone:initialResetDone=false}:Props){
  const [mode,setMode]=useState(initialMode);
  const [changed,setChanged]=useState(false);
  const [showInitialNotice,setShowInitialNotice]=useState(true);
@@ -28,6 +28,8 @@ export function AccountEntry({mode:initialMode,next,signedIn,enabled:initialEnab
  const registering=mode==='register';
  const enabled=recovery?initialEnabled:registering?(registrationEnabled??(initialMode==='register'&&initialEnabled)):(loginEnabled??(initialMode==='login'&&initialEnabled));
  const failed=showInitialNotice&&initialFailed;
+ const verified=showInitialNotice&&initialVerified;
+ const resetDone=showInitialNotice&&initialResetDone;
 
  const nextParam=next==='/account'?'':'?next='+encodeURIComponent(next);
  const urlFor=(target:'login'|'register')=>(target==='register'?'/register':'/sign-in')+nextParam;
@@ -66,7 +68,7 @@ export function AccountEntry({mode:initialMode,next,signedIn,enabled:initialEnab
   resizeAnimation.current=element.animate([{height:from+'px',overflow:'clip'},{height:to+'px',overflow:'clip'}],{duration:420,easing:'cubic-bezier(.22,1,.36,1)'});
  },[mode]);
 
- const authHref='/auth/login?'+new URLSearchParams({... (registering?{intent:'register'}:{}),next}).toString();
+
  return <SiteShell>
   <section className={'fisher-account-entry'+(!recovery?' fisher-account-entry--minimal':'')} aria-labelledby="fisher-account-heading">
    <div className="fisher-account-entry-grid">
@@ -80,12 +82,13 @@ export function AccountEntry({mode:initialMode,next,signedIn,enabled:initialEnab
      <p className="fisher-eyebrow">{recovery?'Account recovery':registering?'Get started':'Welcome back'}</p>
      <h1 id="fisher-account-heading">{recovery?'Reset your password':registering?'Create your Fisher account':'Sign in to your Fisher account'}</h1>
      {recovery&&<p className="fisher-account-entry-description">Enter the email address associated with your account to request a secure reset link.</p>}
+     {verified&&<div className="fisher-account-entry-alert" role="status">Your email is verified. Sign in to continue.</div>}
+     {resetDone&&<div className="fisher-account-entry-alert" role="status">Your password has been reset. Sign in again.</div>}
      {failed&&<div className="fisher-account-entry-alert fisher-account-entry-alert--error" role="status"><strong>We couldn’t complete account access.</strong><p>Please try again. No account access was granted from the unsuccessful attempt.</p></div>}
      {signedIn?<><div className="fisher-account-entry-alert" role="status"><strong>You’re already signed in</strong><p>Continue to your verified Fisher account.</p></div><Link className="fisher-button fisher-button--primary fisher-entry-action" href={next}>Continue to your account <AccountIcon name="arrow"/></Link></>:
       <>
-       {recovery&&<div className="fisher-auth-availability" role="status"><span className="fisher-auth-availability-dot"/><div><strong>Password recovery is not available yet</strong><small>Account access opens when authentication is connected. Do not enter real credentials.</small></div></div>}
-       <AuthFormDesign mode={mode} next={next}/>
-       {!recovery&&enabled&&<div className="fisher-account-entry-provider fisher-auth-existing-provider"><AccountIcon name="shield"/><div><p>Alternatively, use the configured secure identity service.</p><a className="fisher-button fisher-button--secondary fisher-entry-action" href={authHref}>{registering?'Create account securely':'Continue to secure sign-in'}<AccountIcon name="arrow"/></a></div></div>}
+       {recovery&&!enabled&&!better&&<div className="fisher-auth-availability" role="status"><span className="fisher-auth-availability-dot"/><div><strong>Password recovery is not available yet</strong><small>Account access opens when authentication is connected. Do not enter real credentials.</small></div></div>}
+       <AuthFormDesign mode={mode} next={next} connected={enabled} providers={providers} better={better}/>
       </>}
      <div className="fisher-account-entry-switch">{recovery?<>Remembered your password? <Link href={'/sign-in'+nextParam}>Back to sign in</Link></>:registering?<>Already have an account? <a data-fisher-in-place href={urlFor('login')} onClick={e=>changeMode(e,'login',true)}>Sign in</a></>:<>New to Fisher? <a data-fisher-in-place href={urlFor('register')} onClick={e=>changeMode(e,'register',true)}>Create an account</a></>}</div>
      </div></div>

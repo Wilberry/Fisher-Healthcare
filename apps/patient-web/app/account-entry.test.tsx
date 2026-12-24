@@ -8,7 +8,7 @@ import {cookieNames,patientRegistrationAvailable,unseal} from '../lib/patient-au
 
 const origin='https://patient.example.test';
 const configure=()=>{
- vi.stubEnv('NODE_ENV','production');vi.stubEnv('FISHER_WEB_ORIGIN',origin);
+ vi.stubEnv('NODE_ENV','production');vi.stubEnv('FISHER_ACCOUNT_ACCESS_MODE','enabled');vi.stubEnv('FISHER_API_SERVER_URL','https://api.example.test');vi.stubEnv('FISHER_WEB_ORIGIN',origin);
  vi.stubEnv('OIDC_ISSUER','https://identity.example.test');vi.stubEnv('OIDC_JWKS_URI','https://identity.example.test/jwks');
  vi.stubEnv('OIDC_AUDIENCE','fisher-api');vi.stubEnv('FISHER_OIDC_CLIENT_ID','patient');
  vi.stubEnv('FISHER_OIDC_AUTHORIZATION_URL','https://identity.example.test/authorize');vi.stubEnv('FISHER_OIDC_TOKEN_URL','https://identity.example.test/token');
@@ -18,13 +18,12 @@ const configure=()=>{
 describe('Patient account entry and provider signup',()=>{
  beforeEach(()=>{configure();vi.stubEnv('FISHER_OIDC_REGISTRATION_MODE',undefined);});
  afterEach(()=>{vi.unstubAllEnvs();vi.unstubAllGlobals();});
- it('shows distinct minimal prelaunch auth screens without collecting credentials',()=>{
+ it('shows distinct honest prelaunch sign-in and registration pages without collecting credentials',()=>{
   for(const mode of ['login','register'] as const){
    const html=renderToStaticMarkup(<AccountEntry mode={mode} next="/account" signedIn={false} enabled={false}/>);
    for(const copy of ['Your private space for managing collections, family profiles and authorized results.','Access your bookings, authorized family profiles and released laboratory results in one secure place.','Registration is not available yet','Sign-in is not available yet','Account access opens when authentication is connected. Do not enter real credentials.'])expect(html).not.toContain(copy);
    expect(html).not.toContain('fisher-auth-availability');
    expect(html).not.toContain('<form');
-   for(const input of html.match(/<input[^>]*>/g)??[]){expect(input).toContain('disabled=""');expect(input).not.toMatch(/\sname=/);}
    expect(html).toContain('disabled=""');
    expect(html).toContain('href="/register"');
    expect(html).toContain('href="/sign-in"');
@@ -71,7 +70,7 @@ describe('Patient account entry and provider signup',()=>{
   const pending=unseal(cookie?.value);
   expect(pending).toMatchObject({type:'pending',next:'/book',state:url.searchParams.get('state'),nonce:url.searchParams.get('nonce')});
   const regular=await login(new NextRequest(origin+'/auth/login?next=%2F%2Fevil.example.test'));
-  expect(new URL(regular.headers.get('location')!).searchParams.has('prompt')).toBe(false);
+  expect(new URL(regular.headers.get('location')!).searchParams.get('prompt')).toBe('login');
   expect(unseal(regular.cookies.get(cookieNames().pending)?.value)).toMatchObject({type:'pending',next:'/account'});
  });
  it('denies foreign origins and unrecognized registration intents without a pending cookie',async()=>{

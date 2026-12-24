@@ -1,12 +1,18 @@
 'use client';
 import { useEffect } from 'react';
 const channelName='fisher-patient-session';
+// Share the document's channel between the sign-out signal and its boundary.
+// BroadcastChannel intentionally does not deliver a message to its sender:
+// other tabs must clear immediately, but the signing-out tab must not redirect
+// itself again and interrupt its next navigation.
+let sessionChannel:BroadcastChannel|null=null;
+function getSessionChannel(){
+  if(typeof BroadcastChannel==='undefined')return null;
+  return sessionChannel??=new BroadcastChannel(channelName);
+}
 export function PatientSignOutSignal(){
   useEffect(()=>{
-    if(typeof BroadcastChannel==='undefined')return;
-    const channel=new BroadcastChannel(channelName);
-    channel.postMessage('signed-out');
-    channel.close();
+    getSessionChannel()?.postMessage('signed-out');
   },[]);
   return null;
 }
@@ -15,12 +21,16 @@ export function PatientSessionBoundary({children}:{children:React.ReactNode}){
   useEffect(()=>{
     const restore=(event:PageTransitionEvent)=>{if(event.persisted)window.location.reload();};
     window.addEventListener('pageshow',restore);
-    if(typeof BroadcastChannel==='undefined')return ()=>window.removeEventListener('pageshow',restore);
-    const channel=new BroadcastChannel(channelName);
-    channel.onmessage=event=>{
+    const channel=getSessionChannel();
+    const signedOut=(event:MessageEvent)=>{
       if(event.data==='signed-out')window.location.replace('/account');
     };
-    return ()=>{channel.close();window.removeEventListener('pageshow',restore);};
+    channel?.addEventListener('message',signedOut);
+    return ()=>{
+      window.removeEventListener('pageshow',restore);
+      channel?.removeEventListener('message',signedOut);
+      if(channel&&sessionChannel===channel){channel.close();sessionChannel=null;}
+    };
   },[]);
   return <>{children}</>;
 }

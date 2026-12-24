@@ -475,8 +475,13 @@
 @media(max-width:350px){.fisher-account-entry-card{padding:15px}.fisher-auth-name-grid{grid-template-columns:1fr}.fisher-auth-input{min-height:47px;padding-inline:10px}.fisher-auth-options{font-size:.79rem}}
 @media(forced-colors:active){.fisher-auth-input,.fisher-auth-social,.fisher-auth-availability{background:Canvas;color:CanvasText;border:1px solid CanvasText}.fisher-entry-action.fisher-auth-primary:disabled{background:Canvas;color:GrayText;border:1px solid GrayText}}
 
-/* Focused registration and sign-in: keep comfortable spacing after the heading. */
+.fisher-auth-social:is(a){text-decoration:none;cursor:pointer}
+.fisher-auth-socials:has(>a:only-child){grid-template-columns:1fr}
+
 .fisher-account-entry--minimal .fisher-account-entry-card h1{margin-bottom:22px}
+.fisher-auth-live-form,.fisher-auth-live-fields{display:grid;gap:15px;min-width:0;margin:0;padding:0;border:0}
+.fisher-auth-resend{background:none;border:0;padding:5px 0;color:var(--fisher-teal-dark);font-weight:700;cursor:pointer;text-decoration:underline;text-align:center}
+.fisher-auth-live-fields:disabled{opacity:.8}
 
 /* A single track and elastic glass pill stay mounted while the form changes. */
 .fisher-account-entry-tabs{position:relative;isolation:isolate;gap:5px;background:linear-gradient(160deg,#edf5f2,#e5efeb);border-color:#dce9e4;border-radius:18px;box-shadow:inset 0 1px 4px #294c4410}

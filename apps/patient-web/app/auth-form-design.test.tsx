@@ -39,6 +39,18 @@ describe('auth presentation without credential transport',()=>{
   expect(html).not.toContain('type="submit"');
   expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Create account/);
  });
+ it('renders the active Better Auth form with explicit POST, social options below and disabled unconfigured providers',()=>{
+  for(const mode of ['login','register'] as const){
+   const html=renderToStaticMarkup(<AuthFormDesign mode={mode} next="/account" better={{registration:true,google:false,apple:false,termsUrl:'/terms',privacyUrl:'/privacy'}}/>);
+   expect(html).toContain('method="post"');
+   expect(html).toContain('name="password"');
+   expect(html).toContain(mode==='login'?'/api/auth/sign-in/email':'/api/auth/sign-up/email');
+   expect(html.indexOf('fisher-auth-primary')).toBeLessThan(html.indexOf('Continue with Google'));
+   expect(html.indexOf('fisher-auth-primary')).toBeLessThan(html.indexOf('Continue with Apple'));
+   expect(html).toMatch(/<button[^>]*fisher-auth-social--google[^>]*disabled/);
+   if(mode==='register'){expect(html).toContain('href="/terms"');expect(html).toContain('href="/privacy"');}
+  }
+ });
  it('renders recovery with email only and an honest disabled request action',()=>{
   const html=renderToStaticMarkup(<AccountEntry mode="recover" next="/account" signedIn={false} enabled={false}/>);
   expect(html).toContain('Reset your password');

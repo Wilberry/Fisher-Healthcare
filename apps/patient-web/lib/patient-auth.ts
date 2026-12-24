@@ -1,14 +1,17 @@
 import 'server-only';
-import { rejectsCrossOrigin, secureLocalReturn, verifiedOrigin } from '@fisher/auth';
+import { readBoundedText, rejectsCrossOrigin, secureLocalReturn, verifiedOrigin } from '@fisher/auth';
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
+import { betterAuthSelected } from './better-auth-config';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 
-type Pending = { type:'pending'; state:string; nonce:string; verifier:string; next:string; expires:number };
+export type PatientIntent='login'|'register';
+type Pending = { type:'pending'; intent:PatientIntent; state:string; nonce:string; verifier:string; next:string; expires:number };
 export type PatientSession = { type:'session'; accessToken:string; subject:string; expires:number };
 type Sealed = Pending|PatientSession;
 const prefix=()=>process.env.NODE_ENV==='production'?'__Host-':'';
 const context=Buffer.from('fisher.patient.web.session.v1');
+const accountAccessEnabled=()=>process.env.FISHER_ACCOUNT_ACCESS_MODE==='enabled'||(process.env.NODE_ENV!=='production'&&process.env.FISHER_PHASE2_BOOKING_MODE==='synthetic');
 const unix=()=>Math.floor(Date.now()/1000);
 
 export function loginConfig(){
@@ -44,13 +47,26 @@ function secret():Buffer{
  return key;
 }
 export function patientLoginAvailable():boolean{
- try{if(!loginConfig())return false;secret();return true;}catch{return false;}
+ try{
+  if(betterAuthSelected()||!accountAccessEnabled()||!loginConfig()||!verifiedOrigin(process.env.FISHER_API_SERVER_URL,process.env.NODE_ENV!=='production'))return false;
+  secret();return true;
+ }catch{return false;}
 }
 /** Registration is opt-in only after the approved provider is confirmed to
- * support the OIDC prompt=create extension. A login config alone is insufficient. */
+ * support the selected signup behavior. A login config alone is insufficient. */
 export function patientRegistrationAvailable():boolean{
- return process.env.FISHER_OIDC_REGISTRATION_MODE==='prompt-create'&&patientLoginAvailable();
+ return ['prompt-create','screen-hint'].includes(process.env.FISHER_OIDC_REGISTRATION_MODE??'')&&patientLoginAvailable();
 }
+
+export type PatientProvider='google'|'apple';
+export function patientProviderConnection(provider:PatientProvider):{parameter:string;value:string}|null{
+ if(!patientLoginAvailable())return null;
+ const parameter=process.env.FISHER_OIDC_SOCIAL_PARAMETER;
+ if(parameter!=='connection'&&parameter!=='kc_idp_hint')return null;
+ const value=provider==='google'?process.env.FISHER_OIDC_GOOGLE_CONNECTION:process.env.FISHER_OIDC_APPLE_CONNECTION;
+ return value&&/^[A-Za-z0-9._-]{1,100}$/.test(value)?{parameter,value}:null;
+}
+
 export function seal(value:Sealed):string{
  const nonce=randomBytes(12);
  const cipher=createCipheriv('aes-256-gcm',secret(),nonce);
@@ -73,7 +89,7 @@ export function unseal(raw:string|undefined):Sealed|null{
   const parsed:unknown=JSON.parse(plain.toString('utf8'));
   if(!parsed||typeof parsed!=='object')return null;
   const p=parsed as Record<string,unknown>;
-  if(p.type==='pending' && typeof p.state==='string' && p.state.length===43 &&
+  if(p.type==='pending' && (p.intent==='login'||p.intent==='register') && typeof p.state==='string' && p.state.length===43 &&
    typeof p.nonce==='string'&&p.nonce.length===43 &&
    typeof p.verifier==='string'&&p.verifier.length===43 &&
    typeof p.next==='string'&&typeof p.expires==='number'&&p.expires>unix())
@@ -87,8 +103,8 @@ export function cookieNames(){return {pending:prefix()+'fisher_oidc_pending',ses
 export function safeLocalRedirect(value:string|null|undefined):string{
  return secureLocalReturn(value,'/account');
 }
-export function makePending(next:string):Pending{
- return {type:'pending',state:randomBytes(32).toString('base64url'),
+export function makePending(next:string,intent:PatientIntent='login'):Pending{
+ return {type:'pending',intent,state:randomBytes(32).toString('base64url'),
   nonce:randomBytes(32).toString('base64url'),verifier:randomBytes(32).toString('base64url'),
   next:safeLocalRedirect(next),expires:unix()+600};
 }
@@ -100,20 +116,31 @@ export function authCookieOptions(maxAge:number){
   sameSite:'lax' as const,path:'/',maxAge};
 }
 export async function readSession():Promise<PatientSession|null>{
+ if(betterAuthSelected()){
+  try{
+   const {getVerifiedBetterPatient}=await import('./better-auth-server');
+   const session=await getVerifiedBetterPatient(await headers());
+   if(!session)return null;
+   // Idempotent, dedicated account writer: a valid identity alone is never a clinical permission.
+   await provisionPatientAccount(session.accessToken);
+   return {type:'session',...session};
+  }catch{return null;}
+ }
+ if(!patientLoginAvailable())return null;
  const store=await cookies();
  const payload=unseal(store.get(cookieNames().session)?.value);
  return payload?.type==='session'?payload:null;
 }
 export async function exchangeCode(code:string,pending:Pending):Promise<PatientSession>{
  const config=loginConfig();
- if(!config)throw new Error('OIDC login not configured');
+ if(!config||!patientLoginAvailable())throw new Error('OIDC login not configured');
  const req=new URLSearchParams({grant_type:'authorization_code',code,
   redirect_uri:config.redirectUri,client_id:config.clientId,code_verifier:pending.verifier});
  if(process.env.FISHER_OIDC_CLIENT_SECRET)req.set('client_secret',process.env.FISHER_OIDC_CLIENT_SECRET);
  const result=await fetch(config.token,{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},
   body:req,redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)});
  if(!result.ok)throw new Error('OIDC token exchange rejected');
- const body:unknown=await result.json();
+ const body:unknown=JSON.parse(await readBoundedText(result,65536));
  if(!body || typeof body!=='object')throw new Error('Invalid OIDC token response');
  const response=body as Record<string,unknown>;
  if(typeof response.id_token!=='string'||typeof response.access_token!=='string'||
@@ -122,7 +149,12 @@ export async function exchangeCode(code:string,pending:Pending):Promise<PatientS
  const options={issuer:config.issuer,algorithms:['RS256','ES256'],maxTokenAge:'1h',clockTolerance:5};
  const id=await jwtVerify(response.id_token,jwks,{...options,audience:config.clientId});
  const access=await jwtVerify(response.access_token,jwks,{...options,audience:config.audience});
- if(id.payload.nonce!==pending.nonce || !id.payload.sub || id.payload.sub!==access.payload.sub ||
+ if(id.payload.nonce!==pending.nonce || !id.payload.sub || id.payload.sub.length>255 || id.payload.sub!==access.payload.sub ||
+  (process.env.FISHER_ACCOUNT_ACCESS_MODE==='enabled' && ((access.payload.azp??access.payload.client_id)!==config.clientId || id.payload.email_verified!==true || typeof id.payload.email!=='string' || id.payload.email.length>320 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(id.payload.email))) ||
+  (Array.isArray(id.payload.aud) && id.payload.aud.length>1 && id.payload.azp!==config.clientId) ||
+  (id.payload.azp!==undefined && id.payload.azp!==config.clientId) ||
+  typeof id.payload.exp!=='number'||typeof id.payload.iat!=='number'||
+  id.payload.exp<=id.payload.iat||id.payload.exp-id.payload.iat>3600||id.payload.exp<=unix()+20||
   typeof access.payload.exp!=='number' || typeof access.payload.iat!=='number' ||
   access.payload.exp<=access.payload.iat || access.payload.exp-access.payload.iat>3600 || access.payload.exp<=unix()+20)
   throw new Error('OIDC signed claims invalid');
