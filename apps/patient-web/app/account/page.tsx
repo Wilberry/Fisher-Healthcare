@@ -8,7 +8,9 @@ import { PatientSignOutSignal } from '../../components/patient-session-boundary'
 export const dynamic='force-dynamic';
 export default async function AccountPage({searchParams}:{searchParams:Promise<{auth?:string|string[]}>}){
  const account=await patientAccountData();
- const signedOut=!account.signedIn&&(await searchParams).auth==='signed_out';
+ const auth=(await searchParams).auth;
+ const signedOut=!account.signedIn&&auth==='signed_out';
+ const failed=!account.signedIn&&auth==='failed';
  return <SiteShell subtitle="Patient and family account" navigation={[
   {href:'/',label:'Home'},{href:'/tests',label:'Diagnostic tests'},{href:'/book',label:'Plan a booking'},{href:'/support',label:'Support'}
  ]}>
@@ -18,7 +20,9 @@ export default async function AccountPage({searchParams}:{searchParams:Promise<{
     actions={account.signedIn?<form method="post" action="/auth/logout"><button type="submit" className="fisher-button fisher-button--secondary">Sign out</button></form>:undefined}/>
    {!account.signedIn?<div>
     <p className="fisher-lead">Sign in to manage your bookings, family profiles and authorized laboratory results.</p>
-    <Link href="/sign-in?next=%2Faccount" className="fisher-button fisher-button--primary">Sign in securely</Link>
+    {failed&&<Notice title="Account access could not be completed">Please try signing in again. No account access was granted.</Notice>}
+    <div className="fisher-workspace-actions"><Link href="/sign-in?next=%2Faccount" className="fisher-button fisher-button--primary">Sign in securely</Link>
+    <Link href="/register?next=%2Faccount" className="fisher-button fisher-button--secondary">Create account</Link></div>
     <Notice title="Private by design">Family booking permission never grants access to another patient&apos;s diagnostic results.</Notice>
    </div>:<>
     {!account.available&&<Notice title="Account information unavailable">We could not verify the current patient data. No stored records are shown in place of server-authorized information.</Notice>}

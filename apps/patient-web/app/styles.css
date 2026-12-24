@@ -357,3 +357,85 @@
 @media(max-height:580px){.fisher-connection{padding:14px}.fisher-connection-card{padding:20px}.fisher-connection-brand{margin-bottom:18px}.fisher-connection-art{width:90px;height:90px;margin-bottom:18px}.fisher-connection-art>svg{width:56px;height:56px}}
 @media(prefers-reduced-motion:reduce){.fisher-connection-wave{animation:none}}
 @media(forced-colors:active){.fisher-connection-card,.fisher-connection-art{border:1px solid CanvasText;box-shadow:none}.fisher-connection-orbit{display:none}.fisher-connection-eyebrow span{background:CanvasText}}
+
+/* Both editorial cards drift briefly when they enter view. No visible
+   pause control, no endless movement, and no movement with reduced motion. */
+.fisher-floating-layer{position:absolute;inset:0;pointer-events:none;z-index:2}
+.fisher-floating-layer .fisher-hero-float{animation:none}
+.fisher-floating-layer .fisher-hero-float--top{--fisher-card-drift:-9px}
+.fisher-floating-layer .fisher-hero-float--bottom{--fisher-card-drift:7px}
+@media(prefers-reduced-motion:no-preference){
+ .fisher-floating-layer[data-motion-visible=true] .fisher-hero-float{animation:fisher-card-drift 4.8s ease-in-out both}
+ @keyframes fisher-card-drift{0%,50%,100%{translate:0 0}25%,75%{translate:0 var(--fisher-card-drift)}}
+}
+@media(max-width:520px){.fisher-floating-layer .fisher-hero-float--top{--fisher-card-drift:-5px}.fisher-floating-layer .fisher-hero-float--bottom{--fisher-card-drift:4px}}
+@media(prefers-reduced-motion:reduce){.fisher-floating-layer .fisher-hero-float{animation:none;translate:none}}
+/* Center the Care in a place that feels familiar photograph in its stacked
+   mobile/tablet layout rather than aligning a max-width image to the left. */
+@media(max-width:800px){.fisher-trust-visual{width:min(100%,545px);justify-self:center;margin-inline:auto}}
+
+ /* Patient account entry: real identity-provider handoff, never a simulated
+    password form. Layout follows the established navy/teal care identity. */
+.fisher-account-entry{background:radial-gradient(ellipse at 6% 10%,#def3eb 0,transparent 56%),linear-gradient(135deg,#f5faf7,#f7f6fb);padding:clamp(26px,4.5vw,64px) clamp(12px,4vw,48px);min-height:calc(100svh - 90px)}
+.fisher-account-entry-grid{width:min(1140px,100%);margin:auto;display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1fr);border:1px solid #d7e9e2;background:#fff;border-radius:30px;overflow:hidden;box-shadow:0 26px 70px -43px #21195373}
+.fisher-account-entry-visual{position:relative;min-width:0;display:flex;flex-direction:column;background:linear-gradient(168deg,#2b245c,#191743);color:#fff;padding:20px}
+.fisher-account-entry-photo{position:relative;aspect-ratio:1.5/1;min-height:180px;border-radius:21px;overflow:hidden;background:#b6dbcc}
+.fisher-account-entry-photo img{width:100%;height:100%;object-fit:cover;object-position:center 39%;display:block}
+.fisher-account-entry-visual-copy{padding:clamp(19px,3vw,30px) clamp(7px,2vw,18px) 14px}
+.fisher-account-entry-eyebrow{display:flex;align-items:center;gap:7px;color:#bfebe2;font-weight:750;font-size:.73rem;text-transform:uppercase;letter-spacing:.1em;margin:0 0 9px}
+.fisher-account-entry-eyebrow span{width:8px;height:8px;background:#6ed7c4;border-radius:50%}
+.fisher-account-entry-visual h2{font:800 clamp(1.9rem,3.5vw,2.85rem)/1.16 Manrope,sans-serif;letter-spacing:-.045em;margin:0 0 14px;color:#fff}
+.fisher-account-entry-visual-copy>p:not(.fisher-account-entry-eyebrow){font-size:1rem;line-height:1.65;color:#e4e1f0;margin:0 0 23px;max-width:410px}
+.fisher-account-entry-benefits{display:grid;gap:12px}
+.fisher-entry-benefit{display:flex;align-items:center;gap:12px;border:1px solid #ffffff27;border-radius:15px;background:#ffffff10;padding:12px;min-width:0}
+.fisher-entry-benefit>span{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;flex:none;background:#80d8c32e;color:#a6f0dd}
+.fisher-entry-benefit svg{width:23px;height:23px}
+.fisher-entry-benefit strong,.fisher-entry-benefit small{display:block}
+.fisher-entry-benefit strong{color:white;font-weight:750;font-size:.93rem}
+.fisher-entry-benefit small{color:#dce0eb;font-size:.78rem;line-height:1.4}
+.fisher-account-entry-card{padding:clamp(25px,5vw,60px);display:flex;flex-direction:column;justify-content:center;min-width:0}
+.fisher-account-entry-lock{width:54px;height:54px;display:grid;place-items:center;border-radius:17px;border:1px solid #cfe9df;background:#e9f7f2;color:var(--fisher-teal-dark);margin-bottom:20px}
+.fisher-account-entry-lock svg{width:28px;height:28px}
+.fisher-account-entry-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:5px;border-radius:15px;background:#f0f5f3;border:1px solid #e1ebe6;margin:0 0 24px}
+.fisher-account-entry-tabs a{font-weight:750;color:var(--fisher-muted);text-decoration:none;text-align:center;padding:10px 6px;border-radius:11px;font-size:.91rem;min-height:44px;display:grid;place-items:center}
+.fisher-account-entry-tabs a[aria-current=page]{background:#fff;color:var(--fisher-navy);box-shadow:0 5px 17px -10px #2119536f;border:1px solid #d8e9e1}
+.fisher-account-entry-tabs a:hover{color:var(--fisher-teal-dark)}
+.fisher-account-entry-card .fisher-eyebrow{margin:0 0 6px}
+.fisher-account-entry-card h1{font:800 clamp(1.92rem,3.8vw,2.6rem)/1.17 Manrope,sans-serif;letter-spacing:-.045em;color:var(--fisher-navy);margin:0 0 14px}
+.fisher-account-entry-description{margin:0 0 22px;color:var(--fisher-muted);line-height:1.64;font-size:1rem}
+.fisher-account-entry-alert{background:#eff8f4;border:1px solid #cee5da;padding:14px 15px;border-radius:15px;margin:0 0 15px;color:var(--fisher-navy)}
+.fisher-account-entry-alert strong{font-weight:800;font-size:.92rem}
+.fisher-account-entry-alert p{color:var(--fisher-muted);font-size:.85rem;line-height:1.55;margin:4px 0 0}
+.fisher-account-entry-alert--error{background:#fff4ed;border-color:#f3d5c0;color:#813c22}
+.fisher-entry-action{width:100%;min-height:50px!important;border-radius:14px!important;margin-bottom:10px;justify-content:space-between;padding-inline:17px!important;text-align:left}
+.fisher-entry-action svg{width:20px;height:20px;flex:none}
+.fisher-entry-action:disabled{opacity:1;color:#727482;background:#e4e6ed;border-color:#dcdfe7;box-shadow:none}
+.fisher-account-entry-switch{margin:9px 0 18px;text-align:center;color:var(--fisher-muted);font-size:.93rem}
+.fisher-account-entry-switch a{color:var(--fisher-teal-dark);font-weight:800}
+.fisher-account-entry-help{border-top:1px solid #e1ebe6;padding-top:16px;display:flex;align-items:center;gap:8px;color:var(--fisher-muted);font-size:.83rem;flex-wrap:wrap}
+.fisher-account-entry-help svg{width:18px;height:18px;color:var(--fisher-teal-dark)}
+.fisher-account-entry-help a{margin-left:auto;font-weight:700}
+.fisher-account-entry-provider{display:flex;align-items:flex-start;gap:10px;background:#edf8f3;border:1px solid #d0e9df;border-radius:14px;padding:12px;margin:0 0 15px}
+.fisher-account-entry-provider svg{width:23px;height:23px;flex:none;color:var(--fisher-teal-dark)}
+.fisher-account-entry-provider p{margin:0;color:var(--fisher-muted);font-size:.87rem;line-height:1.55}
+.fisher-account-entry-steps{display:grid;gap:12px;list-style:none;padding:0;margin:0 0 22px}
+.fisher-account-entry-steps li{display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:11px;background:#f8faf9;border:1px solid #e3eeea}
+.fisher-account-entry-steps li>span{width:30px;height:30px;border-radius:9px;background:#dff2ea;color:var(--fisher-teal-dark);font-weight:800;display:grid;place-items:center;flex:none}
+.fisher-account-entry-steps strong,.fisher-account-entry-steps small{display:block;line-height:1.4}
+.fisher-account-entry-steps strong{font-size:.9rem;color:var(--fisher-navy)}
+.fisher-account-entry-steps small{font-size:.8rem;color:var(--fisher-muted);margin-top:2px}
+.fisher-shell:has(.fisher-account-entry) .fisher-footer{margin-top:0}
+@media(max-width:850px){
+ .fisher-account-entry-grid{max-width:600px;grid-template-columns:1fr;border-radius:24px}
+ .fisher-account-entry-card{grid-row:1;padding:clamp(20px,5vw,35px)}
+ .fisher-account-entry-visual{padding:15px;border-radius:0;display:grid;gap:0}
+ .fisher-account-entry-photo{aspect-ratio:2/1;min-height:135px;border-radius:15px}
+ .fisher-account-entry-visual-copy{padding:20px 7px 9px}
+ .fisher-account-entry-visual h2{font-size:1.8rem}
+ .fisher-account-entry-benefits{gap:8px}
+ .fisher-account-entry-lock{width:46px;height:46px;margin-bottom:15px}
+ .fisher-account-entry-tabs{margin-bottom:19px}
+}
+@media(max-width:350px){.fisher-account-entry{padding-inline:9px}.fisher-account-entry-card{padding:17px}.fisher-account-entry-help a{margin-left:0}.fisher-account-entry-tabs a{font-size:.82rem}.fisher-account-entry-description{font-size:.94rem}}
+@media(prefers-reduced-motion:no-preference){.fisher-account-entry-card{animation:fisher-rise .55s var(--fisher-ease) both}.fisher-account-entry-visual-copy{animation:fisher-rise .65s .06s var(--fisher-ease) both}}
+@media(forced-colors:active){.fisher-account-entry-grid,.fisher-account-entry-alert,.fisher-account-entry-tabs,.fisher-account-entry-steps li{background:Canvas;border:1px solid CanvasText}.fisher-account-entry-tabs a[aria-current=page]{outline:2px solid Highlight}.fisher-entry-action:disabled{color:GrayText}}

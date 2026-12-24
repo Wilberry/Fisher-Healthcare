@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Card, Notice, StatusPill } from '@fisher/ui';
 import { SiteShell } from '../components/patient-site-shell';
+import { FloatingHeroCards } from '../components/floating-hero-cards';
 
 type IconName = 'home' | 'calendar' | 'shield' | 'clock' | 'tube' | 'mail' | 'heart' | 'phone' | 'check' | 'users';
 function Icon({ name }: { name: IconName }) {
@@ -64,8 +65,8 @@ export default function Home() {
           <div className="fisher-hero-photo">
             <Image src="/images/home-collection.webp" width={880} height={1100} alt="Illustration of a home healthcare visit with an older woman" sizes="(max-width: 800px) 90vw, 44vw" priority/>
           </div>
-          <div className="fisher-hero-float fisher-hero-float--top"><span className="fisher-icon-tile"><Icon name="shield"/></span><div><strong>Care you can trust</strong><small>Patient privacy comes first</small></div></div>
-          <div className="fisher-hero-float fisher-hero-float--bottom"><span className="fisher-icon-tile"><Icon name="clock"/></span><div><strong>Your time matters</strong><small>Clear collection windows</small></div></div>
+          <FloatingHeroCards><div className="fisher-hero-float fisher-hero-float--top"><span className="fisher-icon-tile"><Icon name="shield"/></span><div><strong>Care you can trust</strong><small>Patient privacy comes first</small></div></div>
+          <div className="fisher-hero-float fisher-hero-float--bottom"><span className="fisher-icon-tile"><Icon name="clock"/></span><div><strong>Your time matters</strong><small>Clear collection windows</small></div></div></FloatingHeroCards>
         </div>
       </div>
     </section>
