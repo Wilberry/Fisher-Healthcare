@@ -8,8 +8,8 @@ const heartbeatPath = 'M121.5,116.0L124.5,117.0L126.5,122.0L126.5,128.0L129.5,14
 
 export function BrandMark(props: SVGProps<SVGSVGElement>) {
   return <svg viewBox="0 0 236 315" fillRule="evenodd" aria-hidden="true" focusable="false" {...props}>
-    <path d={tealPath} fill="#0AA897"/>
-    <path d={dotPath} fill="#211953"/>
-    <path className="fisher-brand-heartbeat" d={heartbeatPath} fill="#211953"/>
+    <path className="fisher-brand-teal" pathLength={1} d={tealPath} fill="#0AA897"/>
+    <path className="fisher-brand-dot" pathLength={1} d={dotPath} fill="#211953"/>
+    <path className="fisher-brand-heartbeat" pathLength={1} d={heartbeatPath} fill="#211953"/>
   </svg>;
 }

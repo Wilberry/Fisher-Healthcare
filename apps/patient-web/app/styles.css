@@ -324,3 +324,36 @@
 .fisher-collection-grid:has(>.fisher-catalog-card){grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:900px){.fisher-collection-grid:has(>.fisher-catalog-card){grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.fisher-collection-grid:has(>.fisher-catalog-card){grid-template-columns:1fr}}
+
+/* Branded recovery states: quiet, readable and deliberately free of clinical data. */
+.fisher-connection-main:focus{outline:none}
+.fisher-connection{min-height:100svh;display:grid;place-items:center;padding:clamp(20px,5vw,56px);background:radial-gradient(ellipse at 50% 28%,#dff4ee 0,#f7faf8 48%,#fff 100%)}
+.fisher-connection-card{width:min(100%,470px);display:flex;flex-direction:column;align-items:center;text-align:center;padding:clamp(22px,5vw,40px);background:#fff;border-radius:30px;border:1px solid #d3e8e0;box-shadow:0 26px 58px -34px #21195355}
+.fisher-connection-brand{display:flex;gap:10px;align-items:center;text-align:left;margin-bottom:26px;color:var(--fisher-navy)}
+.fisher-connection-brand svg{width:35px;height:46px}
+.fisher-connection-brand span{display:grid;line-height:1.1}
+.fisher-connection-brand strong{font:800 1.25rem Manrope,sans-serif;letter-spacing:-.035em}
+.fisher-connection-brand small{font-size:.65rem;text-transform:uppercase;letter-spacing:.09em;font-weight:700;color:var(--fisher-teal-dark)}
+.fisher-connection-art{position:relative;display:grid;place-items:center;width:116px;height:116px;border-radius:35px;background:linear-gradient(145deg,#e1f5ef,#fafdfb);border:1px solid #d5e8df;margin:0 0 24px}
+.fisher-connection-art>svg{width:70px;height:70px;z-index:1}
+.fisher-connection-orbit{position:absolute;pointer-events:none;border:1px dashed #b8dfd4;border-radius:50%;inset:-8px;opacity:.8}
+.fisher-connection-orbit--outer{inset:-16px;border-style:solid;opacity:.24}
+.fisher-connection-wave{animation:fisher-connection-wave 2.4s var(--fisher-ease) infinite}
+@keyframes fisher-connection-wave{0%,100%{stroke-opacity:.55}50%{stroke-opacity:1}}
+.fisher-connection-eyebrow{display:flex;align-items:center;justify-content:center;gap:7px;color:var(--fisher-teal-dark);font-size:.74rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;margin:0 0 8px}
+.fisher-connection-eyebrow span{width:7px;height:7px;border-radius:50%;background:#0aa897}
+.fisher-connection h1,.fisher-connection h2{font:800 clamp(1.75rem,6vw,2.25rem)/1.17 Manrope,sans-serif;letter-spacing:-.045em;color:var(--fisher-navy);margin:0 0 13px}
+.fisher-connection-description{color:var(--fisher-muted);font-size:.98rem;line-height:1.7;margin:0 0 24px;max-width:340px}
+.fisher-connection-actions{display:grid;width:100%;gap:10px}
+.fisher-connection-actions .fisher-button{min-height:48px;border-radius:15px}
+.fisher-connection-feedback{color:var(--fisher-teal-dark);font-size:.88rem;margin:14px 0 0;font-weight:650}
+.fisher-connection--compact{min-height:0;background:none;padding:0;margin-top:22px}
+.fisher-connection--compact .fisher-connection-card{width:100%;max-width:none;box-shadow:0 18px 38px -31px #21195340;border-radius:24px;padding:clamp(20px,4vw,34px)}
+.fisher-connection--compact .fisher-connection-art{width:88px;height:88px;margin-bottom:18px;border-radius:27px}
+.fisher-connection--compact .fisher-connection-art>svg{width:56px;height:56px}
+.fisher-connection--compact h2{font-size:clamp(1.4rem,4vw,1.9rem)}
+.fisher-connection--compact .fisher-connection-actions{display:flex;flex-wrap:wrap;justify-content:center;max-width:430px}
+.fisher-connection--compact .fisher-connection-actions .fisher-button{flex:1 1 130px}
+@media(max-height:580px){.fisher-connection{padding:14px}.fisher-connection-card{padding:20px}.fisher-connection-brand{margin-bottom:18px}.fisher-connection-art{width:90px;height:90px;margin-bottom:18px}.fisher-connection-art>svg{width:56px;height:56px}}
+@media(prefers-reduced-motion:reduce){.fisher-connection-wave{animation:none}}
+@media(forced-colors:active){.fisher-connection-card,.fisher-connection-art{border:1px solid CanvasText;box-shadow:none}.fisher-connection-orbit{display:none}.fisher-connection-eyebrow span{background:CanvasText}}
