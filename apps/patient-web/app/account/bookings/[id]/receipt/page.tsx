@@ -15,7 +15,7 @@ export default async function Receipt({params}:{params:Promise<{id:string}>}){
   Number.isSafeInteger(raw.total_kobo)&&raw.total_kobo>=0&&raw.currency==='NGN'&&
   typeof raw.provider_reference==='string'&&typeof raw.paid_at==='string'&&
   Number.isFinite(Date.parse(raw.paid_at))?raw:null;
- return <SiteShell subtitle="Payment receipt" navigation={[{href:'/account',label:'My account'}]}>
+ return <SiteShell scope="account" subtitle="Payment receipt" navigation={[{href:'/account',label:'My account'}]}>
   <section className="fisher-section"><div className="fisher-container">
    <Link className="fisher-receipt-back" href={'/account/bookings/'+id}>← Booking details</Link><h1 className="fisher-section-title fisher-receipt-page-title">Payment receipt</h1>
    {!record?<Notice title="Receipt not available">The payment is not verified, the booking is unavailable, or your current account does not have access.</Notice>:

@@ -39,13 +39,7 @@ const trust: Array<{ icon:IconName; title:string; description:string }> = [
 ];
 
 export default function Home() {
-  return <SiteShell navigation={[
-    { href: '#how-it-works', label: 'How it works' },
-    { href: '#services', label: 'Our services' },
-    { href: '#safety', label: 'Safety' },
-    { href: '/tests', label: 'Tests & pricing' },
-    { href: '/support', label: 'Customer care' }
-  ]} secondaryAction={{href:'/sign-in',label:'Sign in'}} primaryAction={{href:'#booking',label:'Explore collection'}} footerNavigation={[
+  return <SiteShell footerNavigation={[
     {href:'#how-it-works',label:'How it works'},{href:'#safety',label:'Safety'},{href:'/support',label:'Customer care'}
   ]}>
     <section className="fisher-hero" aria-labelledby="hero-title">

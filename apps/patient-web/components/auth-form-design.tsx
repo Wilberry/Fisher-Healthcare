@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useId, useState, useRef, type FormEvent } from 'react';
+import { useId, useState, useRef, useEffect, type FormEvent } from 'react';
 
 type Mode='login'|'register'|'recover';
 export type BetterAuthFormOptions={registration:boolean;google:boolean;apple:boolean;termsUrl:string;privacyUrl:string};
@@ -100,29 +100,34 @@ function LivePassword({id,name,label,creating}:{id:string;name:string;label:stri
   <button type="button" className="fisher-auth-eye" aria-label={show?'Hide '+label.toLowerCase():'Show '+label.toLowerCase()} onClick={()=>setShow(v=>!v)}><Icon name={show?'eyeOff':'eye'}/></button></div>
  </div>;
 }
-async function authPost(path:string,body:Record<string,unknown>):Promise<{ok:boolean;error?:string;url?:string}>{
- const response=await fetch('/api/auth/'+path,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(body),redirect:'error'});
+async function authPost(path:string,body:Record<string,unknown>,signal:AbortSignal):Promise<{ok:boolean;error?:string;url?:string}>{
+ const response=await fetch('/api/auth/'+path,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(body),signal,redirect:'error'});
  const data:unknown=await response.json().catch(()=>null);
  const value=data&&typeof data==='object'?data as Record<string,unknown>:{};
  return {ok:response.ok&&value.ok===true,...(typeof value.error==='string'?{error:value.error}:{}),...(typeof value.url==='string'?{url:value.url}:{})};
 }
 export function BetterAuthForm({mode,next,options,token}:{mode:Mode|'reset';next:string;options:BetterAuthFormOptions;token?:string|undefined}){
  const id=useId(),form=useRef<HTMLFormElement>(null);
+ const activeRequest=useRef<AbortController|null>(null);
+ useEffect(()=>()=>{activeRequest.current?.abort();},[]);
  const [pending,setPending]=useState(false),[notice,setNotice]=useState(''),[error,setError]=useState(''),[accepted,setAccepted]=useState(false);
  const register=mode==='register',login=mode==='login',recover=mode==='recover',reset=mode==='reset';
  const query=next==='/account'?'':'?next='+encodeURIComponent(next);
  const fieldData=()=>new FormData(form.current??undefined);
  async function perform(path:string,body:Record<string,unknown>,success?:string){
+  if(activeRequest.current)return;
+  const controller=new AbortController();activeRequest.current=controller;
   setPending(true);setError('');setNotice('');
   try{
-   const result=await authPost(path,body);
+   const result=await authPost(path,body,controller.signal);
+   if(controller.signal.aborted)return;
    if(!result.ok){setError(result.error??'Something went wrong. Please try again.');return;}
    if(result.url){window.location.assign(result.url);return;}
    if(success)setNotice(success);
    if(reset){form.current?.reset();window.location.assign('/sign-in?auth=reset');}
    if(register)form.current?.reset();
-  }catch{setError('Unable to connect. Please try again.');}
-  finally{setPending(false);}
+  }catch{if(!controller.signal.aborted)setError('Unable to connect. Please try again.');}
+  finally{if(activeRequest.current===controller)activeRequest.current=null;if(!controller.signal.aborted)setPending(false);}
  }
  async function submit(event:FormEvent<HTMLFormElement>){
   event.preventDefault();if(pending)return;
@@ -144,7 +149,7 @@ export function BetterAuthForm({mode,next,options,token}:{mode:Mode|'reset';next
   if(typeof email!=='string'||!email.trim()){setError('Enter your email address first.');return;}
   await perform('send-verification-email',{email},'If verification is needed, a link will be sent to that email address.');
  }
- return <div className="fisher-auth-design" role="group" aria-label={register?'Create an account':login?'Sign in with email':recover?'Password recovery':'Set new password'}>
+ return <div className="fisher-auth-design" role="group" aria-busy={pending} aria-label={register?'Create an account':login?'Sign in with email':recover?'Password recovery':'Set new password'}>
   {error&&<div className="fisher-account-entry-alert fisher-account-entry-alert--error" role="alert">{error}</div>}
   {notice&&<div className="fisher-account-entry-alert" role="status">{notice}</div>}
   <form ref={form} method="post" action={'/api/auth/'+(register?'sign-up/email':login?'sign-in/email':recover?'request-password-reset':'reset-password')} onSubmit={submit} className="fisher-auth-live-form" aria-busy={pending}>

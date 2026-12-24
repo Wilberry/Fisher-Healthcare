@@ -10,7 +10,7 @@ export default async function RequestAddress({params}:{params:Promise<{id:string
  const account=await patientAccountData();
  const patient=account.patients.find(p=>p.id===id&&p.can_book&&p.verified);
  const areas=patient?await zones():[];
- return <SiteShell subtitle="Collection location" navigation={[
+ return <SiteShell scope="account" subtitle="Collection location" navigation={[
   {href:'/account',label:'My account'},{href:'/book',label:'Booking planner'}
  ]}>
   <section className="fisher-section"><div className="fisher-container">

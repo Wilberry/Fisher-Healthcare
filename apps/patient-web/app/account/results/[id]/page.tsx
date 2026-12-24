@@ -21,7 +21,7 @@ export default async function ResultDetail({params}:{params:Promise<{id:string}>
   const session=await readSession();
   const response=session&&valid?await patientApi('results/'+id):null;
   const detail=response?.ok?parseDetail(response.data):null;
-  return <SiteShell subtitle="Private result details" navigation={[{href:'/account/results',label:'Result history'}]}>
+  return <SiteShell scope="account" subtitle="Private result details" navigation={[{href:'/account/results',label:'Result history'}]}>
     <section className="fisher-section"><div className="fisher-container">
       <Link href="/account/results">← Result history</Link>
       <h1 className="fisher-section-title">Laboratory result</h1>

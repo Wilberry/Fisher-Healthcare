@@ -7,9 +7,7 @@ export default async function TestDetail({params}:{params:Promise<{id:string}>})
  const {id}=await params;
  const item=await testDetail(id);
  const offerings=item && Array.isArray(item.offerings)?item.offerings:[];
- return <SiteShell subtitle="Test information" navigation={[
-  {href:'/tests',label:'All tests'},{href:'/book',label:'Plan a booking'}
- ]}>
+ return <SiteShell>
   <section className="fisher-section"><div className="fisher-container">
    <Link href="/tests">← Back to catalogue</Link>
    {!item?<Notice title="Test not available">This offering is not currently available. Return to the active test catalogue.</Notice>:

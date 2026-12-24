@@ -87,10 +87,29 @@ async function main(){
    let ok=false;for(let i=0;i<60;i++){try{if((await fetch(url)).ok){ok=true;break}}catch{}await new Promise(r=>setTimeout(r,1000));}
    assert.ok(ok,'Ready '+url);
   }
+  // Compile both entry routes and the auth handler before exercising in-place
+  // history on Next dev. A first-time dev compilation may hot-refresh the
+  // active route; a real production build does not have HMR.
+  assert.ok((await fetch(app+'/sign-in')).ok);
+  assert.equal((await fetch(app+'/api/auth/token')).status,404);
   browser=await chromium.launch({...(process.env.FISHER_CHROMIUM_EXECUTABLE?{executablePath:process.env.FISHER_CHROMIUM_EXECUTABLE}:{}),args:['--no-sandbox','--disable-dev-shm-usage'],headless:true});
   const ctx=await browser.newContext({viewport:{width:390,height:820}}),page=await ctx.newPage();
   const wait=pathname=>page.waitForURL(u=>u.pathname===pathname,{timeout:30000});
-  await page.goto(app+'/register');
+  await page.goto(app+'/sign-in?next=%2Faccount',{waitUntil:'networkidle'});
+  await page.getByLabel('Password',{exact:true}).fill('Synthetic-not-retained-999');
+  await page.evaluate(()=>{window.authSwitchDocument='original';});
+  const tabs=page.getByRole('navigation',{name:'Account access'});
+  await tabs.getByRole('link',{name:'Create account',exact:true}).click();
+  await page.getByLabel('Confirm password',{exact:true}).waitFor();
+  assert.equal(await page.getByLabel('Password',{exact:true}).inputValue(),'');
+  assert.equal(await page.evaluate(()=>window.authSwitchDocument),'original');
+  await tabs.getByRole('link',{name:'Sign in',exact:true}).click();
+  await page.getByRole('button',{name:'Sign in',exact:true}).waitFor();
+  assert.equal(await page.getByLabel('Password',{exact:true}).inputValue(),'');
+  await tabs.getByRole('link',{name:'Create account',exact:true}).click();
+  await page.getByLabel('First name',{exact:true}).waitFor();
+  assert.equal(await page.evaluate(()=>window.authSwitchDocument),'original');
+  console.log('PASS active Better Auth form switches in place and clears credentials; registration and login remain independent');
   await page.getByLabel('First name',{exact:true}).fill('Synthetic');
   await page.getByLabel('Last name',{exact:true}).fill('Patient');
   await page.getByLabel('Email address',{exact:true}).fill(email);
@@ -123,9 +142,15 @@ async function main(){
   assert.equal((await pool.query('SELECT id FROM users WHERE identity_subject=$1',[subject])).rowCount,1);
   console.log('PASS verified sign-in -> real Better Auth session -> signed server-only JWT -> actual Fisher API and account DB; reload/no duplicate/no grants');
   const tokenRoute=await ctx.request.get(app+'/api/auth/token');assert.equal(tokenRoute.status(),404);
+  const otherTab=await ctx.newPage();
+  await otherTab.goto(app+'/account',{waitUntil:'networkidle'});
+  await otherTab.getByRole('button',{name:'Sign out'}).waitFor();
   await page.getByRole('button',{name:'Sign out'}).click();await page.getByRole('link',{name:'Sign in securely'}).waitFor();
+  await otherTab.getByRole('link',{name:'Sign in securely'}).waitFor();
+  assert.ok(page.url().includes('auth=signed_out'),'Signing-out tab must not redirect itself');
+  await otherTab.close();
   assert.ok(!(await ctx.cookies()).some(c=>c.name.includes('fisher-patient.session_token')&&c.value));
-  console.log('PASS logout invalidates session and clears browser credential');
+  console.log('PASS logout invalidates session, clears credential and other tabs without redirecting itself');
   await page.goto(app+'/forgot-password');await page.getByLabel('Email address',{exact:true}).fill(email);await page.getByRole('button',{name:'Send reset link'}).click();
   await page.getByText('If an account exists, a reset link will be sent to that email address.').waitFor();
   await page.goto(await findLink('reset'));await wait('/reset-password');

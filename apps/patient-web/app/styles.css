@@ -482,3 +482,25 @@
 .fisher-auth-live-form,.fisher-auth-live-fields{display:grid;gap:15px;min-width:0;margin:0;padding:0;border:0}
 .fisher-auth-resend{background:none;border:0;padding:5px 0;color:var(--fisher-teal-dark);font-weight:700;cursor:pointer;text-decoration:underline;text-align:center}
 .fisher-auth-live-fields:disabled{opacity:.8}
+
+/* A single track and elastic glass pill stay mounted while the form changes. */
+.fisher-account-entry-tabs{position:relative;isolation:isolate;gap:5px;background:linear-gradient(160deg,#edf5f2,#e5efeb);border-color:#dce9e4;border-radius:18px;box-shadow:inset 0 1px 4px #294c4410}
+.fisher-account-entry-tabs::before{content:"";position:absolute;z-index:-1;top:5px;bottom:5px;left:5px;width:calc(50% - 7.5px);border:1px solid #cde5dc;border-radius:13px;background:linear-gradient(155deg,#fff 12%,#fafffd 70%,#eaf8f3);box-shadow:0 4px 11px #23453f16,0 1px 2px #225d4520;pointer-events:none;transform:translateX(0);transition:transform .48s cubic-bezier(.22,1.24,.36,1)}
+.fisher-account-entry-tabs[data-mode=register]::before{transform:translateX(calc(100% + 5px))}
+.fisher-account-entry-tabs a{position:relative;border:1px solid transparent;transition:color .25s ease;z-index:1}
+.fisher-account-entry-tabs a[aria-current=page]{background:transparent;border-color:transparent;box-shadow:none;color:var(--fisher-navy)}
+.fisher-account-entry-tabs a:focus-visible{outline:2px solid var(--fisher-teal-dark);outline-offset:2px}
+.fisher-auth-switch-panel{min-width:0}
+.fisher-auth-switch-content{display:flow-root;min-width:0}
+@media(prefers-reduced-motion:no-preference){
+ .fisher-account-entry-tabs[data-changed=true][data-mode=register]::before{animation:fisher-liquid-right .48s cubic-bezier(.22,.8,.35,1)}
+ .fisher-account-entry-tabs[data-changed=true][data-mode=login]::before{animation:fisher-liquid-left .48s cubic-bezier(.22,.8,.35,1)}
+ .fisher-auth-switch-content--changed{animation:fisher-auth-swap .34s cubic-bezier(.22,1,.36,1) both}
+ .fisher-auth-switch-content--changed[data-mode=login]{--fisher-swap-x:-8px}
+ .fisher-auth-switch-content--changed[data-mode=register]{--fisher-swap-x:8px}
+}
+@keyframes fisher-liquid-right{0%,100%{scale:1 1}45%{scale:1.12 .89}}
+@keyframes fisher-liquid-left{0%,100%{scale:1 1}45%{scale:1.12 .89}}
+@keyframes fisher-auth-swap{from{opacity:.16;transform:translate(var(--fisher-swap-x,0),7px)}to{opacity:1;transform:translate(0)}}
+@media(prefers-reduced-motion:reduce){.fisher-account-entry-tabs::before,.fisher-account-entry-tabs a{transition:none;animation:none}}
+@media(forced-colors:active){.fisher-account-entry-tabs::before{display:none}.fisher-account-entry-tabs a[aria-current=page]{color:CanvasText;outline:2px solid Highlight}}
