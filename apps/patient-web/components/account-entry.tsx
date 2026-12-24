@@ -19,7 +19,7 @@ export function AccountEntry({mode,next,signedIn,enabled,failed=false}:Props){
  const nextParam=next==='/account'?'':'?next='+encodeURIComponent(next);
  const authHref='/auth/login?'+new URLSearchParams({... (registering?{intent:'register'}:{}),next}).toString();
  return <SiteShell navigation={[{href:'/',label:'Home'},{href:'/tests',label:'Tests & pricing'},{href:'/support',label:'Customer care'}]}>
-  <section className="fisher-account-entry" aria-labelledby="fisher-account-heading">
+  <section className={'fisher-account-entry'+(!recovery?' fisher-account-entry--minimal':'')} aria-labelledby="fisher-account-heading">
    <div className="fisher-account-entry-grid">
     <div className="fisher-account-entry-card">
      <div className="fisher-account-entry-lock"><AccountIcon name="lock"/></div>
@@ -29,11 +29,11 @@ export function AccountEntry({mode,next,signedIn,enabled,failed=false}:Props){
      </nav>}
      <p className="fisher-eyebrow">{recovery?'Account recovery':registering?'Get started':'Welcome back'}</p>
      <h1 id="fisher-account-heading">{recovery?'Reset your password':registering?'Create your Fisher account':'Sign in to your Fisher account'}</h1>
-     <p className="fisher-account-entry-description">{recovery?'Enter the email address associated with your account to request a secure reset link.':registering?'Your private space for managing collections, family profiles and authorized results.':'Access your bookings, authorized family profiles and released laboratory results in one secure place.'}</p>
+     {recovery&&<p className="fisher-account-entry-description">Enter the email address associated with your account to request a secure reset link.</p>}
      {failed&&<div className="fisher-account-entry-alert fisher-account-entry-alert--error" role="status"><strong>We couldn’t complete account access.</strong><p>Please try again. No account access was granted from the unsuccessful attempt.</p></div>}
      {signedIn?<><div className="fisher-account-entry-alert" role="status"><strong>You’re already signed in</strong><p>Continue to your verified Fisher account.</p></div><Link className="fisher-button fisher-button--primary fisher-entry-action" href={next}>Continue to your account <AccountIcon name="arrow"/></Link></>:
       <>
-       <div className="fisher-auth-availability" role="status"><span className="fisher-auth-availability-dot"/><div><strong>{recovery?'Password recovery is not available yet':enabled?'Email and social access are not available yet':registering?'Registration is not available yet':'Sign-in is not available yet'}</strong><small>{enabled&&!recovery?'Use the existing secure identity service below.':'Account access opens when authentication is connected. Do not enter real credentials.'}</small></div></div>
+       {recovery&&<div className="fisher-auth-availability" role="status"><span className="fisher-auth-availability-dot"/><div><strong>Password recovery is not available yet</strong><small>Account access opens when authentication is connected. Do not enter real credentials.</small></div></div>}
        <AuthFormDesign mode={mode} next={next}/>
        {!recovery&&enabled&&<div className="fisher-account-entry-provider fisher-auth-existing-provider"><AccountIcon name="shield"/><div><p>Alternatively, use the configured secure identity service.</p><a className="fisher-button fisher-button--secondary fisher-entry-action" href={authHref}>{registering?'Create account securely':'Continue to secure sign-in'}<AccountIcon name="arrow"/></a></div></div>}
       </>}

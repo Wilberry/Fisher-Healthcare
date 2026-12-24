@@ -1,0 +1,3 @@
+# Minimal patient sign-in and registration copy
+Removed the requested sign-in and registration descriptions and readiness banners, while preserving account headings, social choices, forms, the account-help link and genuine error feedback. The patient credential fields and buttons remain disabled and unnamed until provider integration is verified; removing the visible copy does not activate authentication or collect credentials. Recovery remains unchanged.
+37 shared UI and Patient Web tests, lint, production build and typecheck passed. Isolated Chromium confirmed centered layouts, omitted copy, disabled and unnamed inputs, and no form submission at 320, 390, 768, 1024 and 1440 pixels. No backend, staff, booking, payment or Fajify changes.

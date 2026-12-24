@@ -477,3 +477,6 @@
 }
 @media(max-width:350px){.fisher-account-entry-card{padding:15px}.fisher-auth-name-grid{grid-template-columns:1fr}.fisher-auth-input{min-height:47px;padding-inline:10px}.fisher-auth-options{font-size:.79rem}}
 @media(forced-colors:active){.fisher-auth-input,.fisher-auth-social,.fisher-auth-availability{background:Canvas;color:CanvasText;border:1px solid CanvasText}.fisher-entry-action.fisher-auth-primary:disabled{background:Canvas;color:GrayText;border:1px solid GrayText}}
+
+/* Focused registration and sign-in: keep comfortable spacing after the heading. */
+.fisher-account-entry--minimal .fisher-account-entry-card h1{margin-bottom:22px}
