@@ -46,17 +46,6 @@ export function AuthFormDesign({mode,next,preview=false}:{mode:Mode;next:string;
  const registering=mode==='register',recovery=mode==='recover';
  const query=next==='/account'?'':'?next='+encodeURIComponent(next);
  return <div className="fisher-auth-design" role="group" aria-label={recovery?'Password recovery':registering?'Create an account':'Sign in with email'}>
-  {!recovery&&<>
-   <div className="fisher-auth-socials">
-    <button type="button" className="fisher-auth-social fisher-auth-social--google" disabled aria-label="Continue with Google">
-     <Image src="/auth/google-g.png" width={20} height={20} alt="" unoptimized/><span>Continue with Google</span>
-    </button>
-    <button type="button" className="fisher-auth-social fisher-auth-social--apple" disabled aria-label="Continue with Apple">
-     <Image src="/auth/apple-mark.png" width={29} height={29} alt="" unoptimized/><span>Continue with Apple</span>
-    </button>
-   </div>
-   <div className="fisher-auth-divider"><span/> <p>or continue with email</p> <span/></div>
-  </>}
   <div className="fisher-auth-fields">
    {registering&&<div className="fisher-auth-name-grid">
     <TextInput id={id+'-first'} label="First name" placeholder="First name" type="text" icon="person" preview={preview}/>
@@ -72,5 +61,16 @@ export function AuthFormDesign({mode,next,preview=false}:{mode:Mode;next:string;
   </div>}
   {registering&&<div className="fisher-auth-options fisher-auth-consent"><label><input type="checkbox" disabled={!preview}/>I agree to the Terms of Service and Privacy Notice.</label></div>}
   <button type="button" className="fisher-button fisher-button--primary fisher-entry-action fisher-auth-primary" disabled>{recovery?'Send reset link':registering?'Create account':'Sign in'}<Icon name="arrow"/></button>
+  {!recovery&&<>
+   <div className="fisher-auth-divider"><span/> <p>or continue with</p> <span/></div>
+   <div className="fisher-auth-socials">
+    <button type="button" className="fisher-auth-social fisher-auth-social--google" disabled aria-label="Continue with Google">
+     <Image src="/auth/google-g.png" width={20} height={20} alt="" unoptimized/><span>Continue with Google</span>
+    </button>
+    <button type="button" className="fisher-auth-social fisher-auth-social--apple" disabled aria-label="Continue with Apple">
+     <Image src="/auth/apple-mark.png" width={29} height={29} alt="" unoptimized/><span>Continue with Apple</span>
+    </button>
+   </div>
+  </>}
  </div>;
 }

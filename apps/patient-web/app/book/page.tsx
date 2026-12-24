@@ -22,11 +22,11 @@ export default async function BookPage({searchParams}:{searchParams:Promise<{tie
   </div></section>
   <section className="fisher-section fisher-planner-section"><div className="fisher-container">
    {bookingEnabled?<Notice title="Controlled testing only">Only approved synthetic bookings and test payments may be used here. Do not enter real patient information.</Notice>:
-    <Notice title="Online booking is not yet open">You can explore approved catalogue options. Collection reservations and payments remain disabled.</Notice>}
+    <Notice title="Bookings unavailable">You can still explore diagnostic tests.</Notice>}
    {unavailable?<ConnectionScreen compact kind="service" title="Collection options unavailable" description="We could not load the collection catalogue. Please try again shortly." retryHref={retryHref}/>:
     offered.items.length&&partners.items.length&&areas.items.length?
      <BookingPlanner tests={offered.items} labs={partners.items} zones={areas.items} initialTier={params.tier==='premium'?'premium':'regular'} initialTestId={uuidQuery(params.test)} initialLabId={uuidQuery(params.lab)} bookingEnabled={bookingEnabled}/>:
-     <div className="fisher-quiet-state"><h2>Collection options are being prepared</h2><p>Approved tests, laboratories, service zones and collection capacity must be configured before appointment planning opens.</p><Link href="/tests" className="fisher-button fisher-button--secondary">Explore the test catalogue</Link></div>}
+     <div className="fisher-quiet-state"><h2>No collection options available</h2><Link href="/tests" className="fisher-button fisher-button--secondary">Explore the test catalogue</Link></div>}
   </div></section>
  </SiteShell>;
 }
