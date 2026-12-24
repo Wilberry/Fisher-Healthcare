@@ -5,7 +5,7 @@ import { Pool } from 'pg';
 import nodemailer from 'nodemailer';
 import { decodeJwt } from 'jose';
 import { after } from 'next/server';
-import { getFisherAuthConfig,PATIENT_AUTH_AUDIENCE,PATIENT_AUTH_CLIENT,PATIENT_AUTH_PURPOSE,type FisherAuthConfig } from './better-auth-config';
+import { getFisherAuthConfig,isFisherQaEmail,PATIENT_AUTH_AUDIENCE,PATIENT_AUTH_CLIENT,PATIENT_AUTH_PURPOSE,type FisherAuthConfig } from './better-auth-config';
 
 export const BETTER_AUTH_COOKIE_PREFIX='fisher-patient';
 export type IdentityMail={to:string;kind:'verify'|'reset';url:string};
@@ -36,7 +36,7 @@ export function createFisherAuth(config:FisherAuthConfig,database:Pool,send:Iden
    sendResetPassword:async({user,url})=>send({to:user.email,kind:'reset',url})
   },
   emailVerification:{
-   sendOnSignUp:true,sendOnSignIn:true,autoSignInAfterVerification:false,expiresIn:3600,
+   sendOnSignUp:!config.qaDirect,sendOnSignIn:!config.qaDirect,autoSignInAfterVerification:false,expiresIn:3600,
    sendVerificationEmail:async({user,url})=>send({to:user.email,kind:'verify',url})
   },
   user:{additionalFields:{
@@ -44,7 +44,14 @@ export function createFisherAuth(config:FisherAuthConfig,database:Pool,send:Iden
    termsAcceptedAt:{type:'date',required:false,input:false}
   }},
   databaseHooks:{user:{create:{before:async(user)=>{
-   if(!config.registration||!config.termsVersion)return false;
+   if(!config.registration)return false;
+   if(config.qaDirect){
+    // Synthetic reserved addresses are eligible to exercise the QA session only.
+    // Do not represent ownership of a real contact or agreement to real policies.
+    if(!isFisherQaEmail(user.email))return false;
+    return {data:{...user,emailVerified:true}};
+   }
+   if(!config.termsVersion)return false;
    return {data:{...user,termsVersion:config.termsVersion,termsAcceptedAt:new Date()}};
   }}}},
   account:{accountLinking:{enabled:false,disableImplicitLinking:true},encryptOAuthTokens:true},
@@ -96,7 +103,7 @@ export async function getVerifiedBetterPatient(headers:Headers){
  const service=getFisherAuth();
  if(!service)return null;
  const current=await service.auth.api.getSession({headers});
- if(!current?.user.emailVerified||!current.user.id)return null;
+ if(!current?.user.emailVerified||!current.user.id||(service.config.qaDirect&&!isFisherQaEmail(current.user.email)))return null;
  // The token is generated ONLY for the BFF, from the verified database session.
  // The public auth route blocks the plugin's token endpoint and response-header exposure.
  const {token}=await service.auth.api.getToken({headers});

@@ -51,6 +51,17 @@ describe('auth presentation without credential transport',()=>{
    if(mode==='register'){expect(html).toContain('href="/terms"');expect(html).toContain('href="/privacy"');}
   }
  });
+ it('renders simple QA email signup and sign-in without fake legal consent or verification actions',()=>{
+  for(const mode of ['login','register'] as const){
+   const html=renderToStaticMarkup(<AuthFormDesign mode={mode} next="/account" better={{registration:true,google:false,apple:false,termsUrl:'',privacyUrl:'',qaDirect:true}}/>);
+   expect(html).toContain('method="post"');
+   expect(html).toContain('name="email"');expect(html).toContain('name="password"');
+   expect(html).toContain('you@example.test');
+   expect(html).not.toContain('name="acceptTerms"');
+   expect(html).not.toContain('Resend verification email');
+   expect(html).not.toContain('Continue with Google');
+  }
+ });
  it('renders recovery with email only and an honest disabled request action',()=>{
   const html=renderToStaticMarkup(<AccountEntry mode="recover" next="/account" signedIn={false} enabled={false}/>);
   expect(html).toContain('Reset your password');

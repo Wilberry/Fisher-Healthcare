@@ -4,11 +4,13 @@ export const PATIENT_AUTH_AUDIENCE='fisher-patient-api';
 export const PATIENT_AUTH_CLIENT='fisher-patient-web';
 export const PATIENT_AUTH_PURPOSE='fisher-patient-bff';
 export function betterAuthSelected(){return process.env.FISHER_PATIENT_AUTH_PROVIDER==='better-auth';}
+// Reserved test domain only; these addresses are never real verified contacts.
+export function isFisherQaEmail(value:string){return /^[a-z0-9][a-z0-9._+-]{0,63}@example\.test$/i.test(value);}
 
 export type FisherAuthConfig={
  origin:string;issuer:string;databaseUrl:string;secret:string;
  registration:boolean;termsVersion:string;termsUrl:string;privacyUrl:string;
- smtpUrl:string;mailFrom:string;local:boolean;trustProxy?:boolean;
+ smtpUrl:string;mailFrom:string;local:boolean;trustProxy?:boolean;qaDirect?:boolean;
  google?:{clientId:string;clientSecret:string};apple?:{clientId:string;clientSecret:string};
 };
 const policyPath=(value:string|undefined,origin:string)=>{
@@ -31,17 +33,26 @@ export function getFisherAuthConfig():FisherAuthConfig|null{
   if(!/^[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+$/.test(mailFrom))return null;
  }catch{return null;}
  const registration=process.env.FISHER_AUTH_PUBLIC_REGISTRATION==='enabled';
+ const qaDirect=process.env.FISHER_AUTH_QA_DIRECT_SIGNUP==='synthetic-only';
+ if(qaDirect){
+  // This flag is deliberately bound to the single isolated QA origin and database.
+  const db=new URL(databaseUrl),smtp=new URL(smtpUrl);
+  if(local||origin.origin!=='https://qa.fisherclinicalcare.com'||api.origin!=='https://api-tls'||
+   db.hostname!=='postgres'||db.pathname!=='/fisher_auth_qa'||db.username!=='fisher_qa_identity'||
+   smtp.hostname!=='mailpit'||!registration||process.env.FISHER_PHASE2_BOOKING_MODE||
+   process.env.FISHER_AUTH_GOOGLE_CLIENT_ID||process.env.FISHER_AUTH_APPLE_CLIENT_ID)return null;
+ }
  const termsVersion=process.env.FISHER_AUTH_TERMS_VERSION??'';
  const termsUrl=policyPath(process.env.FISHER_AUTH_TERMS_URL,origin.origin);
  const privacyUrl=policyPath(process.env.FISHER_AUTH_PRIVACY_URL,origin.origin);
- if(registration&&(!/^[A-Za-z0-9._-]{1,64}$/.test(termsVersion)||!termsUrl||!privacyUrl))return null;
+ if(registration&&!qaDirect&&(!/^[A-Za-z0-9._-]{1,64}$/.test(termsVersion)||!termsUrl||!privacyUrl))return null;
  const googleId=process.env.FISHER_AUTH_GOOGLE_CLIENT_ID,googleSecret=process.env.FISHER_AUTH_GOOGLE_CLIENT_SECRET;
  const appleId=process.env.FISHER_AUTH_APPLE_CLIENT_ID,appleSecret=process.env.FISHER_AUTH_APPLE_CLIENT_SECRET;
- return {origin:origin.origin,issuer:origin.origin+'/api/auth',databaseUrl,secret,registration,termsVersion,termsUrl:termsUrl??'',privacyUrl:privacyUrl??'',smtpUrl,mailFrom,local,trustProxy:!local&&process.env.FISHER_AUTH_TRUST_PROXY==='fisher-private-ingress',
+ return {origin:origin.origin,issuer:origin.origin+'/api/auth',databaseUrl,secret,registration,termsVersion,termsUrl:termsUrl??'',privacyUrl:privacyUrl??'',smtpUrl,mailFrom,local,qaDirect,trustProxy:!local&&process.env.FISHER_AUTH_TRUST_PROXY==='fisher-private-ingress',
   ...(googleId&&googleSecret?{google:{clientId:googleId,clientSecret:googleSecret}}:{}),...(appleId&&appleSecret?{apple:{clientId:appleId,clientSecret:appleSecret}}:{})};
 }
 
 export function betterAuthFormOptions(){
  const config=getFisherAuthConfig();
- return config?{registration:config.registration,google:Boolean(config.google),apple:Boolean(config.apple),termsUrl:config.termsUrl,privacyUrl:config.privacyUrl}:undefined;
+ return config?{registration:config.registration,google:Boolean(config.google),apple:Boolean(config.apple),termsUrl:config.termsUrl,privacyUrl:config.privacyUrl,qaDirect:Boolean(config.qaDirect)}:undefined;
 }
