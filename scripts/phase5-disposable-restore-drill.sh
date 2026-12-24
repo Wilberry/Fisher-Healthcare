@@ -7,9 +7,16 @@ umask 077
 }
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
-for tool in git node pnpm docker psql sha256sum; do
+for tool in git node docker sha256sum; do
   command -v "$tool" >/dev/null || { echo "Missing prerequisite: $tool" >&2; exit 2; }
 done
+if command -v pnpm >/dev/null; then
+  PNPM=(pnpm)
+elif command -v corepack >/dev/null; then
+  PNPM=(corepack pnpm@9.15.9)
+else
+  echo "Missing prerequisite: pnpm or corepack" >&2; exit 2
+fi
 docker info >/dev/null 2>&1 || { echo "Docker daemon unavailable" >&2; exit 2; }
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
 LOG_DIR="$ROOT/.verification/phase5-restore-$STAMP-$$"
@@ -34,7 +41,7 @@ cleanup(){
       code=2
     fi
   fi
-  unset FISHER_PHASE5_BACKUP_KEY_B64 DB_PASSWORD DATABASE_URL || true
+  unset FISHER_PHASE5_BACKUP_KEY_B64 DB_PASSWORD DATABASE_URL FISHER_QA_RESTORE_TEST_ROLE_KEY FISHER_QA_RESTORE_TEST_DATABASE_URL || true
   rm -rf -- "$TMP_DIR"
   {
     echo "Result: $([[ "$code" -eq 0 ]] && echo PASS || echo FAIL)"
@@ -49,7 +56,7 @@ cleanup(){
 }
 trap cleanup EXIT
 if docker run -d --name "$CONTAINER" --label "$RUN_LABEL" \
-  --memory 768m --cpus 1.5 \
+  --memory 384m --cpus 1 \
   -e POSTGRES_DB=fisher_test \
   -e POSTGRES_USER=fisher \
   -e POSTGRES_PASSWORD="$DB_PASSWORD" \
@@ -79,18 +86,17 @@ export FISHER_DISPOSABLE_DB_ACK=disposable-test-only
 # is serving our new database. Bound retries also handle startup races.
 DB_READY=no
 for _attempt in $(seq 1 20); do
-  if [[ "$(PGCONNECT_TIMEOUT=3 psql "$DATABASE_URL" -X -w -v ON_ERROR_STOP=1 -Atq \
-       -c 'select current_database()' 2>/dev/null || true)" == fisher_test ]]; then
+  if [[ "$(node -e 'const {Client}=require("./packages/database/node_modules/pg");const c=new Client({connectionString:process.env.DATABASE_URL,connectionTimeoutMillis:3000});(async()=>{await c.connect();const r=await c.query("select current_database() as db");process.stdout.write(r.rows[0].db);await c.end()})().catch(()=>process.exitCode=1)' 2>/dev/null || true)" == fisher_test ]]; then
     DB_READY=yes; break
   fi
   sleep 1
 done
 [[ "$DB_READY" == yes ]] || { echo "Disposable source DB TCP unavailable" >&2; exit 2; }
 FISHER_MIGRATE_ACK=apply-reviewed-migrations \
-  pnpm --filter @fisher/database migrate >"$LOG_DIR/source-migrations.log" 2>&1
-pnpm --filter @fisher/database migrate:check >"$LOG_DIR/source-check.log" 2>&1
+  "${PNPM[@]}" --filter @fisher/database migrate >"$LOG_DIR/source-migrations.log" 2>&1
+"${PNPM[@]}" --filter @fisher/database migrate:check >"$LOG_DIR/source-check.log" 2>&1
 TOKEN="synthetic-recovery-$STAMP-$$"
-psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -q -c \
+docker exec "$CONTAINER" psql -U fisher -d fisher_test -X -v ON_ERROR_STOP=1 -q -c \
   "CREATE TABLE phase5_restore_probe (token text PRIMARY KEY); INSERT INTO phase5_restore_probe VALUES ('$TOKEN');" \
   >"$LOG_DIR/probe-source.log" 2>&1
 # Generate an ephemeral, unlogged key. Only the encrypted archive touches disk;
@@ -127,16 +133,27 @@ SOURCE_COUNT="$(docker exec "$CONTAINER" psql -U fisher -d fisher_test \
   -X -v ON_ERROR_STOP=1 -Atq -c 'SELECT count(*) FROM fisher_migrations')"
 RESTORE_COUNT="$(docker exec "$CONTAINER" psql -U fisher -d fisher_restore_test \
   -X -v ON_ERROR_STOP=1 -Atq -c 'SELECT count(*) FROM fisher_migrations')"
-[[ "$SOURCE_COUNT" =~ ^[0-9]+$ && "$SOURCE_COUNT" -ge 37 &&
+[[ "$SOURCE_COUNT" =~ ^[0-9]+$ && "$SOURCE_COUNT" -ge 38 &&
    "$SOURCE_COUNT" == "$RESTORE_COUNT" ]] || {
   echo "Migration registry mismatch after restore" >&2; exit 2;
 }
 RESTORE_URL="postgresql://fisher:${DB_PASSWORD}@127.0.0.1:$PORT/fisher_restore_test"
-DATABASE_URL="$RESTORE_URL" pnpm --filter @fisher/database migrate:check \
+DATABASE_URL="$RESTORE_URL" "${PNPM[@]}" --filter @fisher/database migrate:check \
   >"$LOG_DIR/restore-check.log" 2>&1
+# pg_restore --no-owner --no-acl intentionally does not recreate runtime grants.
+# Replay and verify least-privilege roles only in the newly restored database.
+export FISHER_QA_RESTORE_TEST_ACK=disposable-restore-only
+export FISHER_QA_RESTORE_TEST_DATABASE_URL="$RESTORE_URL"
+FISHER_QA_RESTORE_TEST_ROLE_KEY="$(node -e "process.stdout.write(require('node:crypto').randomBytes(32).toString('hex'))")"
+export FISHER_QA_RESTORE_TEST_ROLE_KEY
+node --test scripts/qa-identity-restore-roles.test.mjs >"$LOG_DIR/restored-role-checks.log" 2>&1
+"${PNPM[@]}" --filter @fisher/patient-web exec vitest run lib/better-auth-restored-role.integration.test.ts \
+ >"$LOG_DIR/restored-auth-checks.log" 2>&1
+unset FISHER_QA_RESTORE_TEST_ROLE_KEY FISHER_QA_RESTORE_TEST_DATABASE_URL FISHER_QA_RESTORE_TEST_ACK
 echo "Migration registry rows matched: $SOURCE_COUNT" >"$LOG_DIR/evidence.txt"
 echo "Synthetic restore marker matched: YES" >>"$LOG_DIR/evidence.txt"
 echo "Backup encrypted with AES-256-GCM and ephemeral key: YES" >>"$LOG_DIR/evidence.txt"
 echo "Plaintext archive written to disk: NO" >>"$LOG_DIR/evidence.txt"
 echo "Tampered encrypted archive rejected: YES" >>"$LOG_DIR/evidence.txt"
+echo "Restored least-privilege roles and fresh identity lifecycle: YES" >>"$LOG_DIR/evidence.txt"
 echo "PASS: new disposable backup, independent restore, probe and checksums"

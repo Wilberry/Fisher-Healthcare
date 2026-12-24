@@ -69,9 +69,9 @@ Development milestones are governed by the [Development Roadmap](docs/06-develop
 
 ## Project status
 
-**Current development phase: Phase 4 — Laboratory, Results and Finance.**
+**Current development phase: Phase 6 — Public launch engineering preparation.**
 
-Phases 1–3 are merged. Phase 4 is under development.
+Phases 1–5 have synthetic-only engineering acceptance and are merged into main. Phase 6 pre-activation, patient UI and Better Auth implementation are also merged. The main domain is a coming-soon page; the working single-stack QA site is [qa.fisherclinicalcare.com](https://qa.fisherclinicalcare.com/) for fictional `@example.test` account registration and login. Clinical booking, real patient data, staff access, production payments, real email and social providers remain gated pending independent approval. See the [QA readiness and verification guide](docs/operations/fisher-qa-readiness-20261224.md).
 
 [Development Roadmap](docs/06-development-roadmap.md)
 

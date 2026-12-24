@@ -21,7 +21,7 @@ export default async function ManifestDetails({params}:{
         <>
           <p>Manifest {id.slice(0,8)} · {status}</p>
           <p>This view contains no patient identity, specimen barcode or diagnostic results.</p>
-          <ReceiveManifest id={id} status={status} specimens={detail.specimens}/>
+          <ReceiveManifest key={id} id={id} status={status} specimens={detail.specimens} canReceive={detail.canReceive}/>
         </>}
       <p><Link href="/lab-manifests">All manifests</Link></p>
     </div></section>

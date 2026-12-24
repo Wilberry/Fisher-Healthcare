@@ -38,7 +38,7 @@ export class Phase3ManifestService implements OnModuleDestroy {
       'GROUP BY m.id,m.lab_id,m.status,m.created_at,m.received_at ' +
       'ORDER BY m.created_at DESC,m.id DESC LIMIT 100';
     const result = await this.pool.query(sql, dispatcher ? [] : [identity.subject]);
-    return { data: result.rows };
+    return { data: result.rows, canPrepare: dispatcher };
   }
   async detail(identity: AuthenticatedIdentity, id: string) {
     requirePhase3SyntheticMode();
@@ -67,8 +67,16 @@ export class Phase3ManifestService implements OnModuleDestroy {
         'SELECT sp.id,sp.status,sp.custody_version ' +
         'FROM phase3_manifest_specimens ms JOIN specimens sp ON sp.id=ms.specimen_id ' +
         'WHERE ms.manifest_id=$1 ORDER BY sp.id LIMIT 100', [id]);
+      const receivingScope = capabilities.includes('labs:manage') && await client.query(
+        'SELECT 1 FROM phase3_lab_staff_access scope ' +
+        'JOIN staff st ON st.id=scope.staff_id JOIN users usr ON usr.id=st.user_id ' +
+        'JOIN laboratories lab ON lab.id=scope.lab_id AND lab.active ' +
+        "WHERE scope.lab_id=$1 AND scope.active AND scope.revoked_at IS NULL AND st.active " +
+        "AND st.role='lab_coordinator' AND usr.identity_subject=$2",
+        [row.rows[0].lab_id,identity.subject]);
       await client.query('COMMIT');
-      return { data: { ...row.rows[0], specimens: members.rows } };
+      return { data: { ...row.rows[0], specimens: members.rows,
+        canReceive: Boolean(receivingScope && receivingScope.rowCount === 1) } };
     } catch (error) {
       await client.query('ROLLBACK');
       throw error;

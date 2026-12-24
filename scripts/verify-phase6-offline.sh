@@ -16,8 +16,11 @@ EXPECTED="${FISHER_PHASE6_EXPECTED_SHA:-}"
 [[ -z "$(git status --porcelain --untracked-files=all)" ]] || {
  echo "Source must be clean" >&2; exit 2;
 }
-[[ "$(git rev-parse origin/feat/phase6-launch-readiness)" == "$EXPECTED" ]] || {
- echo "Remote-tracking Phase 6 branch does not match" >&2; exit 2;
+REF="${FISHER_PHASE6_EXPECTED_REF:-refs/remotes/origin/main}"
+case "$REF" in refs/remotes/origin/main|refs/remotes/origin/feat/phase6-launch-readiness) ;; *)
+ echo "Use the reviewed main or historical Phase 6 remote-tracking ref" >&2; exit 2;; esac
+[[ "$(git rev-parse --verify "$REF^{commit}")" == "$EXPECTED" ]] || {
+ echo "Locally fetched acceptance ref does not match" >&2; exit 2;
 }
 command -v node >/dev/null
 command -v git >/dev/null
@@ -47,11 +50,15 @@ if node scripts/phase6-readiness-inventory.mjs \
  docs/operations/phase-6-readiness-inventory.json >"$LOG/05-readiness.json" 2>"$LOG/05-readiness.stderr"; then
  echo "Readiness inventory unexpectedly clear" >&2; exit 2
 fi
-node scripts/phase6-offline-evidence.mjs "$EXPECTED" "$LOG" \
+LOCKFILE="$(sha256sum pnpm-lock.yaml | cut -d ' ' -f 1)"
+node scripts/phase6-offline-evidence.mjs "$EXPECTED" "$LOG" "$REF" "$LOCKFILE" \
  >"$LOG/06-acceptance.json.tmp"
-mv "$LOG/06-acceptance.json.tmp" "$LOG/06-acceptance.json"
 [[ -z "$(git status --porcelain --untracked-files=all)" ]] || {
  echo "Verification modified tracked source" >&2; exit 2;
 }
+[[ "$(git rev-parse --verify "$REF^{commit}")" == "$EXPECTED" ]] || {
+ echo "Acceptance ref moved during verification" >&2; exit 2;
+}
+mv "$LOG/06-acceptance.json.tmp" "$LOG/06-acceptance.json"
 echo "PHASE6_OFFLINE_ACCEPTED_SHA=$EXPECTED"
 echo "This result never permits production deployment or pilot activation."

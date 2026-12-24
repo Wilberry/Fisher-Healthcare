@@ -25,7 +25,8 @@ export function buildSyntheticAcceptanceEvidence(input){
   'Synthetic restore marker matched: YES',
   'Backup encrypted with AES-256-GCM and ephemeral key: YES',
   'Plaintext archive written to disk: NO',
-  'Tampered encrypted archive rejected: YES'
+  'Tampered encrypted archive rejected: YES',
+  'Restored least-privilege roles and fresh identity lifecycle: YES'
  ]){
   if(!lineEquals(restoreEvidence,evidence))
    throw new Error('Incomplete authenticated restore evidence');
@@ -34,8 +35,8 @@ export function buildSyntheticAcceptanceEvidence(input){
  const rows=restoreEvidence.split(/\r?\n/)
   .filter(v=>v.startsWith(migrationLabel));
  if(rows.length!==1||!/^[0-9]+$/.test(rows[0].slice(migrationLabel.length))||
-    Number(rows[0].slice(migrationLabel.length))<37)
-  throw new Error('Migration count below Phase 5 baseline');
+    Number(rows[0].slice(migrationLabel.length))<38)
+  throw new Error('Migration count below Better Auth recovery baseline');
  if(!probe||probe.mode!=='disposable-loopback-only'||
     probe.pilotAuthorized!==false||probe.latencyIsAnApprovedSla!==false||
     probe.healthyResponses!==10||probe.unauthorizedResponses!==10||
@@ -52,10 +53,10 @@ export function buildSyntheticAcceptanceEvidence(input){
     !lineEquals(coreSummary,'Lockfile committed at tested revision: yes'))
   throw new Error('Pinned dependency lockfile not proven');
  return {
-  schemaVersion:2,commit,lockfileSha256,engineeringSyntheticAcceptance:'PASS',
+  schemaVersion:3,commit,lockfileSha256,engineeringSyntheticAcceptance:'PASS',
   coreQualityChecks:'PASS',securityAuditGates:'PASS',
   disposableMigrationsRestored:Number(rows[0].slice(migrationLabel.length)),
-  encryptedRecoveryAndCleanup:'PASS',apiAndWebSmoke:'PASS',
+  encryptedRecoveryAndCleanup:'PASS',restoredIdentityRoleAcceptance:'PASS',apiAndWebSmoke:'PASS',
   boundedProbe:{requestCount:probe.count,p95Ms:probe.p95Ms,maxMs:probe.maxMs},
   sensitiveInformationIncluded:false,
   externalPagingEnabled:false,

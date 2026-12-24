@@ -5,7 +5,7 @@ import type { LabPreview, ZonePreview, TestPreview, SlotPreview, QuotedPrice } f
 import { naira } from '../../lib/public-api';
 import { formatLagosWindow, parseQuote, parseSlots, requestMessage } from './planner-model';
 
-type Props={tests:TestPreview[];labs:LabPreview[];zones:ZonePreview[];initialTier?:'regular'|'premium';initialTestId?:string;initialLabId?:string;bookingEnabled?:boolean};
+type Props={tests:TestPreview[];labs:LabPreview[];zones:ZonePreview[];initialTier?:'regular'|'premium';initialTestId?:string;initialLabId?:string;bookingEnabled?:boolean;guestAvailable?:boolean};
 type Task='availability'|'quote';
 async function post(route:string,data:unknown,signal:AbortSignal):Promise<unknown>{
  const response=await fetch(route,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data),signal});
@@ -13,7 +13,7 @@ async function post(route:string,data:unknown,signal:AbortSignal):Promise<unknow
  if(!response.ok)throw new Error(requestMessage(response.status,body));
  return body;
 }
-export function BookingPlanner({tests,labs,zones,initialTier='regular',initialTestId='',initialLabId='',bookingEnabled=true}:Props){
+export function BookingPlanner({tests,labs,zones,initialTier='regular',initialTestId='',initialLabId='',bookingEnabled=true,guestAvailable=false}:Props){
  const [labId,setLabId]=useState(labs.some(l=>l.id===initialLabId)?initialLabId:labs[0]?.id??'');
  const [zoneId,setZoneId]=useState(zones[0]?.id??'');
  const [tier,setTier]=useState(initialTier);
@@ -120,7 +120,7 @@ export function BookingPlanner({tests,labs,zones,initialTier='regular',initialTe
     {quoteExpired?<p role="alert" className="fisher-planner-error">This quotation has expired. Request a new price quotation.</p>:<>
      <p className="fisher-selection-caption">Valid until {new Date(quote.expiresAt).toLocaleString('en-NG',{timeZone:'Africa/Lagos',dateStyle:'medium',timeStyle:'short'})} (Lagos time), unless the slot fills first.</p>
      <Link className="fisher-button fisher-button--primary fisher-full-width" href={'/book/confirm?quoteId='+encodeURIComponent(quote.quoteId)}>Continue with verified patient</Link>
-     <p className="fisher-account-link"><Link href={'/book/guest?quoteId='+encodeURIComponent(quote.quoteId)}>Continue as a guest · assisted request</Link></p>
+     {guestAvailable&&<p className="fisher-account-link"><Link href={'/book/guest?quoteId='+encodeURIComponent(quote.quoteId)}>Continue as a guest · assisted request</Link></p>}
     </>}
    </section>:<p className="fisher-summary-note">Your total will appear after requesting a quotation. A collection window is not reserved at this step.</p>}
    <Link className="fisher-summary-help" href="/support">Need help with your collection?</Link>

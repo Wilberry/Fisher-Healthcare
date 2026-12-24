@@ -14,11 +14,12 @@ const fixture=()=>({
   'Production dependency audit: PASS','Full dependency audit: PASS',
   'Lockfile: '+lockfileSha256,'Lockfile committed at tested revision: yes'].join('\n'),
  restoreSummary:['Result: PASS','Commit: '+sha,'Docker container removed: YES'].join('\n'),
- restoreEvidence:['Migration registry rows matched: 37',
+ restoreEvidence:['Migration registry rows matched: 38',
   'Synthetic restore marker matched: YES',
   'Backup encrypted with AES-256-GCM and ephemeral key: YES',
   'Plaintext archive written to disk: NO',
-  'Tampered encrypted archive rejected: YES'].join('\n'),
+  'Tampered encrypted archive rejected: YES',
+  'Restored least-privilege roles and fresh identity lifecycle: YES'].join('\n'),
  probe:{mode:'disposable-loopback-only',pilotAuthorized:false,
   latencyIsAnApprovedSla:false,count:20,healthyResponses:10,
   unauthorizedResponses:10,p95Ms:23,maxMs:50},
@@ -30,6 +31,7 @@ describe('Phase 5 synthetic acceptance evidence synthesis',()=>{
   const report=buildSyntheticAcceptanceEvidence(fixture());
   assert.equal(report.commit,sha);
   assert.equal(report.engineeringSyntheticAcceptance,'PASS');
+  assert.equal(report.restoredIdentityRoleAcceptance,'PASS');
   assert.equal(report.pilotActivationAuthorized,false);
   assert.equal(report.productionReleaseAuthorized,false);
  });
@@ -70,6 +72,10 @@ describe('Phase 5 synthetic acceptance evidence synthesis',()=>{
  it('rejects reused core results from a different commit',()=>{
   assert.throws(()=>buildSyntheticAcceptanceEvidence({...fixture(),commit:'b'.repeat(40)}));
  });
+ it('rejects missing restored identity evidence',()=>{
+  const input=fixture();input.restoreEvidence=input.restoreEvidence.replace('Restored least-privilege roles and fresh identity lifecycle: YES','');
+  assert.throws(()=>buildSyntheticAcceptanceEvidence(input));
+ });
  it('rejects missing tamper-failure evidence',()=>{
   const input=fixture();
   input.restoreEvidence=input.restoreEvidence.replace('Tampered encrypted archive rejected: YES','Tampered encrypted archive rejected: NO');
@@ -84,11 +90,11 @@ describe('Phase 5 synthetic acceptance evidence synthesis',()=>{
  });
  it('requires exact migration evidence and rejects malformed registry counts',()=>{
   const report=buildSyntheticAcceptanceEvidence(fixture());
-  assert.equal(report.disposableMigrationsRestored,37);
-  for(const invalid of ['36','not-a-number','', '37 extra']){
+  assert.equal(report.disposableMigrationsRestored,38);
+  for(const invalid of ['37','not-a-number','', '38 extra']){
    const input=fixture();
    input.restoreEvidence=input.restoreEvidence.replace(
-    'Migration registry rows matched: 37','Migration registry rows matched: '+invalid);
+    'Migration registry rows matched: 38','Migration registry rows matched: '+invalid);
    assert.throws(()=>buildSyntheticAcceptanceEvidence(input));
   }
  });

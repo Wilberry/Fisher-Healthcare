@@ -10,7 +10,10 @@ const fs=require('node:fs');
 const path=require('node:path');
 const os=require('node:os');
 const {chromium}=require('playwright');
-const root=path.resolve(__dirname,'..'), app='http://localhost:33000',api='http://localhost:33002',smtp='smtp://127.0.0.1:33003';
+const base=Number(process.env.FISHER_SYNTHETIC_BROWSER_PORT_BASE||33000);
+if(!Number.isInteger(base)||base<1024||base>65532)throw Error('Invalid synthetic port range');
+const journey=process.env.FISHER_SYNTHETIC_PATIENT_JOURNEY_ACK==='synthetic-only';
+const root=path.resolve(__dirname,'..'), app='http://localhost:'+base,api='http://localhost:'+(base+2),smtp='smtp://127.0.0.1:'+(base+3);
 const db=new URL(process.env.DATABASE_URL||'postgresql://invalid.invalid/invalid');
 if(process.env.FISHER_DISPOSABLE_DB_ACK!=='disposable-test-only'||process.env.FISHER_SYNTHETIC_BROWSER_ACK!=='synthetic-only'||!['localhost','127.0.0.1'].includes(db.hostname)||db.pathname!=='/fisher_test')throw Error('Disposable loopback fisher_test database required');
 const logDir=fs.mkdtempSync(path.join(os.tmpdir(),'fisher-better-auth-qa-'));
@@ -44,7 +47,7 @@ async function findLink(kind){
  for(let i=0;i<80;i++){
   for(const raw of messages.slice().reverse()){
    const msg=decoded(raw);if(!msg.includes(email))continue;
-   const url=msg.match(kind==='verify'?/http:\/\/localhost:33000\/api\/auth\/verify-email\?[^\s<>]+/:/http:\/\/localhost:33000\/api\/auth\/reset-password\/[^\s<>]+/);
+   const url=msg.match(new RegExp(app+'\\/api\\/auth\\/'+(kind==='verify'?'verify-email\\?':'reset-password\\/')+'[^\\s<>]+'));
    if(url)return url[0];
   }
   await new Promise(r=>setTimeout(r,250));
@@ -52,7 +55,7 @@ async function findLink(kind){
  throw Error('Synthetic '+kind+' email was not received');
 }
 async function main(){
- for(const port of [33000,33002,33003]){
+ for(const port of [base,base+2,base+3]){
   const probe=net.createServer();await new Promise((resolve,reject)=>{probe.once('error',reject);probe.listen(port,'localhost',()=>probe.close(resolve));});
  }
  const pool=new Pool({connectionString:db.toString()});
@@ -72,7 +75,7 @@ async function main(){
  const env={PATH:process.env.PATH,HOME:process.env.HOME,TMPDIR:process.env.TMPDIR,DATABASE_URL:db.toString(),FISHER_ACCOUNT_DATABASE_URL:roleUrl(writerRole),FISHER_BETTER_AUTH_DATABASE_URL:roleUrl(identityRole),FISHER_BETTER_AUTH_SESSION_DATABASE_URL:roleUrl(sessionRole),
   FISHER_PATIENT_AUTH_PROVIDER:'better-auth',FISHER_ACCOUNT_ACCESS_MODE:'enabled',FISHER_AUTH_PUBLIC_REGISTRATION:'enabled',FISHER_AUTH_ALLOW_LOOPBACK_HTTP:'synthetic-only',FISHER_ALLOW_HTTP_JWKS_FOR_TESTS:'true',FISHER_WEB_ORIGIN:app,FISHER_API_SERVER_URL:api,
   FISHER_BETTER_AUTH_SECRET:randomBytes(32).toString('base64url'),FISHER_BETTER_AUTH_ISSUER:app+'/api/auth',FISHER_BETTER_AUTH_JWKS_URI:app+'/api/auth/jwks',
-  FISHER_AUTH_SMTP_URL:smtp,FISHER_AUTH_MAIL_FROM:'accounts@example.test',FISHER_AUTH_TERMS_VERSION:'synthetic-qa',FISHER_AUTH_TERMS_URL:'/policies/booking',FISHER_AUTH_PRIVACY_URL:'/policies/booking',NEXT_TELEMETRY_DISABLED:'1'};
+  FISHER_AUTH_SMTP_URL:smtp,FISHER_AUTH_MAIL_FROM:'accounts@example.test',FISHER_AUTH_TERMS_VERSION:'synthetic-qa',FISHER_AUTH_TERMS_URL:'/policies/booking',FISHER_AUTH_PRIVACY_URL:'/policies/booking',NEXT_TELEMETRY_DISABLED:'1',...(journey?{FISHER_PHASE2_BOOKING_MODE:'synthetic',FISHER_PUBLIC_RATE_PEPPER:randomBytes(32).toString('base64url'),FISHER_PHASE2_PAYMENT_MODE:'staging',FISHER_STAGING_CHECKOUT_ALLOWLIST:email,PAYSTACK_SECRET_KEY:'sk_test_local_fixture_never_real',FISHER_SYNTHETIC_BROWSER_ACK:'synthetic-only',FISHER_DISPOSABLE_DB_ACK:'disposable-test-only',FISHER_SYNTHETIC_PATIENT_JOURNEY_ACK:'synthetic-only'}:{})};
  const children=[];
  function child(name,args,extra,cwd){
   const fd=fs.openSync(path.join(logDir,name+'.log'),'w');
@@ -80,9 +83,9 @@ async function main(){
  }
  let browser;
  try{
-  await new Promise(resolve=>server.listen(33003,'127.0.0.1',resolve));
-  child('api',[path.join(root,'apps/api/dist/main.js')],{NODE_ENV:'test',PORT:'33002',FISHER_API_BIND_HOST:'localhost'},root);
-  child('web',[path.join(root,'apps/patient-web/node_modules/next/dist/bin/next'),'dev','-p','33000','-H','localhost'],{NODE_ENV:'development'},path.join(root,'apps/patient-web'));
+  await new Promise(resolve=>server.listen(base+3,'127.0.0.1',resolve));
+  child('api',[...(journey?['--require',path.join(root,'scripts/patient-paystack-loopback.cjs')]:[]),path.join(root,'apps/api/dist/main.js')],{NODE_ENV:'test',PORT:String(base+2),FISHER_API_BIND_HOST:'localhost'},root);
+  child('web',[path.join(root,'apps/patient-web/node_modules/next/dist/bin/next'),'dev','-p',String(base),'-H','localhost'],{NODE_ENV:'development'},path.join(root,'apps/patient-web'));
   for(const url of [api+'/api/v1/health',app+'/register']){
    let ok=false;for(let i=0;i<60;i++){try{if((await fetch(url)).ok){ok=true;break}}catch{}await new Promise(r=>setTimeout(r,1000));}
    assert.ok(ok,'Ready '+url);
@@ -140,6 +143,10 @@ async function main(){
   assert.equal((await pool.query('SELECT id FROM patient_relationships WHERE user_id=$1',[account.rows[0].id])).rowCount,0);
   await page.reload();await page.getByRole('button',{name:'Sign out'}).waitFor();
   assert.equal((await pool.query('SELECT id FROM users WHERE identity_subject=$1',[subject])).rowCount,1);
+  if(journey){
+   await require('./patient-synthetic-journey.cjs').run({page,app,pool,accountId:account.rows[0].id});
+   return;
+  }
   console.log('PASS verified sign-in -> real Better Auth session -> signed server-only JWT -> actual Fisher API and account DB; reload/no duplicate/no grants');
   const tokenRoute=await ctx.request.get(app+'/api/auth/token');assert.equal(tokenRoute.status(),404);
   const otherTab=await ctx.newPage();

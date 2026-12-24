@@ -3,7 +3,7 @@ import { SiteShell,Notice, PageIntro } from '@fisher/ui';
 import {staffApi,oidcConfig} from '../../lib/staff-auth';
 import {PrepareManifest} from './prepare-manifest';
 export const dynamic='force-dynamic';
-const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{12}$/i;
+const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 export default async function LabManifests(){
   const manifests=await staffApi('ops/lab-manifests');
   return <SiteShell subtitle="Operations · Lab handoff"
@@ -27,7 +27,7 @@ export default async function LabManifests(){
               {' '}· {status} · {count} specimens
             </li>;
           })}</ul>
-          <PrepareManifest/>
+          {manifests.canPrepareManifest?<PrepareManifest/>:<p>Manifest preparation is available to authorized dispatch staff only.</p>}
         </>}
       <p><Link href="/dispatch">Return to dispatch</Link></p>
     </div></section>
