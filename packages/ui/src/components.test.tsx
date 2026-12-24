@@ -60,6 +60,15 @@ describe('accessible Fisher UI primitives', () => {
     expect(html).toContain('fisher-brand-heartbeat');
     expect(html).toContain('Preparing your workspace');
   });
+  it('uses the precise branded drawable paths without changing the default loader',()=>{
+    const html=renderToStaticMarkup(createElement(BrandedLoading,{variant:'drawing'}));
+    expect(html).toContain('fisher-loader--drawing');
+    expect(html).toContain('fisher-brand-teal');
+    expect(html).toContain('fisher-brand-dot');
+    expect(html).toContain('fisher-brand-heartbeat');
+    expect(html.match(/pathLength="1"/g)).toHaveLength(3);
+    expect(renderToStaticMarkup(createElement(BrandedLoading,{}))).not.toContain('fisher-loader--drawing');
+  });
   it('renders a single page heading, readable introduction and existing action', () => {
     const html=renderToStaticMarkup(createElement(PageIntro,{eyebrow:'Collection operations',title:'Dispatch workbench',description:'Review verified assignments',actions:createElement('a',{href:'/dispatch'},'Open dispatch')}));
     expect(html.match(/<h1/g)).toHaveLength(1);

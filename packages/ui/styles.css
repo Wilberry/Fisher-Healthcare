@@ -408,3 +408,21 @@ html[data-fisher-scrolled] .fisher-header--glass{box-shadow:0 15px 38px -19px #2
 @media(max-width:350px){.fisher-menu-trigger{padding-inline:10px;gap:8px}.fisher-header--glass .fisher-brand{gap:8px}}
 @media(prefers-reduced-motion:reduce){.fisher-mobile-navigation[open] .fisher-menu-panel{animation:none}.fisher-menu-icon i{transition:none}}
 @media(forced-colors:active){.fisher-header--glass,html[data-fisher-scrolled] .fisher-header--glass,.fisher-menu-panel,.fisher-menu-trigger{background:Canvas;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;border:1px solid CanvasText}.fisher-menu-icon i{background:CanvasText}}
+
+/* Draw the exact brand trace, then fill the teal and navy emblem. The brand
+   remains fully visible when motion is disabled; no indefinite spinner. */
+.fisher-loader--drawing .fisher-loader-orbit{width:134px;height:144px;border-radius:39px;background:linear-gradient(145deg,#ffffff,#eefaf5);box-shadow:0 24px 54px -33px #086d64a0;border-color:#d5eae3}
+.fisher-loader--drawing .fisher-loader-orbit::before{display:none;animation:none}
+.fisher-loader--drawing .fisher-loader-emblem{width:79px;height:106px}
+.fisher-loader--drawing .fisher-loader-emblem path{stroke-width:2.7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:0;animation:fisher-logo-draw 2.65s cubic-bezier(.38,0,.27,1) infinite;transform:none}
+.fisher-loader--drawing .fisher-brand-teal{stroke:#0aa897}
+.fisher-loader--drawing .fisher-brand-heartbeat{stroke:#211953;animation-delay:.13s}
+.fisher-loader--drawing .fisher-brand-dot{stroke:#211953;animation-delay:.23s}
+@keyframes fisher-logo-draw{
+  0%{stroke-dashoffset:1;fill-opacity:0;stroke-opacity:0}
+  8%{stroke-opacity:1;fill-opacity:0}
+  44%{stroke-dashoffset:0;fill-opacity:0;stroke-opacity:1}
+  68%,89%{stroke-dashoffset:0;fill-opacity:1;stroke-opacity:.9}
+  100%{stroke-dashoffset:0;fill-opacity:0;stroke-opacity:0}
+}
+@media(prefers-reduced-motion:reduce){.fisher-loader--drawing .fisher-loader-emblem path{animation:none;stroke:none;stroke-dashoffset:0;fill-opacity:1}}
