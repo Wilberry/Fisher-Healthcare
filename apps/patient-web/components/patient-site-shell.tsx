@@ -3,6 +3,7 @@ import { SiteShell as SharedSiteShell, type SiteShellProps } from '@fisher/ui';
 // The public menu uses canonical homepage section links on every public route.
 // Account and staff tools retain their context-specific navigation.
 export const publicNavigation = [
+  {href:'/',label:'Home'},
   {href:'/#how-it-works',label:'How it works'},
   {href:'/#services',label:'Our services'},
   {href:'/#safety',label:'Safety'},

@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
  const origin=process.env.TEST_ORIGIN||'http://localhost:33005';
  if(!['localhost','127.0.0.1'].includes(new URL(origin).hostname))throw new Error('Run against the isolated local Patient Web only.');
  const browser=await chromium.launch({executablePath:process.env.FISHER_CHROMIUM_EXECUTABLE||'/tmp/chromium',args:['--no-sandbox','--disable-dev-shm-usage'],headless:true});
- const expected=[['/#how-it-works','How it works'],['/#services','Our services'],['/#safety','Safety'],['/tests','Tests & pricing'],['/support','Customer care']];
+ const expected=[['/','Home'],['/#how-it-works','How it works'],['/#services','Our services'],['/#safety','Safety'],['/tests','Tests & pricing'],['/support','Customer care']];
  try{
   for(const width of [320,390,768,1024,1101,1440]){
    const page=await browser.newPage({viewport:{width,height:900}});
@@ -19,6 +19,13 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
     const action=header.locator(mobile?'.fisher-menu-panel .fisher-header-actions':'.fisher-header-inner > .fisher-header-actions');
     assert.deepEqual(await action.locator('a').evaluateAll(nodes=>nodes.map(n=>[n.getAttribute('href'),n.textContent.trim()])),[['/sign-in','Sign in'],['/book','Explore collection']],url+' actions');
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),url+' overflow '+width);
+    if(!mobile){
+     const groups=await header.locator('.fisher-header-inner').evaluate(el=>{
+      const r=q=>{const b=el.querySelector(q).getBoundingClientRect();return {left:b.left,right:b.right};};
+      return {brand:r(':scope > .fisher-brand'),nav:r(':scope > .fisher-nav'),actions:r(':scope > .fisher-header-actions')};
+     });
+     assert.ok(groups.brand.right<=groups.nav.left+2&&groups.nav.right<=groups.actions.left+2,JSON.stringify({width,url,groups}));
+    }
     if(mobile){await page.keyboard.press('Escape');assert.equal(await header.locator('details').getAttribute('open'),null);}
     if(url.startsWith('/sign-in')){
       const tabs=page.getByRole('navigation',{name:'Account access'});
@@ -27,7 +34,7 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
       const left=tabs.getByRole('link',{name:'Sign in',exact:true});
       await page.evaluate(()=>{window.switchedWithoutReload='yes';window.oldTabs=document.querySelector('.fisher-account-entry-tabs')});
       let requests=0;const count=r=>{if(r.isNavigationRequest()||r.url().includes('_rsc='))requests++;};page.on('request',count);
-      const transform=()=>tabs.evaluate(el=>getComputedStyle(el,'::before').transform);
+      const transform=()=>tabs.evaluate(el=>{const style=getComputedStyle(el,'::before');return style.left+' / '+style.right;});
       const before=await transform();
       await right.focus();await page.keyboard.press('Enter');
       await page.getByRole('heading',{name:'Create your Fisher account'}).waitFor();
@@ -58,6 +65,12 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
   assert.equal(await tabs.evaluate(el=>getComputedStyle(el,'::before').transitionDuration),'0s');
   assert.equal(await page.locator('.fisher-auth-switch-content').evaluate(el=>getComputedStyle(el).animationName),'none');
   console.log('Reduced motion passes.');
+  await page.locator('header summary').click();
+  await page.locator('header .fisher-menu-panel').getByRole('link',{name:'Home',exact:true}).click();
+  await page.waitForURL(origin+'/');
+  assert.ok(await page.getByRole('heading',{name:/Laboratory tests/}).isVisible());
+  console.log('Home opens the homepage from the auth menu.');
+  await page.goto(origin+'/sign-in',{waitUntil:'networkidle'});
   await page.locator('header summary').click();
   await page.locator('header .fisher-menu-panel').getByRole('link',{name:'Our services',exact:true}).click();
   await page.waitForURL(origin+'/#services');

@@ -1,16 +1,15 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
 import { SiteShell } from './patient-site-shell';
 import { AuthFormDesign, type BetterAuthFormOptions } from './auth-form-design';
 
 type Mode='login'|'register'|'recover';
 type Props={mode:Mode;next:string;signedIn:boolean;enabled:boolean;loginEnabled?:boolean;registrationEnabled?:boolean;failed?:boolean;providers?:{google:boolean;apple:boolean};better?:BetterAuthFormOptions|undefined;verified?:boolean;resetDone?:boolean};
 
-function AccountIcon({name}:{name:'shield'|'lock'|'arrow'}){
+function AccountIcon({name}:{name:'lock'|'arrow'}){
  const paths={
-  shield:<><path d="M12 3 4.5 6v6c0 5 3.5 7.4 7.5 9 4-1.6 7.5-4 7.5-9V6z"/><path d="m8.5 12 2.4 2.4 4.7-4.8"/></>,
   lock:<><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></>,
   arrow:<path d="M4 12h16m-6-6 6 6-6 6"/>,
  };
@@ -33,10 +32,17 @@ export function AccountEntry({mode:initialMode,next,signedIn,enabled:initialEnab
 
  const nextParam=next==='/account'?'':'?next='+encodeURIComponent(next);
  const urlFor=(target:'login'|'register')=>(target==='register'?'/register':'/sign-in')+nextParam;
- function rememberHeight(){
+ const cancelResize=useCallback(()=>{
+  const active=resizeAnimation.current;
+  resizeAnimation.current=null;
+  active?.cancel();
+  panel.current?.style.removeProperty('overflow');
+ },[]);
+ const rememberHeight=useCallback(()=>{
+  // Snapshot the current interpolated height before retargeting a rapid switch.
   previousHeight.current=panel.current?.getBoundingClientRect().height??0;
-  resizeAnimation.current?.cancel();
- }
+  cancelResize();
+ },[cancelResize]);
  function changeMode(event:MouseEvent<HTMLAnchorElement>,target:'login'|'register',fromFooter=false){
   if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.altKey||event.shiftKey)return;
   event.preventDefault();
@@ -44,7 +50,14 @@ export function AccountEntry({mode:initialMode,next,signedIn,enabled:initialEnab
   rememberHeight();
   window.history.pushState(null,'',urlFor(target));
   setShowInitialNotice(false);setChanged(true);setMode(target);
-  if(fromFooter)tabs.current?.querySelector<HTMLAnchorElement>(target==='register'?'a:last-child':'a:first-of-type')?.focus();
+  if(fromFooter){
+   const tab=tabs.current?.querySelector<HTMLAnchorElement>(target==='register'?'a:last-child':'a:first-of-type');
+   tab?.focus({preventScroll:true});
+   const rect=tab?.getBoundingClientRect();
+   if(rect&&(rect.top<0||rect.bottom>window.innerHeight)){
+    tab?.scrollIntoView({block:'nearest',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+   }
+  }
  }
  useEffect(()=>{
   if(initialMode==='recover')return;
@@ -54,9 +67,12 @@ export function AccountEntry({mode:initialMode,next,signedIn,enabled:initialEnab
    rememberHeight();setChanged(true);setMode(target);
    setShowInitialNotice(target===initialMode&&new URLSearchParams(window.location.search).has('auth'));
   };
+  const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
+  const preferenceChanged=()=>{if(motion.matches){previousHeight.current=0;cancelResize();}};
+  motion.addEventListener('change',preferenceChanged);
   window.addEventListener('popstate',restore);
-  return ()=>{window.removeEventListener('popstate',restore);resizeAnimation.current?.cancel();};
- },[initialMode]);
+  return ()=>{window.removeEventListener('popstate',restore);motion.removeEventListener('change',preferenceChanged);cancelResize();};
+ },[initialMode,rememberHeight,cancelResize]);
  useLayoutEffect(()=>{
   if(mode==='recover')return;
   document.title=(mode==='register'?'Create account':'Sign in')+' | Fisher Clinical Care';
@@ -65,7 +81,13 @@ export function AccountEntry({mode:initialMode,next,signedIn,enabled:initialEnab
   if(!element||!from||typeof element.animate!=='function'||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const to=element.getBoundingClientRect().height;
   if(Math.abs(from-to)<1)return;
-  resizeAnimation.current=element.animate([{height:from+'px',overflow:'clip'},{height:to+'px',overflow:'clip'}],{duration:420,easing:'cubic-bezier(.22,1,.36,1)'});
+  // Clip only while resizing; animate one continuous height from the live
+  // measurement, then return to natural height for validation and accessibility.
+  element.style.overflow='hidden';
+  const animation=element.animate([{height:from+'px'},{height:to+'px'}],{duration:430,easing:'cubic-bezier(.30,0,.22,1)'});
+  resizeAnimation.current=animation;
+  const release=()=>{if(resizeAnimation.current===animation){resizeAnimation.current=null;element.style.removeProperty('overflow');}};
+  animation.onfinish=release;animation.oncancel=release;
  },[mode]);
 
 
@@ -92,7 +114,6 @@ export function AccountEntry({mode:initialMode,next,signedIn,enabled:initialEnab
       </>}
      <div className="fisher-account-entry-switch">{recovery?<>Remembered your password? <Link href={'/sign-in'+nextParam}>Back to sign in</Link></>:registering?<>Already have an account? <a data-fisher-in-place href={urlFor('login')} onClick={e=>changeMode(e,'login',true)}>Sign in</a></>:<>New to Fisher? <a data-fisher-in-place href={urlFor('register')} onClick={e=>changeMode(e,'register',true)}>Create an account</a></>}</div>
      </div></div>
-     <div className="fisher-account-entry-help"><AccountIcon name="shield"/><span>Account privacy comes first.</span><Link href="/support">Account help</Link></div>
     </div>
    </div>
   </section>
