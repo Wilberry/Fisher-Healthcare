@@ -1,7 +1,7 @@
 import { Notice } from '@fisher/ui';
 import { SiteShell } from '../../../components/patient-site-shell';
 export default function BookingPolicy(){
- return <SiteShell subtitle="Booking policy" navigation={[{href:'/book',label:'Booking planner'}]}>
+ return <SiteShell>
   <section className="fisher-section"><div className="fisher-container">
    <p className="fisher-eyebrow">Synthetic policy version synthetic-2026-10</p>
    <h1 className="fisher-section-title">Booking terms and consent</h1>

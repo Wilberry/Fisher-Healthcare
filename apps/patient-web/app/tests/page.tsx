@@ -8,9 +8,7 @@ export default async function TestsPage({searchParams}:{searchParams:Promise<{se
  const search=scalarQuery((await searchParams).search);
  const catalogue=await testCatalogue(search);
  const items=catalogue.items;
- return <SiteShell subtitle="Available diagnostic tests" navigation={[
-  {href:'/',label:'Home'},{href:'/book',label:'Plan a booking'},{href:'/account',label:'My account'}
- ]}>
+ return <SiteShell>
   <section className="fisher-section"><div className="fisher-container">
    <PageIntro eyebrow="Diagnostic test discovery" title="Explore supported tests"
      description="Explore diagnostic tests and review collection details."

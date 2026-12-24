@@ -27,7 +27,7 @@ export default async function StaffConsole(){
  const session=await readSession();
  const responses=session?await Promise.all(queues.map(q=>patientApi(q.route))):[];
  const permitted=responses.some(r=>r.ok);
- return <SiteShell subtitle="Synthetic internal operations" navigation={[
+ return <SiteShell scope="staff" subtitle="Synthetic internal operations" navigation={[
   {href:'/account',label:'Patient portal'},{href:'/book',label:'Booking planner'}
  ]}>
   <section className="fisher-section"><div className="fisher-container">

@@ -30,9 +30,7 @@ export default async function Confirm({searchParams}:{searchParams:Promise<{quot
  const hasVerifiedAddress=choices.some(v=>v.addresses.length>0); 
  const paymentAvailable=process.env.FISHER_PHASE2_BOOKING_MODE==='synthetic' &&
  process.env.FISHER_PHASE2_PAYMENT_MODE==='staging' && process.env.NODE_ENV!=='production';
- return <SiteShell subtitle="Finalize an appointment" navigation={[
-  {href:'/book',label:'Booking planner'},{href:'/account',label:'My account'}
- ]}>
+ return <SiteShell>
   <section className="fisher-section"><div className="fisher-container">
    <h1 className="fisher-section-title">Confirm patient and collection</h1>
    {quote&&<div className="fisher-confirm-summary"><div><p className="fisher-eyebrow">Your quotation</p><strong>{quote.tier==='premium'?'Premium collection':'Regular collection'}</strong><p>Expires {new Date(quote.expires_at).toLocaleString('en-NG',{dateStyle:'medium',timeStyle:'short',timeZone:'Africa/Lagos'})} (Lagos time)</p></div><div><span>Total (NGN)</span><strong>{naira(quote.total_kobo)}</strong></div></div>}

@@ -50,7 +50,7 @@ export default async function PatientResults(){
     return {patient,authorized:reply.ok,results:reply.ok?parseResults(reply.data):[],
       preference,availableAddresses,requestedCopies,canRequestCopies:copies.ok};
   }));
-  return <SiteShell subtitle="Private laboratory results" navigation={[
+  return <SiteShell scope="account" subtitle="Private laboratory results" navigation={[
     {href:'/account',label:'My account'},{href:'/',label:'Home'}
   ]}>
     <section className="fisher-section"><div className="fisher-container">

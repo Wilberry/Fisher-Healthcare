@@ -6,9 +6,7 @@ export const dynamic='force-dynamic';
 export default async function GuestBooking({searchParams}:{searchParams:Promise<{quoteId?:string|string[]}>}){
  const quoteId=uuidQuery((await searchParams).quoteId);
  const quote=await quoteDetail(quoteId);
- return <SiteShell subtitle="Guest-assisted booking" navigation={[
-  {href:'/book',label:'Booking planner'},{href:'/account',label:'My account'}
- ]}>
+ return <SiteShell>
   <section className="fisher-section"><div className="fisher-container">
    <h1 className="fisher-section-title">Continue as a guest</h1>
    <p className="fisher-lead">Verify your contact email and request help to complete an appointment without signing in.</p>

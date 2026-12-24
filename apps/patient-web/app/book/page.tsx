@@ -15,7 +15,7 @@ export default async function BookPage({searchParams}:{searchParams:Promise<{tie
  if(uuidQuery(params.test))retryParams.set('test',uuidQuery(params.test));
  if(uuidQuery(params.lab))retryParams.set('lab',uuidQuery(params.lab));
  const retryHref='/book'+(retryParams.size?'?'+retryParams.toString():'');
- return <SiteShell navigation={[{href:'/',label:'Home'},{href:'/tests',label:'Tests & pricing'},{href:'/support',label:'Customer care'}]} secondaryAction={{href:'/sign-in',label:'Sign in'}}>
+ return <SiteShell>
   <section className="fisher-planner-hero"><div className="fisher-container">
    <p className="fisher-eyebrow">Home and workplace collection</p><h1 className="fisher-section-title">Plan your diagnostic collection</h1>
    <p className="fisher-lead">Choose your tests, collection service and available window. Review your quotation before verifying patient details.</p>
