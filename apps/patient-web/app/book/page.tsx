@@ -1,4 +1,5 @@
-import { Notice, SiteShell } from '@fisher/ui';
+import { Notice } from '@fisher/ui';
+import { SiteShell } from '../../components/patient-site-shell';
 import { labCatalogue, testCatalogue, zoneCatalogue, uuidQuery } from '../../lib/public-api';
 import { BookingPlanner } from './planner';
 import Link from 'next/link';

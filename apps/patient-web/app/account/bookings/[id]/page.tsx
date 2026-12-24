@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { Notice, SiteShell, StatusPill } from '@fisher/ui';
+import { Notice, StatusPill } from '@fisher/ui';
+import { SiteShell } from '../../../../components/patient-site-shell';
 import { readSession } from '../../../../lib/patient-auth';
 import { patientApi } from '../../../../lib/patient-api';
 import { naira } from '../../../../lib/public-api';

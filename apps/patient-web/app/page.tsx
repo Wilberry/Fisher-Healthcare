@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { Card, Notice, SiteShell, StatusPill } from '@fisher/ui';
+import { Card, Notice, StatusPill } from '@fisher/ui';
+import { SiteShell } from '../components/patient-site-shell';
 
 type IconName = 'home' | 'calendar' | 'shield' | 'clock' | 'tube' | 'mail' | 'heart' | 'phone' | 'check' | 'users';
 function Icon({ name }: { name: IconName }) {
@@ -43,7 +44,7 @@ export default function Home() {
     { href: '#safety', label: 'Safety' },
     { href: '/tests', label: 'Tests & pricing' },
     { href: '/support', label: 'Customer care' }
-  ]} secondaryAction={{href:'/sign-in',label:'Sign in'}} primaryAction={{href:'#booking',label:'Plan a collection'}} footerNavigation={[
+  ]} secondaryAction={{href:'/sign-in',label:'Sign in'}} primaryAction={{href:'#booking',label:'Explore collection'}} footerNavigation={[
     {href:'#how-it-works',label:'How it works'},{href:'#safety',label:'Safety'},{href:'/support',label:'Customer care'}
   ]}>
     <section className="fisher-hero" aria-labelledby="hero-title">
