@@ -509,7 +509,7 @@
    Staff shells retain their previous unchanged footer. */
 .fisher-patient-web .fisher-shell:has(>.fisher-patient-footer){display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 .fisher-patient-web .fisher-shell:has(>.fisher-patient-footer)>main{flex:1 0 auto}
-.fisher-patient-footer{position:relative;margin-top:0;padding:clamp(36px,5vw,68px) 0 0;border-top:1px solid #d0e5de;background:radial-gradient(ellipse at 7% 0%,#d8eee7 0%,transparent 54%),linear-gradient(135deg,#f8fbfa,#eef7f3 65%,#f6f5fb);color:var(--fisher-navy)}
+.fisher-footer.fisher-patient-footer{position:relative;margin-top:0;padding:clamp(36px,5vw,68px) 0 0;border-top:1px solid #d0e5de;background:radial-gradient(ellipse at 7% 0%,#d8eee7 0%,transparent 54%),linear-gradient(135deg,#f8fbfa,#eef7f3 65%,#f6f5fb);color:var(--fisher-navy)}
 .fisher-patient-footer-inner{width:min(1180px,calc(100% - 48px));margin-inline:auto}
 .fisher-patient-footer-grid{display:grid;grid-template-columns:minmax(220px,1fr) minmax(0,2.05fr);gap:clamp(30px,5vw,76px);padding-bottom:clamp(28px,4.5vw,48px)}
 .fisher-footer-identity{min-width:0;max-width:340px}

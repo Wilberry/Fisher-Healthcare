@@ -9,6 +9,7 @@ if(!['localhost','127.0.0.1'].includes(new URL(origin).hostname))throw new Error
    await page.goto(origin+'/',{waitUntil:'networkidle'});
    const footer=page.locator('.fisher-patient-footer'),mark=footer.locator('.fisher-footer-draw'),path=mark.locator('.fisher-brand-teal');
    await footer.waitFor();
+   assert.ok((await footer.evaluate(el=>getComputedStyle(el).backgroundImage)).includes("radial-gradient"),"premium footer surface not overridden by shared styles");
    assert.equal(await mark.getAttribute('data-drawing'),null);
    await mark.scrollIntoViewIfNeeded();
    await page.waitForFunction(()=>document.querySelector('.fisher-footer-draw')?.getAttribute('data-drawing')==='true');
