@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { Card,Notice,SiteShell } from '@fisher/ui';
+import { Card, Notice } from '@fisher/ui';
+import { SiteShell } from '../../components/patient-site-shell';
 import { readSession } from '../../lib/patient-auth';
 import { patientApi } from '../../lib/patient-api';
 import { CatalogCreator } from './catalog-creator';

@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { BrandMark, Notice, SiteShell, StatusPill } from '@fisher/ui';
+import { BrandMark, Notice, StatusPill } from '@fisher/ui';
+import { SiteShell } from '../../../../../components/patient-site-shell';
 import { patientApi } from '../../../../../lib/patient-api';
 import { naira, uuidQuery } from '../../../../../lib/public-api';
 import { PrintReceipt } from './print-receipt';

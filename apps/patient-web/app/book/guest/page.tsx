@@ -1,4 +1,5 @@
-import { Notice, SiteShell } from '@fisher/ui';
+import { Notice } from '@fisher/ui';
+import { SiteShell } from '../../../components/patient-site-shell';
 import { quoteDetail, uuidQuery } from '../../../lib/public-api';
 import { GuestIntake } from './guest-intake';
 export const dynamic='force-dynamic';

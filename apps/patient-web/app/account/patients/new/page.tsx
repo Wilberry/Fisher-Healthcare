@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { Notice, SiteShell } from '@fisher/ui';
+import { Notice } from '@fisher/ui';
+import { SiteShell } from '../../../../components/patient-site-shell';
 import { readSession } from '../../../../lib/patient-auth';
 import { PatientRequestForm } from './patient-request-form';
 export const dynamic='force-dynamic';

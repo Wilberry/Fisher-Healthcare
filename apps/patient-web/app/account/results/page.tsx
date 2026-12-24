@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { Notice,SiteShell,Card, PageIntro } from '@fisher/ui';
+import { Notice, Card, PageIntro } from '@fisher/ui';
+import { SiteShell } from '../../../components/patient-site-shell';
 import {patientAccountData,patientApi} from '../../../lib/patient-api';
 import {ResultEmailPreference} from './result-email-preference';
 import {PhysicalCopyActions} from './physical-copy-actions';

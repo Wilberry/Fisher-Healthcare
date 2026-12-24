@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { Notice, SiteShell } from '@fisher/ui';
+import { Notice } from '@fisher/ui';
+import { SiteShell } from '../../../../../../components/patient-site-shell';
 import { patientAccountData } from '../../../../../../lib/patient-api';
 import { zones } from '../../../../../../lib/public-api';
 import { AddressRequestForm } from './request-form';

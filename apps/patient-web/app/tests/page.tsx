@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { Card, Notice, SiteShell, PageIntro } from '@fisher/ui';
+import { Card, Notice, PageIntro } from '@fisher/ui';
+import { SiteShell } from '../../components/patient-site-shell';
 import { naira, scalarQuery, testCatalogue } from '../../lib/public-api';
 export const dynamic='force-dynamic';
 export default async function TestsPage({searchParams}:{searchParams:Promise<{search?:string|string[]}>}){

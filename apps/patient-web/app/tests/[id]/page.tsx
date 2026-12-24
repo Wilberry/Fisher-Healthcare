@@ -1,4 +1,5 @@
-import { Card, Notice, SiteShell, PageIntro } from '@fisher/ui';
+import { Card, Notice, PageIntro } from '@fisher/ui';
+import { SiteShell } from '../../../components/patient-site-shell';
 import { naira, testDetail } from '../../../lib/public-api';
 import Link from 'next/link';
 export const dynamic='force-dynamic';

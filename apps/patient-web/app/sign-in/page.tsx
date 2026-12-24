@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { Card, Notice, SiteShell } from '@fisher/ui';
+import { Card, Notice } from '@fisher/ui';
+import { SiteShell } from '../../components/patient-site-shell';
 import { patientLoginAvailable, readSession, safeLocalRedirect } from '../../lib/patient-auth';
 import { scalarQuery } from '../../lib/public-api';
 export const dynamic='force-dynamic';

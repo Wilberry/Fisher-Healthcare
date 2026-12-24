@@ -33,6 +33,26 @@ describe('accessible Fisher UI primitives', () => {
     expect(html).toContain('Fisher Clinical Care home');
     expect(html).toContain('Clinical Care');
   });
+  it('keeps the glass navigation available without JavaScript and preserves every action', () => {
+    const props = {
+      navigationVariant: 'glass' as const,
+      navigation: [{ href: '#services', label: 'Services' }, { href: '/tests', label: 'Tests' }],
+      primaryAction: { href: '/book', label: 'Plan a collection' },
+      secondaryAction: { href: '/sign-in', label: 'Sign in' },
+      children: createElement('p', null, 'Content')
+    };
+    const html = renderToStaticMarkup(createElement(SiteShell, props));
+    expect(html).toContain('fisher-header--glass');
+    expect(html).toContain('<details class="fisher-mobile-navigation"');
+    expect(html).toContain('<summary');
+    expect(html).not.toContain('<details open');
+    for (const href of ['#services', '/tests', '/book', '/sign-in']) {
+      expect(html.split('href="' + href + '"')).toHaveLength(3);
+    }
+    const staff = renderToStaticMarkup(createElement(SiteShell, {...props, navigationVariant:'standard'}));
+    expect(staff).not.toContain('fisher-mobile-navigation');
+    expect(staff).not.toContain('fisher-header--glass');
+  });
   it('renders an accessible shared branded route loading state',()=>{
     const html=renderToStaticMarkup(createElement(BrandedLoading,{label:'Preparing your workspace'}));
     expect(html).toContain('role="status"');

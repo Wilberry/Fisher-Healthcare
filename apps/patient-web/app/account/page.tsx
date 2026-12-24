@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { Card, Notice, SiteShell, PageIntro } from '@fisher/ui';
+import { Card, Notice, PageIntro } from '@fisher/ui';
+import { SiteShell } from '../../components/patient-site-shell';
 import { patientAccountData } from '../../lib/patient-api';
 import { naira } from '../../lib/public-api';
 import { RevokePatient } from './revoke-patient';
