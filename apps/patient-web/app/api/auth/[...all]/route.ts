@@ -2,6 +2,7 @@ import { readBoundedText, secureLocalReturn } from '@fisher/auth';
 import { isIP } from 'node:net';
 import { getFisherAuth } from '../../../../lib/better-auth-server';
 import { fisherAuthRequestUrl } from '../../../../lib/better-auth-origin';
+import { isFisherQaEmail } from '../../../../lib/better-auth-config';
 
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
@@ -42,6 +43,7 @@ export async function GET(request:Request){
   return new Response(result.body,{status:200,headers:{...noStore,'Content-Type':'application/json'}});
  }
  if(path==='verify-email'){
+  if(cfg.qaDirect)return reply({error:'Verification is not required for QA accounts'},404);
   const token=url.searchParams.get('token');if(!token||token.length>4096)return reply({error:'Invalid verification link'},400);
   const clean=new URL(ROOT+'verify-email',cfg.origin);clean.searchParams.set('token',token);clean.searchParams.set('callbackURL',cfg.origin+'/sign-in?auth=verified');
   const result=await service.auth.handler(new Request(clean,{headers:request.headers}));
@@ -81,11 +83,13 @@ export async function POST(request:Request){
  let data:Record<string,unknown>;
  const address=email(body.email);
  const password=pass(body.password),next=safeNext(body.next);
+ if(cfg.qaDirect&&['sign-up/email','sign-in/email','request-password-reset','send-verification-email'].includes(path)&&(!address||!isFisherQaEmail(address)))return reply({error:'Use an @example.test email address on QA.'},400);
+ if(cfg.qaDirect&&path==='send-verification-email')return reply({error:'Verification is not required for QA accounts'},404);
  switch(path){
   case 'sign-up/email':{
    if(!cfg.registration)return reply({error:'Registration unavailable'},503);
    const first=text(body.firstName,80),last=text(body.lastName,80);
-   if(!first||!last||!address||!password||password!==body.confirmPassword||body.acceptTerms!==true)return reply({error:'Please complete all registration fields and accept the terms.'},400);
+   if(!first||!last||!address||!password||password!==body.confirmPassword||(!cfg.qaDirect&&body.acceptTerms!==true))return reply({error:cfg.qaDirect?'Please complete all registration fields.':'Please complete all registration fields and accept the terms.'},400);
    data={name:first+' '+last,email:address,password,callbackURL:cfg.origin+'/sign-in?auth=verified'};break;
   }
   case 'sign-in/email':
@@ -119,7 +123,7 @@ export async function POST(request:Request){
   if(!upstream.ok){
    // Verification, registration and recovery requests never distinguish known email addresses.
    if(['sign-up/email','request-password-reset','send-verification-email'].includes(path)&&upstream.status<500)return reply({ok:true},200,upstream);
-   const error=path==='sign-in/email'?'Could not sign in. Check your email verification and password.':path==='reset-password'?'The password reset could not be completed. Request a new link.':'Authentication could not be completed.';
+   const error=path==='sign-in/email'?(cfg.qaDirect?'Incorrect email or password.':'Could not sign in. Check your email verification and password.'):path==='reset-password'?'The password reset could not be completed. Request a new link.':'Authentication could not be completed.';
    return reply({error},upstream.status,upstream);
   }
   if(path==='sign-in/social'){

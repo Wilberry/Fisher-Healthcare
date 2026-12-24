@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useId, useState, useRef, useEffect, type FormEvent } from 'react';
 
 type Mode='login'|'register'|'recover';
-export type BetterAuthFormOptions={registration:boolean;google:boolean;apple:boolean;termsUrl:string;privacyUrl:string};
+export type BetterAuthFormOptions={registration:boolean;google:boolean;apple:boolean;termsUrl:string;privacyUrl:string;qaDirect?:boolean};
 type IconName='email'|'person'|'lock'|'eye'|'eyeOff'|'arrow';
 function Icon({name}:{name:IconName}){
  const paths={
@@ -133,15 +133,15 @@ export function BetterAuthForm({mode,next,options,token}:{mode:Mode|'reset';next
   event.preventDefault();if(pending)return;
   const data=fieldData(),password=data.get('password'),confirmPassword=data.get('confirmPassword');
   if((register||reset)&&password!==confirmPassword){setError('Passwords do not match.');return;}
-  if(register&&!accepted){setError('Please accept the Terms of Service and Privacy Notice.');return;}
-  if(register)await perform('sign-up/email',{firstName:data.get('firstName'),lastName:data.get('lastName'),email:data.get('email'),password,confirmPassword,acceptTerms:accepted,next},'Check your email for a verification link before signing in.');
+  if(register&&!options.qaDirect&&!accepted){setError('Please accept the Terms of Service and Privacy Notice.');return;}
+  if(register)await perform('sign-up/email',{firstName:data.get('firstName'),lastName:data.get('lastName'),email:data.get('email'),password,confirmPassword,acceptTerms:accepted,next},options.qaDirect?'You can now sign in with your test account.':'Check your email for a verification link before signing in.');
   else if(login)await perform('sign-in/email',{email:data.get('email'),password,rememberMe:data.get('rememberMe')==='on',next});
   else if(recover)await perform('request-password-reset',{email:data.get('email')},'If an account exists, a reset link will be sent to that email address.');
   else await perform('reset-password',{token,password,confirmPassword});
  }
  async function social(provider:'google'|'apple'){
   if(pending)return;
-  if(register&&!accepted){setError('Please accept the Terms of Service and Privacy Notice.');return;}
+  if(register&&!options.qaDirect&&!accepted){setError('Please accept the Terms of Service and Privacy Notice.');return;}
   await perform('sign-in/social',{provider,register,acceptTerms:accepted,next});
  }
  async function resend(){
@@ -156,19 +156,19 @@ export function BetterAuthForm({mode,next,options,token}:{mode:Mode|'reset';next
    <fieldset disabled={pending} className="fisher-auth-live-fields">
     <div className="fisher-auth-fields">
      {register&&<div className="fisher-auth-name-grid"><LiveField id={id+'-first'} name="firstName" label="First name" autoComplete="given-name" placeholder="First name"/><LiveField id={id+'-last'} name="lastName" label="Last name" autoComplete="family-name" placeholder="Last name"/></div>}
-     {!reset&&<LiveField id={id+'-email'} name="email" type="email" label="Email address" autoComplete="email" placeholder="you@example.com"/>}
+     {!reset&&<LiveField id={id+'-email'} name="email" type="email" label="Email address" autoComplete="email" placeholder={options.qaDirect?"you@example.test":"you@example.com"}/>}
      {!recover&&<LivePassword id={id+'-password'} name="password" label={reset?'New password':'Password'} creating={register||reset}/>}
      {(register||reset)&&<LivePassword id={id+'-confirm'} name="confirmPassword" label="Confirm password" creating/>}
     </div>
     {login&&<div className="fisher-auth-options"><label><input name="rememberMe" type="checkbox" defaultChecked/>Remember me</label><Link href={'/forgot-password'+query}>Forgot password?</Link></div>}
-    {register&&<div className="fisher-auth-options fisher-auth-consent"><label><input name="acceptTerms" type="checkbox" checked={accepted} onChange={e=>setAccepted(e.target.checked)} required/>I agree to the <Link href={options.termsUrl}>Terms of Service</Link> and <Link href={options.privacyUrl}>Privacy Notice</Link>.</label></div>}
+    {register&&!options.qaDirect&&<div className="fisher-auth-options fisher-auth-consent"><label><input name="acceptTerms" type="checkbox" checked={accepted} onChange={e=>setAccepted(e.target.checked)} required/>I agree to the <Link href={options.termsUrl}>Terms of Service</Link> and <Link href={options.privacyUrl}>Privacy Notice</Link>.</label></div>}
     <button type="submit" className="fisher-button fisher-button--primary fisher-entry-action fisher-auth-primary" disabled={pending}>{pending?'Please wait…':register?'Create account':login?'Sign in':recover?'Send reset link':'Set new password'}<Icon name="arrow"/></button>
    </fieldset>
   </form>
-  {(login||register)&&<><div className="fisher-auth-divider"><span/><p>or continue with</p><span/></div><div className="fisher-auth-socials">
+  {(login||register)&&!options.qaDirect&&<><div className="fisher-auth-divider"><span/><p>or continue with</p><span/></div><div className="fisher-auth-socials">
    <button type="button" className="fisher-auth-social fisher-auth-social--google" disabled={!options.google||pending} onClick={()=>void social('google')}><Image src="/auth/google-g.png" width={20} height={20} alt="" unoptimized/><span>Continue with Google</span></button>
    <button type="button" className="fisher-auth-social fisher-auth-social--apple" disabled={!options.apple||pending} onClick={()=>void social('apple')}><Image src="/auth/apple-mark.png" width={29} height={29} alt="" unoptimized/><span>Continue with Apple</span></button>
   </div></>}
-  {(login||register)&&<button type="button" className="fisher-auth-resend" disabled={pending} onClick={()=>void resend()}>Resend verification email</button>}
+  {(login||register)&&!options.qaDirect&&<button type="button" className="fisher-auth-resend" disabled={pending} onClick={()=>void resend()}>Resend verification email</button>}
  </div>;
 }
