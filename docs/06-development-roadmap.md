@@ -54,7 +54,7 @@
 
 ## Phase 6 — Public launch and growth
 
-**Engineering status:** Pre-launch engineering started on `feat/phase6-launch-readiness`; the initial offline readiness inventory does not authorize release. See [Phase 6 pre-activation engineering](operations/phase-6-prelaunch-engineering.md).
+**Engineering status:** The initial pre-activation, restricted staging topology, and private synthetic environment blueprint were merged in PRs #9–#11. Patient Web, Operations Web and Field PWA received synthetic UI and security work afterward. The single hosted QA stack supports fictional email/password account testing; real clinical and financial activation remains disabled. See [QA readiness](operations/fisher-qa-readiness-20261224.md) and [Phase 6 pre-activation engineering](operations/phase-6-prelaunch-engineering.md).
 
 **Planned capabilities and deliverables:** Public Lagos availability, operational reporting, service-zone tuning, recurring booking convenience, expanded partner operations, scoped lab portal, referral processes, and additional coverage as capacity permits.
 

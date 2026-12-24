@@ -26,7 +26,7 @@ export default async function PatientResults(){
   // Private server-side calls use the existing sealed patient session.
   // A booking relationship alone is not sufficient: the API independently
   // checks can_view_results and audits authorized result history access.
-  const profiles=account.signedIn&&account.available?account.patients.slice(0,20):[];
+  const profiles=account.signedIn&&account.sections.patients?account.patients.slice(0,20):[];
   const history=await Promise.all(profiles.map(async patient=>{
     const [reply,mail,addresses,copies]=await Promise.all([
       patientApi('patients/'+patient.id+'/results'),
@@ -59,7 +59,7 @@ export default async function PatientResults(){
         <Notice title="Sign-in required">Sign in to access patient-specific results.
           <p><Link href="/sign-in?next=%2Faccount%2Fresults">Sign in securely</Link></p>
         </Notice>:
-        !account.available?
+        !account.sections.patients?
         <Notice title="Result history unavailable">Your account could not be verified. No clinical information is displayed.</Notice>:
         <div className="fisher-grid fisher-result-grid">
           {history.map(({patient,authorized,results,preference,availableAddresses,requestedCopies,canRequestCopies})=>

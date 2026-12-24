@@ -185,7 +185,7 @@ export async function exchangeCode(code:string,pending:Pending):Promise<StaffSes
 export type StaffApiState='signed_out'|'authorized'|'access_denied'|'reauth_required'|'service_unavailable';
 export async function staffApi(path:string){
   const absent=(state:StaffApiState,signedIn:boolean)=>({
-    signedIn,authorized:false as const,state,
+    signedIn,authorized:false as const,state,canPrepareManifest:false,
     records:[] as Record<string,unknown>[],
     history:[] as Record<string,unknown>[]
   });
@@ -211,6 +211,7 @@ export async function staffApi(path:string){
       typeof data==='object'&&'history' in data&&Array.isArray(data.history)?
       data.history.slice(0,30):[];
     return {signedIn:true as const,authorized:true as const,state:'authorized' as const,
+      canPrepareManifest:path==='ops/lab-manifests'&&!!data&&typeof data==='object'&&'canPrepare' in data&&data.canPrepare===true,
       records:rows.filter((entry):entry is Record<string,unknown> =>
         !!entry&&typeof entry==='object'&&!Array.isArray(entry)),
       history:history.filter((entry):entry is Record<string,unknown> =>
@@ -225,10 +226,10 @@ export async function staffApi(path:string){
 const manuscriptUuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 // Single-resource reads are restricted separately from the list API.
 export async function staffManifestDetail(id:string):Promise<{
-  authorized:boolean;manifest:Record<string,unknown>|null;
+  authorized:boolean;canReceive:boolean;manifest:Record<string,unknown>|null;
   specimens:{id:string;status:string;custodyVersion:number}[]
 }>{
-  const denied={authorized:false,manifest:null,specimens:[]};
+  const denied={authorized:false,canReceive:false,manifest:null,specimens:[]};
   if(!manuscriptUuid.test(id))return denied;
   const session=await readStaffSession(),cfg=oidcConfig();
   if(!session||!cfg)return denied;
@@ -249,13 +250,16 @@ export async function staffManifestDetail(id:string):Promise<{
       (entry):entry is Record<string,unknown> =>
         !!entry&&typeof entry==='object'&&!Array.isArray(entry)
     ).filter(item=>typeof item.id==='string'&&manuscriptUuid.test(item.id)&&
-      typeof item.status==='string'&&typeof item.custody_version==='number'
+      typeof item.status==='string'&&typeof item.custody_version==='number'&&Number.isSafeInteger(item.custody_version)&&item.custody_version>=0
     ).map(item=>({
       id:item.id as string,status:item.status as string,
       custodyVersion:item.custody_version as number
     }));
+    // An incomplete or duplicate set must never be presented for attestation.
+    if(!specimens.length||specimens.length>100||specimens.length!==data.specimens.length||
+      new Set(specimens.map(item=>item.id.toLowerCase())).size!==specimens.length)return denied;
     // Exclude unexpected backend properties, including barcodes and patient details.
-    return {authorized:true,manifest:{
+    return {authorized:true,canReceive:data.canReceive===true,manifest:{
       id:data.id,lab_id:data.lab_id,status:data.status,created_at:data.created_at,
       received_at:data.received_at
     },specimens};

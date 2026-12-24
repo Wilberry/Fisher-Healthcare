@@ -78,10 +78,14 @@ suite.sequential('Phase 3 lab manifest receipt (disposable PostgreSQL only)', ()
   it('enforces lab-specific manifest visibility and avoids patient data', async () => {
     const dispatcherManifests = await manifests.list(authenticatedDispatcher);
     expect(dispatcherManifests.data.some(x => x.id === manifestId)).toBe(true);
+    expect(dispatcherManifests.canPrepare).toBe(true);
+    expect((await manifests.detail(authenticatedDispatcher,manifestId)).data.canReceive).toBe(false);
     const ownManifests = await manifests.list(authenticatedLab);
     expect(ownManifests.data.some(x => x.id === manifestId)).toBe(true);
+    expect(ownManifests.canPrepare).toBe(false);
     const detail = await manifests.detail(authenticatedLab, manifestId);
     expect(detail.data.specimens).toHaveLength(2);
+    expect(detail.data.canReceive).toBe(true);
     expect(detail.data).not.toHaveProperty('patient_id');
     expect(detail.data.specimens.every(x => !('patient_id' in x))).toBe(true);
     expect(detail.data.specimens.every(x => !('barcode' in x))).toBe(true);

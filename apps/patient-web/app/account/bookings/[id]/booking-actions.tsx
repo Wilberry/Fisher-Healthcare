@@ -3,8 +3,8 @@ import Link from 'next/link';
 import { useRef,useState } from 'react';
 import { useRouter } from 'next/navigation';
 type Slot={id:string;startsAt:string;remaining:number};
-export function BookingActions({id,status,paymentId,paymentStatus,available,canChange,canCheckout,resumeUrl}:{
- id:string;status:string;paymentId:string|null;paymentStatus:string|null;available:Slot[];canChange:boolean;canCheckout:boolean;resumeUrl:string|null}){
+export function BookingActions({id,status,paymentId,paymentStatus,available,canChange,canCheckout,canReconcile,resumeUrl}:{
+ id:string;status:string;paymentId:string|null;paymentStatus:string|null;available:Slot[];canChange:boolean;canCheckout:boolean;canReconcile:boolean;resumeUrl:string|null}){
  const router=useRouter();
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[message,setMessage]=useState('');
  const [slotId,setSlotId]=useState(available[0]?.id??'');
@@ -71,7 +71,7 @@ export function BookingActions({id,status,paymentId,paymentStatus,available,canC
      Request unpaid reschedule</button></p>
    </div>}
   </section>}
-  {paymentId&&status==='awaiting_payment'&&paymentStatus!=='paid'&&
+  {canReconcile&&paymentId&&status==='awaiting_payment'&&paymentStatus!=='paid'&&
    <p><button type="button" className="fisher-button fisher-button--secondary" disabled={busy} onClick={()=>action('reconcile')}>
     Verify payment status with Paystack</button></p>}
   <p><Link href="/support">Need cancellation, refund or payment assistance? Open a support case.</Link></p>

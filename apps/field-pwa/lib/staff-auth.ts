@@ -350,6 +350,10 @@ export async function staffCourierHandoff(id:string):Promise<{
       typeof item.status==='string').map(item=>({
       id:item.specimen_id as string,status:item.status as string
     }));
+    // A malformed member must not silently disappear: the courier
+    // acknowledges the whole frozen set, not only visible members.
+    if(!specimens.length||specimens.length>100||specimens.length!==value.specimens.length||
+      new Set(specimens.map(item=>item.id.toLowerCase())).size!==specimens.length)return denied;
     return {authorized:true,id:id.toLowerCase(),status:value.status,specimens};
   }catch{return denied;}
 }

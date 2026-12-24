@@ -112,8 +112,10 @@ All `/ops/*` routes require authenticated staff roles and resource-scoped permis
 | PATCH | /ops/labs/:labId | Update verified lab details |
 | GET | /ops/labs/:labId/offerings | Lab test capabilities/pricing |
 | PUT | /ops/labs/:labId/offerings/:testId | Update offering with approvals |
+| GET | /ops/lab-manifests | Scoped manifests; response includes server-derived `canPrepare` |
+| GET | /ops/lab-manifests/:manifestId | Current manifest and complete specimen set; `data.canReceive` reflects current lab-scoped receiving permission |
 | POST | /ops/lab-manifests | Create specimen transfer manifest |
-| POST | /ops/lab-manifests/:manifestId/receipt | Record lab acceptance/rejection |
+| POST | /ops/lab-manifests/:manifestId/receipt | Record explicit acceptance/rejection for every member, with reviewed rejection reason and idempotent receipt |
 | POST | /ops/results/intake | Register controlled lab result |
 | POST | /ops/results/:resultId/release | Authorized result release |
 | GET | /ops/results/pending | MFA-protected independent release review queue |

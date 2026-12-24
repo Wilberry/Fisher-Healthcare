@@ -2,13 +2,14 @@ import { Notice } from '@fisher/ui';
 import { SiteShell } from '../../components/patient-site-shell';
 import { ConnectionScreen } from '../../components/connection-screen';
 import { labCatalogue, testCatalogue, zoneCatalogue, uuidQuery } from '../../lib/public-api';
+import { syntheticBookingAvailable, syntheticGuestAvailable } from '../../lib/patient-workflow-mode';
 import { BookingPlanner } from './planner';
 import Link from 'next/link';
 export const dynamic='force-dynamic';
 export default async function BookPage({searchParams}:{searchParams:Promise<{tier?:string|string[];test?:string|string[];lab?:string|string[]}>}){
  const params=await searchParams;
  const [offered,partners,areas]=await Promise.all([testCatalogue(),labCatalogue(),zoneCatalogue()]);
- const bookingEnabled=process.env.FISHER_PHASE2_BOOKING_MODE==='synthetic'&&process.env.NODE_ENV!=='production';
+ const bookingEnabled=syntheticBookingAvailable();
  const unavailable=!offered.available||!partners.available||!areas.available;
  const retryParams=new URLSearchParams();
  if(params.tier==='premium'||params.tier==='regular')retryParams.set('tier',params.tier);
@@ -25,7 +26,7 @@ export default async function BookPage({searchParams}:{searchParams:Promise<{tie
     <Notice title="Bookings unavailable">You can still explore diagnostic tests.</Notice>}
    {unavailable?<ConnectionScreen compact kind="service" title="Collection options unavailable" description="We could not load the collection catalogue. Please try again shortly." retryHref={retryHref}/>:
     offered.items.length&&partners.items.length&&areas.items.length?
-     <BookingPlanner tests={offered.items} labs={partners.items} zones={areas.items} initialTier={params.tier==='premium'?'premium':'regular'} initialTestId={uuidQuery(params.test)} initialLabId={uuidQuery(params.lab)} bookingEnabled={bookingEnabled}/>:
+     <BookingPlanner tests={offered.items} labs={partners.items} zones={areas.items} initialTier={params.tier==='premium'?'premium':'regular'} initialTestId={uuidQuery(params.test)} initialLabId={uuidQuery(params.lab)} bookingEnabled={bookingEnabled} guestAvailable={syntheticGuestAvailable()}/>:
      <div className="fisher-quiet-state"><h2>No collection options available</h2><Link href="/tests" className="fisher-button fisher-button--secondary">Explore the test catalogue</Link></div>}
   </div></section>
  </SiteShell>;

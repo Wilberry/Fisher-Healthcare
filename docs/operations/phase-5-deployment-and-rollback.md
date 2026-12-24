@@ -43,11 +43,11 @@ encrypted retention still require separate infrastructure approval.
    service configurations.
 
 The consolidated verifier publishes `07-synthetic-acceptance.json` (schema
-version 2) only after the remote branch still matches the tested commit and the
+version 3) only after the remote branch still matches the tested commit and the
 worktree remains clean. The report binds the committed lockfile checksum and
 API/web smoke summary to that commit, rejects duplicate or contradictory summary
 fields, and requires the independent encrypted restore and container cleanup
-proofs. A partial run must never be used as acceptance evidence.
+proofs. Following the Better Auth migration, a new drill also replays and independently checks the scoped QA identity writer, account writer, read-only clinical reader and session verifier grants on the restored disposable target, then creates a fresh synthetic account, signs in with actual Better Auth, issues a patient token and revokes the session. Old evidence predating this check remains historical, not a current acceptance result. A partial run must never be used as acceptance evidence.
 
 These are **engineering gates**, not legal/clinical approvals.
 

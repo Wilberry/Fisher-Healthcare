@@ -4,6 +4,7 @@ import { SiteShell } from '../../../../components/patient-site-shell';
 import { readSession } from '../../../../lib/patient-auth';
 import { patientApi } from '../../../../lib/patient-api';
 import { naira } from '../../../../lib/public-api';
+import { syntheticBookingAvailable, syntheticCheckoutAvailable } from '../../../../lib/patient-workflow-mode';
 import { BookingActions } from './booking-actions';
 export const dynamic='force-dynamic';
 export default async function BookingDetail({params}:{params:Promise<{id:string}>}){
@@ -13,8 +14,8 @@ export default async function BookingDetail({params}:{params:Promise<{id:string}
  const response=valid&&signedIn?await patientApi('bookings/'+id):null;
  const data=response?.ok && response.data && typeof response.data==='object' &&
   'data' in response.data?response.data.data as Record<string,unknown>:null;
- const canChange=data?.status==='awaiting_payment'&&!data.payment_id&&typeof data.payment_expires_at==='string'&&Date.parse(data.payment_expires_at)>Date.now();
- const checkoutMode=process.env.FISHER_PHASE2_BOOKING_MODE==='synthetic'&&process.env.FISHER_PHASE2_PAYMENT_MODE==='staging'&&process.env.NODE_ENV!=='production';
+ const canChange=syntheticBookingAvailable()&&data?.status==='awaiting_payment'&&!data.payment_id&&typeof data.payment_expires_at==='string'&&Date.parse(data.payment_expires_at)>Date.now();
+ const checkoutMode=syntheticCheckoutAvailable();
  const canCheckout=canChange&&checkoutMode;
  let resumeUrl:string|null=null;
  if(checkoutMode&&data?.status==='awaiting_payment'&&data.payment_status==='pending'&&typeof data.payment_id==='string'&&/^[0-9a-f-]{36}$/i.test(data.payment_id)){
@@ -64,7 +65,7 @@ export default async function BookingDetail({params}:{params:Promise<{id:string}
      </dl>
      {data.payment_status==='paid'&&
       <p><Link className="fisher-button fisher-button--secondary" href={'/account/bookings/'+id+'/receipt'}>View verified payment receipt</Link></p>}
-     <BookingActions id={id} status={String(data.status)} paymentId={typeof data.payment_id==='string'?data.payment_id:null} paymentStatus={typeof data.payment_status==='string'?data.payment_status:null} available={slots} canChange={canChange} canCheckout={canCheckout} resumeUrl={resumeUrl}/>
+     <BookingActions id={id} status={String(data.status)} paymentId={typeof data.payment_id==='string'?data.payment_id:null} paymentStatus={typeof data.payment_status==='string'?data.payment_status:null} available={slots} canChange={canChange} canCheckout={canCheckout} canReconcile={checkoutMode} resumeUrl={resumeUrl}/>
      <p>Only verified payments can confirm bookings. Laboratory results are governed by a separate release and permission process.</p>
     </div>}
   </div></section>
