@@ -1,4 +1,5 @@
 import { SiteShell as SharedSiteShell, type SiteShellProps } from '@fisher/ui';
+import { PatientFooter } from './patient-footer';
 
 // The public menu uses canonical homepage section links on every public route.
 // Account and staff tools retain their context-specific navigation.
@@ -17,6 +18,7 @@ type PublicProps = Omit<SiteShellProps,'navigation'|'primaryAction'|'secondaryAc
 type PrivateProps = Omit<SiteShellProps,'navigationVariant'> & {scope:'account'|'staff'};
 
 export function SiteShell({scope,...props}:PublicProps|PrivateProps) {
-  if(scope==='account'||scope==='staff')return <SharedSiteShell {...props} navigationVariant="glass"/>;
-  return <SharedSiteShell {...props} navigation={publicNavigation} primaryAction={publicPrimaryAction} secondaryAction={publicSecondaryAction} navigationVariant="glass"/>;
+  if(scope==='staff')return <SharedSiteShell {...props} navigationVariant="glass"/>;
+  if(scope==='account')return <SharedSiteShell {...props} navigationVariant="glass" footer={<PatientFooter/>}/>;
+  return <SharedSiteShell {...props} navigation={publicNavigation} primaryAction={publicPrimaryAction} secondaryAction={publicSecondaryAction} navigationVariant="glass" footer={<PatientFooter/>}/>;
 }

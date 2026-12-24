@@ -10,6 +10,7 @@ export type SiteShellProps = {
   primaryAction?: NavItem;
   secondaryAction?: NavItem;
   footerNavigation?: ReadonlyArray<NavItem>;
+  footer?: ReactNode;
   navigationVariant?: 'standard' | 'glass';
 };
 
@@ -21,7 +22,7 @@ function Brand({ subtitle }: { subtitle?: string | undefined }) {
   </a>;
 }
 
-export function SiteShell({ children, navigation = [], subtitle, primaryAction, secondaryAction, footerNavigation = [], navigationVariant = 'standard' }: SiteShellProps) {
+export function SiteShell({ children, navigation = [], subtitle, primaryAction, secondaryAction, footerNavigation = [], footer, navigationVariant = 'standard' }: SiteShellProps) {
   return <div className="fisher-shell">
     <a href="#main-content" className="fisher-skip">Skip to main content</a>
     <header className={navigationVariant === 'glass' ? "fisher-header fisher-header--glass" : "fisher-header"}>
@@ -38,7 +39,7 @@ export function SiteShell({ children, navigation = [], subtitle, primaryAction, 
       </div>
     </header>
     <main id="main-content" tabIndex={-1}>{children}</main>
-    <footer className="fisher-footer">
+    {footer ?? <footer className="fisher-footer">
       <div className="fisher-container fisher-footer-inner">
         <div><Brand/><p>Sample collection, without the hospital wait.</p></div>
         {footerNavigation.length > 0 && <nav aria-label="Footer navigation" className="fisher-footer-links">
@@ -46,6 +47,6 @@ export function SiteShell({ children, navigation = [], subtitle, primaryAction, 
         </nav>}
         <small>© {new Date().getFullYear()} Fisher Clinical Care · Lagos, Nigeria</small>
       </div>
-    </footer>
+    </footer>}
   </div>;
 }
