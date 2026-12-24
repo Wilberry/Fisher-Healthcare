@@ -8,7 +8,7 @@ export function betterAuthSelected(){return process.env.FISHER_PATIENT_AUTH_PROV
 export type FisherAuthConfig={
  origin:string;issuer:string;databaseUrl:string;secret:string;
  registration:boolean;termsVersion:string;termsUrl:string;privacyUrl:string;
- smtpUrl:string;mailFrom:string;local:boolean;
+ smtpUrl:string;mailFrom:string;local:boolean;trustProxy?:boolean;
  google?:{clientId:string;clientSecret:string};apple?:{clientId:string;clientSecret:string};
 };
 const policyPath=(value:string|undefined,origin:string)=>{
@@ -37,7 +37,7 @@ export function getFisherAuthConfig():FisherAuthConfig|null{
  if(registration&&(!/^[A-Za-z0-9._-]{1,64}$/.test(termsVersion)||!termsUrl||!privacyUrl))return null;
  const googleId=process.env.FISHER_AUTH_GOOGLE_CLIENT_ID,googleSecret=process.env.FISHER_AUTH_GOOGLE_CLIENT_SECRET;
  const appleId=process.env.FISHER_AUTH_APPLE_CLIENT_ID,appleSecret=process.env.FISHER_AUTH_APPLE_CLIENT_SECRET;
- return {origin:origin.origin,issuer:origin.origin+'/api/auth',databaseUrl,secret,registration,termsVersion,termsUrl:termsUrl??'',privacyUrl:privacyUrl??'',smtpUrl,mailFrom,local,
+ return {origin:origin.origin,issuer:origin.origin+'/api/auth',databaseUrl,secret,registration,termsVersion,termsUrl:termsUrl??'',privacyUrl:privacyUrl??'',smtpUrl,mailFrom,local,trustProxy:!local&&process.env.FISHER_AUTH_TRUST_PROXY==='fisher-private-ingress',
   ...(googleId&&googleSecret?{google:{clientId:googleId,clientSecret:googleSecret}}:{}),...(appleId&&appleSecret?{apple:{clientId:appleId,clientSecret:appleSecret}}:{})};
 }
 

@@ -1,8 +1,9 @@
+import { fisherAuthRequestUrl } from './better-auth-origin';
 import 'server-only';
 import { readBoundedText, rejectsCrossOrigin, secureLocalReturn, verifiedOrigin } from '@fisher/auth';
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
 import { cookies, headers } from 'next/headers';
-import { betterAuthSelected } from './better-auth-config';
+import { betterAuthSelected, getFisherAuthConfig } from './better-auth-config';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 
 export type PatientIntent='login'|'register';
@@ -163,6 +164,10 @@ export async function exchangeCode(code:string,pending:Pending):Promise<PatientS
 }
 export function crossSiteRequest(request:Request):boolean{
  const local=process.env.NODE_ENV!=='production'&&process.env.FISHER_AUTH_ALLOW_LOOPBACK_HTTP==='synthetic-only';
+ if(betterAuthSelected()){
+  const config=getFisherAuthConfig();
+  return !config||!fisherAuthRequestUrl(request,config)||request.headers.get('origin')!==config.origin;
+ }
  return rejectsCrossOrigin(request,process.env.FISHER_WEB_ORIGIN,local);
 }
 
