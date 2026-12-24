@@ -358,15 +358,16 @@
 @media(prefers-reduced-motion:reduce){.fisher-connection-wave{animation:none}}
 @media(forced-colors:active){.fisher-connection-card,.fisher-connection-art{border:1px solid CanvasText;box-shadow:none}.fisher-connection-orbit{display:none}.fisher-connection-eyebrow span{background:CanvasText}}
 
-/* Both editorial cards drift briefly when they enter view. No visible
-   pause control, no endless movement, and no movement with reduced motion. */
+/* Both editorial cards float continuously while visible. They stop offscreen
+   and remain static when the user prefers reduced motion. */
 .fisher-floating-layer{position:absolute;inset:0;pointer-events:none;z-index:2}
 .fisher-floating-layer .fisher-hero-float{animation:none}
 .fisher-floating-layer .fisher-hero-float--top{--fisher-card-drift:-9px}
 .fisher-floating-layer .fisher-hero-float--bottom{--fisher-card-drift:7px}
 @media(prefers-reduced-motion:no-preference){
- .fisher-floating-layer[data-motion-visible=true] .fisher-hero-float{animation:fisher-card-drift 4.8s ease-in-out both}
- @keyframes fisher-card-drift{0%,50%,100%{translate:0 0}25%,75%{translate:0 var(--fisher-card-drift)}}
+ .fisher-floating-layer[data-motion-visible=true] .fisher-hero-float--top{animation:fisher-card-drift 5.5s ease-in-out infinite}
+ .fisher-floating-layer[data-motion-visible=true] .fisher-hero-float--bottom{animation:fisher-card-drift 6s -2.7s ease-in-out infinite}
+ @keyframes fisher-card-drift{0%,100%{translate:0 0}50%{translate:0 var(--fisher-card-drift)}}
 }
 @media(max-width:520px){.fisher-floating-layer .fisher-hero-float--top{--fisher-card-drift:-5px}.fisher-floating-layer .fisher-hero-float--bottom{--fisher-card-drift:4px}}
 @media(prefers-reduced-motion:reduce){.fisher-floating-layer .fisher-hero-float{animation:none;translate:none}}
@@ -439,3 +440,62 @@
 @media(max-width:350px){.fisher-account-entry{padding-inline:9px}.fisher-account-entry-card{padding:17px}.fisher-account-entry-help a{margin-left:0}.fisher-account-entry-tabs a{font-size:.82rem}.fisher-account-entry-description{font-size:.94rem}}
 @media(prefers-reduced-motion:no-preference){.fisher-account-entry-card{animation:fisher-rise .55s var(--fisher-ease) both}.fisher-account-entry-visual-copy{animation:fisher-rise .65s .06s var(--fisher-ease) both}}
 @media(forced-colors:active){.fisher-account-entry-grid,.fisher-account-entry-alert,.fisher-account-entry-tabs,.fisher-account-entry-steps li{background:Canvas;border:1px solid CanvasText}.fisher-account-entry-tabs a[aria-current=page]{outline:2px solid Highlight}.fisher-entry-action:disabled{color:GrayText}}
+
+/* Auth layout: conventional identity controls and socials, not a credential
+   transport. Disabled presentation is expressly distinguished from activation. */
+.fisher-account-entry-card{padding:clamp(25px,4.4vw,50px)}
+.fisher-account-entry-visual{justify-content:center}
+.fisher-account-entry-lock{width:48px;height:48px;border-radius:15px;margin-bottom:15px}
+.fisher-account-entry-tabs{margin-bottom:20px}
+.fisher-account-entry-card h1{font-size:clamp(1.9rem,3.5vw,2.45rem);margin-bottom:11px}
+.fisher-account-entry-description{margin-bottom:17px}
+.fisher-auth-availability{display:flex;align-items:flex-start;gap:10px;background:#edf8f3;border:1px solid #cde6da;border-radius:13px;padding:11px 12px;margin-bottom:17px}
+.fisher-auth-availability-dot{width:8px;height:8px;flex:none;background:#0aa897;border-radius:50%;margin-top:7px;box-shadow:0 0 0 4px #0aa89717}
+.fisher-auth-availability strong,.fisher-auth-availability small{display:block;line-height:1.45}
+.fisher-auth-availability strong{font-size:.84rem;color:var(--fisher-navy);font-weight:800}
+.fisher-auth-availability small{color:var(--fisher-muted);font-size:.79rem;margin-top:3px}
+.fisher-auth-design{display:grid;gap:14px}
+.fisher-auth-socials{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.fisher-auth-social{display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid #747775;border-radius:12px;background:#fff;color:#1f1f1f;font-family:Arial,sans-serif;font-size:.85rem;font-weight:600;min-height:49px;padding:8px 10px;white-space:nowrap;min-width:0}
+.fisher-auth-social img{object-fit:contain;flex:none}
+.fisher-auth-social--apple{border-color:#85878a;color:#171719}
+.fisher-auth-social:disabled{opacity:.88;cursor:not-allowed}
+.fisher-auth-divider{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;color:var(--fisher-muted)}
+.fisher-auth-divider span{height:1px;background:#dce8e3}
+.fisher-auth-divider p{font-size:.78rem;margin:0;white-space:nowrap}
+.fisher-auth-fields{display:grid;gap:13px}
+.fisher-auth-name-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fisher-auth-field{display:grid;gap:6px;min-width:0}
+.fisher-auth-field>label{font-size:.89rem;color:var(--fisher-navy);font-weight:750;line-height:1.35}
+.fisher-auth-input{display:flex;gap:10px;align-items:center;min-height:50px;padding:1px 14px;border:1px solid #bfd4cc;background:#fbfdfc;border-radius:13px;transition:border-color .2s,box-shadow .2s;min-width:0}
+.fisher-auth-input>span{display:grid;place-items:center;color:#658278;flex:none}
+.fisher-auth-input svg{width:19px;height:19px}
+.fisher-auth-input input{width:100%;background:transparent;border:none;padding:0;min-height:47px;min-width:0;color:var(--fisher-ink);box-shadow:none;outline:none;font-size:.93rem}
+.fisher-auth-input input::placeholder{color:#647589;opacity:1}
+.fisher-auth-input input:disabled{opacity:1;-webkit-text-fill-color:#647589;cursor:not-allowed}
+.fisher-auth-input:focus-within{border-color:#0b897b;box-shadow:0 0 0 3px #0aa89720}
+.fisher-auth-input input:focus-visible{outline:none}
+.fisher-auth-eye{display:grid;place-items:center;padding:7px;background:none;border:0;color:var(--fisher-teal-dark);min-width:34px;min-height:34px;border-radius:9px;flex:none}
+.fisher-auth-eye:disabled{opacity:.8;cursor:not-allowed}
+.fisher-auth-hint{font-size:.77rem;line-height:1.35;color:var(--fisher-muted)}
+.fisher-auth-options{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:.84rem;color:var(--fisher-muted)}
+.fisher-auth-options label{display:flex;align-items:center;gap:7px;min-height:28px}
+.fisher-auth-options input[type=checkbox]{width:17px;height:17px;accent-color:var(--fisher-teal-dark);margin:0;flex:none}
+.fisher-auth-options a{font-size:.84rem;font-weight:750;color:var(--fisher-teal-dark)}
+.fisher-auth-consent label{line-height:1.45;align-items:flex-start}
+.fisher-auth-consent input{margin-top:2px!important}
+.fisher-auth-design .fisher-entry-action{margin-bottom:0}
+.fisher-entry-action.fisher-auth-primary:disabled{background:#50476d;color:#fff;border-color:#50476d;opacity:1;box-shadow:none}
+.fisher-auth-existing-provider{margin-top:16px}
+.fisher-auth-existing-provider>div{flex:1;min-width:0}
+.fisher-auth-existing-provider .fisher-entry-action{margin:9px 0 0}
+.fisher-account-entry-switch{margin-top:15px}
+@media(max-width:520px){
+ .fisher-auth-socials{grid-template-columns:1fr}
+ .fisher-auth-social{min-height:47px;font-size:.9rem}
+ .fisher-account-entry-card{padding:20px}
+ .fisher-account-entry-visual{display:none}
+ .fisher-account-entry-grid{border-radius:22px}
+}
+@media(max-width:350px){.fisher-account-entry-card{padding:15px}.fisher-auth-name-grid{grid-template-columns:1fr}.fisher-auth-input{min-height:47px;padding-inline:10px}.fisher-auth-options{font-size:.79rem}}
+@media(forced-colors:active){.fisher-auth-input,.fisher-auth-social,.fisher-auth-availability{background:Canvas;color:CanvasText;border:1px solid CanvasText}.fisher-entry-action.fisher-auth-primary:disabled{background:Canvas;color:GrayText;border:1px solid GrayText}}

@@ -1,0 +1,13 @@
+import type { Metadata } from 'next';
+import { AccountEntry } from '../../components/account-entry';
+import { readSession, safeLocalRedirect } from '../../lib/patient-auth';
+import { scalarQuery } from '../../lib/public-api';
+
+export const dynamic='force-dynamic';
+export const metadata:Metadata={title:'Reset password | Fisher Clinical Care',robots:{index:false,follow:false}};
+export default async function ForgotPassword({searchParams}:{searchParams:Promise<{next?:string|string[]}>}){
+ const query=await searchParams;
+ const next=safeLocalRedirect(scalarQuery(query.next,300));
+ const session=await readSession();
+ return <AccountEntry mode="recover" next={next} signedIn={Boolean(session)} enabled={false}/>;
+}

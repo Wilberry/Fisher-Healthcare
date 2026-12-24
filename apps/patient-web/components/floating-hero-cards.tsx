@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
-/** A short, gentle, decorative movement on entry into view. No control or
- * continuous motion is needed; reduced-motion stays fully still. */
+/** Continuous, gentle motion while the cards are visible. No visible
+ * control; reduced-motion stays fully still. */
 export function FloatingHeroCards({children}:{children:ReactNode}){
   const layer=useRef<HTMLDivElement>(null);
   const [visible,setVisible]=useState(false);

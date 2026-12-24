@@ -426,3 +426,19 @@ html[data-fisher-scrolled] .fisher-header--glass{box-shadow:0 15px 38px -19px #2
   100%{stroke-dashoffset:0;fill-opacity:0;stroke-opacity:0}
 }
 @media(prefers-reduced-motion:reduce){.fisher-loader--drawing .fisher-loader-emblem path{animation:none;stroke:none;stroke-dashoffset:0;fill-opacity:1}}
+
+/* More translucent patient shell, while preserving a strong white highlight
+   and opaque fallback for older/forced-colors displays. */
+@supports ((backdrop-filter:blur(24px)) or (-webkit-backdrop-filter:blur(24px))){
+ .fisher-header--glass{
+  background:linear-gradient(120deg,rgba(255,255,255,.69),rgba(245,252,249,.56));
+  backdrop-filter:blur(27px) saturate(165%);-webkit-backdrop-filter:blur(27px) saturate(165%);
+  border-color:rgba(188,223,210,.68);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 12px 34px -19px #21195358
+ }
+ html[data-fisher-scrolled] .fisher-header--glass{
+  background:linear-gradient(120deg,rgba(255,255,255,.73),rgba(250,255,252,.65));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.83),0 17px 42px -20px #2119535c
+ }
+ .fisher-menu-panel{background:rgba(255,255,255,.95);backdrop-filter:blur(26px) saturate(150%);-webkit-backdrop-filter:blur(26px) saturate(150%)}
+}
+@media(forced-colors:active){.fisher-header--glass,html[data-fisher-scrolled] .fisher-header--glass,.fisher-menu-panel{background:Canvas;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;border:1px solid CanvasText}}
