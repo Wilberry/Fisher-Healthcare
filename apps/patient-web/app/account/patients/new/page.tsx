@@ -6,7 +6,7 @@ import { PatientRequestForm } from './patient-request-form';
 export const dynamic='force-dynamic';
 export default async function NewPatientPage(){
  const session=await readSession();
- return <SiteShell subtitle="Family profiles" navigation={[
+ return <SiteShell scope="account" subtitle="Family profiles" navigation={[
   {href:'/account',label:'My account'},{href:'/book',label:'Booking planner'}
  ]}>
   <section className="fisher-section"><div className="fisher-container">

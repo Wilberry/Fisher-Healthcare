@@ -15,18 +15,18 @@ export default async function BookPage({searchParams}:{searchParams:Promise<{tie
  if(uuidQuery(params.test))retryParams.set('test',uuidQuery(params.test));
  if(uuidQuery(params.lab))retryParams.set('lab',uuidQuery(params.lab));
  const retryHref='/book'+(retryParams.size?'?'+retryParams.toString():'');
- return <SiteShell navigation={[{href:'/',label:'Home'},{href:'/tests',label:'Tests & pricing'},{href:'/support',label:'Customer care'}]} secondaryAction={{href:'/sign-in',label:'Sign in'}}>
+ return <SiteShell>
   <section className="fisher-planner-hero"><div className="fisher-container">
    <p className="fisher-eyebrow">Home and workplace collection</p><h1 className="fisher-section-title">Plan your diagnostic collection</h1>
    <p className="fisher-lead">Choose your tests, collection service and available window. Review your quotation before verifying patient details.</p>
   </div></section>
   <section className="fisher-section fisher-planner-section"><div className="fisher-container">
    {bookingEnabled?<Notice title="Controlled testing only">Only approved synthetic bookings and test payments may be used here. Do not enter real patient information.</Notice>:
-    <Notice title="Online booking is not yet open">You can explore approved catalogue options. Collection reservations and payments remain disabled.</Notice>}
+    <Notice title="Bookings unavailable">You can still explore diagnostic tests.</Notice>}
    {unavailable?<ConnectionScreen compact kind="service" title="Collection options unavailable" description="We could not load the collection catalogue. Please try again shortly." retryHref={retryHref}/>:
     offered.items.length&&partners.items.length&&areas.items.length?
      <BookingPlanner tests={offered.items} labs={partners.items} zones={areas.items} initialTier={params.tier==='premium'?'premium':'regular'} initialTestId={uuidQuery(params.test)} initialLabId={uuidQuery(params.lab)} bookingEnabled={bookingEnabled}/>:
-     <div className="fisher-quiet-state"><h2>Collection options are being prepared</h2><p>Approved tests, laboratories, service zones and collection capacity must be configured before appointment planning opens.</p><Link href="/tests" className="fisher-button fisher-button--secondary">Explore the test catalogue</Link></div>}
+     <div className="fisher-quiet-state"><h2>No collection options available</h2><Link href="/tests" className="fisher-button fisher-button--secondary">Explore the test catalogue</Link></div>}
   </div></section>
  </SiteShell>;
 }

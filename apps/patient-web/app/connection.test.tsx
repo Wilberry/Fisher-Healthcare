@@ -55,7 +55,8 @@ describe('patient connectivity and recovery',()=>{
     vi.stubEnv('NODE_ENV','production');
     vi.stubGlobal('fetch',vi.fn().mockRejectedValue(new Error('offline')));
     const html=renderToStaticMarkup(await BookPage({searchParams:Promise.resolve({tier:'premium'})}));
-    expect(html).toContain('Online booking is not yet open');
+    expect(html).toContain('Bookings unavailable');
+    expect(html).not.toContain('Collection reservations and payments remain disabled.');
     expect(html).toContain('Collection options unavailable');
     expect(html).toContain('/book?tier=premium');
   });

@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { Card, Notice, StatusPill } from '@fisher/ui';
+import { Card, StatusPill } from '@fisher/ui';
 import { SiteShell } from '../components/patient-site-shell';
 import { FloatingHeroCards } from '../components/floating-hero-cards';
 
@@ -39,13 +39,7 @@ const trust: Array<{ icon:IconName; title:string; description:string }> = [
 ];
 
 export default function Home() {
-  return <SiteShell navigation={[
-    { href: '#how-it-works', label: 'How it works' },
-    { href: '#services', label: 'Our services' },
-    { href: '#safety', label: 'Safety' },
-    { href: '/tests', label: 'Tests & pricing' },
-    { href: '/support', label: 'Customer care' }
-  ]} secondaryAction={{href:'/sign-in',label:'Sign in'}} primaryAction={{href:'#booking',label:'Explore collection'}} footerNavigation={[
+  return <SiteShell footerNavigation={[
     {href:'#how-it-works',label:'How it works'},{href:'#safety',label:'Safety'},{href:'/support',label:'Customer care'}
   ]}>
     <section className="fisher-hero" aria-labelledby="hero-title">
@@ -59,7 +53,6 @@ export default function Home() {
             <a className="fisher-button fisher-button--secondary" href="#how-it-works">See how it works</a>
           </div>
           <div className="fisher-hero-values"><span><Icon name="check"/>Patient-centered care</span><span><Icon name="check"/>Clear collection windows</span></div>
-          <p className="fisher-launch-note">The Lagos pilot is not yet accepting bookings. Explore the diagnostic and collection options while services are being prepared.</p>
         </div>
         <div className="fisher-hero-visual">
           <div className="fisher-hero-photo">
@@ -76,7 +69,7 @@ export default function Home() {
 
     <section className="fisher-section fisher-how" id="how-it-works">
       <div className="fisher-container">
-        <div data-fisher-reveal className="fisher-centered-heading"><p className="fisher-eyebrow">Simple from start to finish</p><h2 className="fisher-section-title">How Fisher Clinical Care will work</h2>
+        <div data-fisher-reveal className="fisher-centered-heading"><p className="fisher-eyebrow">Simple from start to finish</p><h2 className="fisher-section-title">How Fisher Clinical Care works</h2>
         <p className="fisher-lead">Three clear steps, from choosing a collection to securely accessing laboratory-validated results.</p></div>
         <div data-fisher-reveal className="fisher-grid fisher-steps">
           {steps.map((step,i) => <Card key={step.title} className="fisher-step-card">
@@ -135,7 +128,6 @@ export default function Home() {
         <p className="fisher-eyebrow">Plan a home visit</p><h3>Start with the tests you need</h3>
         <p>Choose an available laboratory, service area and collection window before reviewing your price.</p>
         <ol className="fisher-booking-mini-steps"><li><span>1</span> Select tests &amp; collection options</li><li><span>2</span> Review your quotation</li><li><span>3</span> Verify patient details &amp; continue</li></ol>
-        <Notice title="Online booking is not yet open">Service availability and payments remain subject to launch approval.</Notice>
         <Link className="fisher-button fisher-button--primary fisher-full-width" href="/book">Explore collection options</Link>
         <p className="fisher-account-link">Already have an account? <Link href="/sign-in">Sign in securely</Link></p>
       </Card>

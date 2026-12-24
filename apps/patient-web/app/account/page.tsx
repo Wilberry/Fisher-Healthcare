@@ -11,7 +11,7 @@ export default async function AccountPage({searchParams}:{searchParams:Promise<{
  const auth=(await searchParams).auth;
  const signedOut=!account.signedIn&&auth==='signed_out';
  const failed=!account.signedIn&&auth==='failed';
- return <SiteShell subtitle="Patient and family account" navigation={[
+ return <SiteShell scope="account" subtitle="Patient and family account" navigation={[
   {href:'/',label:'Home'},{href:'/tests',label:'Diagnostic tests'},{href:'/book',label:'Plan a booking'},{href:'/support',label:'Support'}
  ]}>
   <section className="fisher-section"><div className="fisher-container">

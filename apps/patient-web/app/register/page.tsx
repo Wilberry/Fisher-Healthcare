@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { AccountEntry } from '../../components/account-entry';
-import { patientRegistrationAvailable, readSession, safeLocalRedirect } from '../../lib/patient-auth';
+import { patientRegistrationAvailable, patientLoginAvailable, readSession, safeLocalRedirect } from '../../lib/patient-auth';
 import { scalarQuery } from '../../lib/public-api';
 
 export const dynamic='force-dynamic';
@@ -9,5 +9,5 @@ export default async function Register({searchParams}:{searchParams:Promise<{nex
  const query=await searchParams;
  const next=safeLocalRedirect(scalarQuery(query.next,300));
  const session=await readSession();
- return <AccountEntry mode="register" next={next} signedIn={Boolean(session)} enabled={patientRegistrationAvailable()} failed={query.auth==='failed'}/>;
+ return <AccountEntry mode="register" next={next} signedIn={Boolean(session)} loginEnabled={patientLoginAvailable()} registrationEnabled={patientRegistrationAvailable()} enabled={patientRegistrationAvailable()} failed={query.auth==='failed'}/>;
 }

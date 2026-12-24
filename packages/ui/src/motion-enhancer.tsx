@@ -129,7 +129,7 @@ export function MotionEnhancer() {
       clearStored();
       if (reduced.matches || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const anchor = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href]') : null;
-      if (!anchor || anchor.hasAttribute('download') || (anchor.target && anchor.target !== '_self') ||
+      if (!anchor || anchor.hasAttribute('data-fisher-in-place') || anchor.hasAttribute('download') || (anchor.target && anchor.target !== '_self') ||
           anchor.getAttribute('aria-disabled') === 'true') return;
       const target = navigationTarget(anchor.href, location.href);
       if (!target) return;

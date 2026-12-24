@@ -12,6 +12,8 @@ describe('auth presentation without credential transport',()=>{
   expect(html).toContain('/forgot-password?next=%2Fbook');
   expect(html).toContain('Continue with Google');
   expect(html).toContain('Continue with Apple');
+  expect(html.indexOf('fisher-auth-primary')).toBeLessThan(html.indexOf('Continue with Google'));
+  expect(html.indexOf('fisher-auth-primary')).toBeLessThan(html.indexOf('Continue with Apple'));
   expect(html).toContain('/auth/google-g.png');
   expect(html).toContain('/auth/apple-mark.png');
   for(const input of html.match(/<input[^>]*>/g)??[]){expect(input).toContain('disabled=""');expect(input).not.toMatch(/\sname=/);}
@@ -22,6 +24,8 @@ describe('auth presentation without credential transport',()=>{
   const html=renderToStaticMarkup(<AuthFormDesign mode="register" next="/account"/>);
   for(const label of ['First name','Last name','Email address','Password','Confirm password','Terms of Service and Privacy Notice','Continue with Google','Continue with Apple'])expect(html).toContain(label);
   expect(html.match(/type="password"/g)).toHaveLength(2);
+  expect(html.indexOf('fisher-auth-primary')).toBeLessThan(html.indexOf('Continue with Google'));
+  expect(html.indexOf('fisher-auth-primary')).toBeLessThan(html.indexOf('Continue with Apple'));
   expect(html).not.toContain('<form');
   expect(html).not.toContain('type="submit"');
   expect(html).not.toContain('href="/auth/login');

@@ -42,7 +42,7 @@ export default async function BookingDetail({params}:{params:Promise<{id:string}
    }
   }catch{/* Fail closed with no available schedule alternatives. */}
  }
- return <SiteShell subtitle="Booking details" navigation={[
+ return <SiteShell scope="account" subtitle="Booking details" navigation={[
   {href:'/account',label:'My account'},{href:'/book',label:'New booking'}
  ]}>
   <section className="fisher-section"><div className="fisher-container">

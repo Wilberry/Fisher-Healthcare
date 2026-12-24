@@ -1,9 +1,12 @@
+'use client';
+
 import Link from 'next/link';
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
 import { SiteShell } from './patient-site-shell';
 import { AuthFormDesign } from './auth-form-design';
 
 type Mode='login'|'register'|'recover';
-type Props={mode:Mode;next:string;signedIn:boolean;enabled:boolean;failed?:boolean};
+type Props={mode:Mode;next:string;signedIn:boolean;enabled:boolean;loginEnabled?:boolean;registrationEnabled?:boolean;failed?:boolean};
 
 function AccountIcon({name}:{name:'shield'|'lock'|'arrow'}){
  const paths={
@@ -13,31 +16,79 @@ function AccountIcon({name}:{name:'shield'|'lock'|'arrow'}){
  };
  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
 }
-export function AccountEntry({mode,next,signedIn,enabled,failed=false}:Props){
- const registering=mode==='register';
+export function AccountEntry({mode:initialMode,next,signedIn,enabled:initialEnabled,loginEnabled,registrationEnabled,failed:initialFailed=false}:Props){
+ const [mode,setMode]=useState(initialMode);
+ const [changed,setChanged]=useState(false);
+ const [showInitialNotice,setShowInitialNotice]=useState(true);
+ const tabs=useRef<HTMLElement>(null);
+ const panel=useRef<HTMLDivElement>(null);
+ const previousHeight=useRef(0);
+ const resizeAnimation=useRef<Animation|null>(null);
  const recovery=mode==='recover';
+ const registering=mode==='register';
+ const enabled=recovery?initialEnabled:registering?(registrationEnabled??(initialMode==='register'&&initialEnabled)):(loginEnabled??(initialMode==='login'&&initialEnabled));
+ const failed=showInitialNotice&&initialFailed;
+
  const nextParam=next==='/account'?'':'?next='+encodeURIComponent(next);
+ const urlFor=(target:'login'|'register')=>(target==='register'?'/register':'/sign-in')+nextParam;
+ function rememberHeight(){
+  previousHeight.current=panel.current?.getBoundingClientRect().height??0;
+  resizeAnimation.current?.cancel();
+ }
+ function changeMode(event:MouseEvent<HTMLAnchorElement>,target:'login'|'register',fromFooter=false){
+  if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.altKey||event.shiftKey)return;
+  event.preventDefault();
+  if(mode===target||panel.current?.querySelector('[aria-busy=true]'))return;
+  rememberHeight();
+  window.history.pushState(null,'',urlFor(target));
+  setShowInitialNotice(false);setChanged(true);setMode(target);
+  if(fromFooter)tabs.current?.querySelector<HTMLAnchorElement>(target==='register'?'a:last-child':'a:first-of-type')?.focus();
+ }
+ useEffect(()=>{
+  if(initialMode==='recover')return;
+  const restore=()=>{
+   const target=window.location.pathname==='/register'?'register':window.location.pathname==='/sign-in'?'login':null;
+   if(!target)return;
+   rememberHeight();setChanged(true);setMode(target);
+   setShowInitialNotice(target===initialMode&&new URLSearchParams(window.location.search).has('auth'));
+  };
+  window.addEventListener('popstate',restore);
+  return ()=>{window.removeEventListener('popstate',restore);resizeAnimation.current?.cancel();};
+ },[initialMode]);
+ useLayoutEffect(()=>{
+  if(mode==='recover')return;
+  document.title=(mode==='register'?'Create account':'Sign in')+' | Fisher Clinical Care';
+  const element=panel.current,from=previousHeight.current;
+  previousHeight.current=0;
+  if(!element||!from||typeof element.animate!=='function'||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const to=element.getBoundingClientRect().height;
+  if(Math.abs(from-to)<1)return;
+  resizeAnimation.current=element.animate([{height:from+'px',overflow:'clip'},{height:to+'px',overflow:'clip'}],{duration:420,easing:'cubic-bezier(.22,1,.36,1)'});
+ },[mode]);
+
  const authHref='/auth/login?'+new URLSearchParams({... (registering?{intent:'register'}:{}),next}).toString();
- return <SiteShell navigation={[{href:'/',label:'Home'},{href:'/tests',label:'Tests & pricing'},{href:'/support',label:'Customer care'}]}>
-  <section className="fisher-account-entry" aria-labelledby="fisher-account-heading">
+ return <SiteShell>
+  <section className={'fisher-account-entry'+(!recovery?' fisher-account-entry--minimal':'')} aria-labelledby="fisher-account-heading">
    <div className="fisher-account-entry-grid">
     <div className="fisher-account-entry-card">
      <div className="fisher-account-entry-lock"><AccountIcon name="lock"/></div>
-     {!recovery&&<nav className="fisher-account-entry-tabs" aria-label="Account access">
-      <Link href={'/sign-in'+nextParam} aria-current={!registering?'page':undefined}>Sign in</Link>
-      <Link href={'/register'+nextParam} aria-current={registering?'page':undefined}>Create account</Link>
+     {!recovery&&<nav ref={tabs} className="fisher-account-entry-tabs" aria-label="Account access" data-mode={mode} data-changed={changed}>
+      <a data-fisher-in-place href={urlFor('login')} onClick={e=>changeMode(e,'login')} aria-current={!registering?'page':undefined}>Sign in</a>
+      <a data-fisher-in-place href={urlFor('register')} onClick={e=>changeMode(e,'register')} aria-current={registering?'page':undefined}>Create account</a>
      </nav>}
+     <div ref={panel} className="fisher-auth-switch-panel"><div key={mode} className={changed?'fisher-auth-switch-content fisher-auth-switch-content--changed':'fisher-auth-switch-content'} data-mode={mode}>
      <p className="fisher-eyebrow">{recovery?'Account recovery':registering?'Get started':'Welcome back'}</p>
      <h1 id="fisher-account-heading">{recovery?'Reset your password':registering?'Create your Fisher account':'Sign in to your Fisher account'}</h1>
-     <p className="fisher-account-entry-description">{recovery?'Enter the email address associated with your account to request a secure reset link.':registering?'Your private space for managing collections, family profiles and authorized results.':'Access your bookings, authorized family profiles and released laboratory results in one secure place.'}</p>
+     {recovery&&<p className="fisher-account-entry-description">Enter the email address associated with your account to request a secure reset link.</p>}
      {failed&&<div className="fisher-account-entry-alert fisher-account-entry-alert--error" role="status"><strong>We couldn’t complete account access.</strong><p>Please try again. No account access was granted from the unsuccessful attempt.</p></div>}
      {signedIn?<><div className="fisher-account-entry-alert" role="status"><strong>You’re already signed in</strong><p>Continue to your verified Fisher account.</p></div><Link className="fisher-button fisher-button--primary fisher-entry-action" href={next}>Continue to your account <AccountIcon name="arrow"/></Link></>:
       <>
-       <div className="fisher-auth-availability" role="status"><span className="fisher-auth-availability-dot"/><div><strong>{recovery?'Password recovery is not available yet':enabled?'Email and social access are not available yet':registering?'Registration is not available yet':'Sign-in is not available yet'}</strong><small>{enabled&&!recovery?'Use the existing secure identity service below.':'Account access opens when authentication is connected. Do not enter real credentials.'}</small></div></div>
+       {recovery&&<div className="fisher-auth-availability" role="status"><span className="fisher-auth-availability-dot"/><div><strong>Password recovery is not available yet</strong><small>Account access opens when authentication is connected. Do not enter real credentials.</small></div></div>}
        <AuthFormDesign mode={mode} next={next}/>
        {!recovery&&enabled&&<div className="fisher-account-entry-provider fisher-auth-existing-provider"><AccountIcon name="shield"/><div><p>Alternatively, use the configured secure identity service.</p><a className="fisher-button fisher-button--secondary fisher-entry-action" href={authHref}>{registering?'Create account securely':'Continue to secure sign-in'}<AccountIcon name="arrow"/></a></div></div>}
       </>}
-     <div className="fisher-account-entry-switch">{recovery?<>Remembered your password? <Link href={'/sign-in'+nextParam}>Back to sign in</Link></>:registering?<>Already have an account? <Link href={'/sign-in'+nextParam}>Sign in</Link></>:<>New to Fisher? <Link href={'/register'+nextParam}>Create an account</Link></>}</div>
+     <div className="fisher-account-entry-switch">{recovery?<>Remembered your password? <Link href={'/sign-in'+nextParam}>Back to sign in</Link></>:registering?<>Already have an account? <a data-fisher-in-place href={urlFor('login')} onClick={e=>changeMode(e,'login',true)}>Sign in</a></>:<>New to Fisher? <a data-fisher-in-place href={urlFor('register')} onClick={e=>changeMode(e,'register',true)}>Create an account</a></>}</div>
+     </div></div>
      <div className="fisher-account-entry-help"><AccountIcon name="shield"/><span>Account privacy comes first.</span><Link href="/support">Account help</Link></div>
     </div>
    </div>
