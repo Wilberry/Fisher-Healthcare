@@ -1,0 +1,3 @@
+# Focused patient authentication layout
+Removed the editorial portrait and benefit panel from the shared account entry. Sign-in, registration and recovery use a centered single-column card with consistent spacing. Credentials and social controls remain disabled until the separately requested identity integration is tested and configured.
+Frozen dependencies, shared UI and Patient Web lint, 37 targeted tests, production build and typecheck passed. Isolated Chromium confirmed the three pages centered, no portrait/benefits and no horizontal overflow at 320, 390, 768, 1024 and 1440 pixels; disabled submission remained intact. No backend, staff app, booking or payment change.

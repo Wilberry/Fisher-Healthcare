@@ -1,4 +1,3 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import { SiteShell } from './patient-site-shell';
 import { AuthFormDesign } from './auth-form-design';
@@ -6,22 +5,14 @@ import { AuthFormDesign } from './auth-form-design';
 type Mode='login'|'register'|'recover';
 type Props={mode:Mode;next:string;signedIn:boolean;enabled:boolean;failed?:boolean};
 
-function AccountIcon({name}:{name:'shield'|'calendar'|'users'|'lock'|'arrow'|'check'}){
+function AccountIcon({name}:{name:'shield'|'lock'|'arrow'}){
  const paths={
   shield:<><path d="M12 3 4.5 6v6c0 5 3.5 7.4 7.5 9 4-1.6 7.5-4 7.5-9V6z"/><path d="m8.5 12 2.4 2.4 4.7-4.8"/></>,
-  calendar:<><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4m8-4v4M4 10h16m-11 5 2 2 4-4"/></>,
-  users:<><circle cx="10" cy="8" r="3"/><path d="M3 20v-2a7 7 0 0 1 14 0v2M17 5a3 3 0 0 1 0 6m4 9v-2a6 6 0 0 0-3-5"/></>,
   lock:<><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></>,
   arrow:<path d="M4 12h16m-6-6 6 6-6 6"/>,
-  check:<path d="m5 12 4 4L19 6"/>
  };
  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
 }
-const benefits=[
- {icon:'calendar' as const,title:'Collection history',description:'Keep track of your planned diagnostic collections.'},
- {icon:'users' as const,title:'Family profiles',description:'Manage authorized family booking profiles.'},
- {icon:'shield' as const,title:'Private results',description:'Access only results released and authorized for you.'}
-];
 export function AccountEntry({mode,next,signedIn,enabled,failed=false}:Props){
  const registering=mode==='register';
  const recovery=mode==='recover';
@@ -30,15 +21,6 @@ export function AccountEntry({mode,next,signedIn,enabled,failed=false}:Props){
  return <SiteShell navigation={[{href:'/',label:'Home'},{href:'/tests',label:'Tests & pricing'},{href:'/support',label:'Customer care'}]}>
   <section className="fisher-account-entry" aria-labelledby="fisher-account-heading">
    <div className="fisher-account-entry-grid">
-    <aside className="fisher-account-entry-visual" aria-label="Fisher Clinical Care account features">
-     <div className="fisher-account-entry-photo"><Image src="/images/home-comfort.webp" alt="Illustration of a woman comfortable at home" width={880} height={1100} priority sizes="(max-width: 850px) 90vw, 38vw"/></div>
-     <div className="fisher-account-entry-visual-copy">
-      <p className="fisher-account-entry-eyebrow"><span/>Your care, your confidence</p>
-      <h2>Care, on your terms.</h2>
-      <p>One private place for the details that matter to you and your family.</p>
-      <div className="fisher-account-entry-benefits">{benefits.map(item=><div className="fisher-entry-benefit" key={item.title}><span><AccountIcon name={item.icon}/></span><div><strong>{item.title}</strong><small>{item.description}</small></div></div>)}</div>
-     </div>
-    </aside>
     <div className="fisher-account-entry-card">
      <div className="fisher-account-entry-lock"><AccountIcon name="lock"/></div>
      {!recovery&&<nav className="fisher-account-entry-tabs" aria-label="Account access">

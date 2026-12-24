@@ -378,22 +378,7 @@
  /* Patient account entry: real identity-provider handoff, never a simulated
     password form. Layout follows the established navy/teal care identity. */
 .fisher-account-entry{background:radial-gradient(ellipse at 6% 10%,#def3eb 0,transparent 56%),linear-gradient(135deg,#f5faf7,#f7f6fb);padding:clamp(26px,4.5vw,64px) clamp(12px,4vw,48px);min-height:calc(100svh - 90px)}
-.fisher-account-entry-grid{width:min(1140px,100%);margin:auto;display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1fr);border:1px solid #d7e9e2;background:#fff;border-radius:30px;overflow:hidden;box-shadow:0 26px 70px -43px #21195373}
-.fisher-account-entry-visual{position:relative;min-width:0;display:flex;flex-direction:column;background:linear-gradient(168deg,#2b245c,#191743);color:#fff;padding:20px}
-.fisher-account-entry-photo{position:relative;aspect-ratio:1.5/1;min-height:180px;border-radius:21px;overflow:hidden;background:#b6dbcc}
-.fisher-account-entry-photo img{width:100%;height:100%;object-fit:cover;object-position:center 39%;display:block}
-.fisher-account-entry-visual-copy{padding:clamp(19px,3vw,30px) clamp(7px,2vw,18px) 14px}
-.fisher-account-entry-eyebrow{display:flex;align-items:center;gap:7px;color:#bfebe2;font-weight:750;font-size:.73rem;text-transform:uppercase;letter-spacing:.1em;margin:0 0 9px}
-.fisher-account-entry-eyebrow span{width:8px;height:8px;background:#6ed7c4;border-radius:50%}
-.fisher-account-entry-visual h2{font:800 clamp(1.9rem,3.5vw,2.85rem)/1.16 Manrope,sans-serif;letter-spacing:-.045em;margin:0 0 14px;color:#fff}
-.fisher-account-entry-visual-copy>p:not(.fisher-account-entry-eyebrow){font-size:1rem;line-height:1.65;color:#e4e1f0;margin:0 0 23px;max-width:410px}
-.fisher-account-entry-benefits{display:grid;gap:12px}
-.fisher-entry-benefit{display:flex;align-items:center;gap:12px;border:1px solid #ffffff27;border-radius:15px;background:#ffffff10;padding:12px;min-width:0}
-.fisher-entry-benefit>span{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;flex:none;background:#80d8c32e;color:#a6f0dd}
-.fisher-entry-benefit svg{width:23px;height:23px}
-.fisher-entry-benefit strong,.fisher-entry-benefit small{display:block}
-.fisher-entry-benefit strong{color:white;font-weight:750;font-size:.93rem}
-.fisher-entry-benefit small{color:#dce0eb;font-size:.78rem;line-height:1.4}
+.fisher-account-entry-grid{width:min(620px,100%);margin:auto;display:grid;grid-template-columns:minmax(0,1fr);border:1px solid #d7e9e2;background:#fff;border-radius:30px;overflow:hidden;box-shadow:0 26px 70px -43px #21195373}
 .fisher-account-entry-card{padding:clamp(25px,5vw,60px);display:flex;flex-direction:column;justify-content:center;min-width:0}
 .fisher-account-entry-lock{width:54px;height:54px;display:grid;place-items:center;border-radius:17px;border:1px solid #cfe9df;background:#e9f7f2;color:var(--fisher-teal-dark);margin-bottom:20px}
 .fisher-account-entry-lock svg{width:28px;height:28px}
@@ -429,22 +414,16 @@
 @media(max-width:850px){
  .fisher-account-entry-grid{max-width:600px;grid-template-columns:1fr;border-radius:24px}
  .fisher-account-entry-card{grid-row:1;padding:clamp(20px,5vw,35px)}
- .fisher-account-entry-visual{padding:15px;border-radius:0;display:grid;gap:0}
- .fisher-account-entry-photo{aspect-ratio:2/1;min-height:135px;border-radius:15px}
- .fisher-account-entry-visual-copy{padding:20px 7px 9px}
- .fisher-account-entry-visual h2{font-size:1.8rem}
- .fisher-account-entry-benefits{gap:8px}
  .fisher-account-entry-lock{width:46px;height:46px;margin-bottom:15px}
  .fisher-account-entry-tabs{margin-bottom:19px}
 }
 @media(max-width:350px){.fisher-account-entry{padding-inline:9px}.fisher-account-entry-card{padding:17px}.fisher-account-entry-help a{margin-left:0}.fisher-account-entry-tabs a{font-size:.82rem}.fisher-account-entry-description{font-size:.94rem}}
-@media(prefers-reduced-motion:no-preference){.fisher-account-entry-card{animation:fisher-rise .55s var(--fisher-ease) both}.fisher-account-entry-visual-copy{animation:fisher-rise .65s .06s var(--fisher-ease) both}}
+@media(prefers-reduced-motion:no-preference){.fisher-account-entry-card{animation:fisher-rise .55s var(--fisher-ease) both}}
 @media(forced-colors:active){.fisher-account-entry-grid,.fisher-account-entry-alert,.fisher-account-entry-tabs,.fisher-account-entry-steps li{background:Canvas;border:1px solid CanvasText}.fisher-account-entry-tabs a[aria-current=page]{outline:2px solid Highlight}.fisher-entry-action:disabled{color:GrayText}}
 
 /* Auth layout: conventional identity controls and socials, not a credential
    transport. Disabled presentation is expressly distinguished from activation. */
 .fisher-account-entry-card{padding:clamp(25px,4.4vw,50px)}
-.fisher-account-entry-visual{justify-content:center}
 .fisher-account-entry-lock{width:48px;height:48px;border-radius:15px;margin-bottom:15px}
 .fisher-account-entry-tabs{margin-bottom:20px}
 .fisher-account-entry-card h1{font-size:clamp(1.9rem,3.5vw,2.45rem);margin-bottom:11px}
@@ -494,7 +473,6 @@
  .fisher-auth-socials{grid-template-columns:1fr}
  .fisher-auth-social{min-height:47px;font-size:.9rem}
  .fisher-account-entry-card{padding:20px}
- .fisher-account-entry-visual{display:none}
  .fisher-account-entry-grid{border-radius:22px}
 }
 @media(max-width:350px){.fisher-account-entry-card{padding:15px}.fisher-auth-name-grid{grid-template-columns:1fr}.fisher-auth-input{min-height:47px;padding-inline:10px}.fisher-auth-options{font-size:.79rem}}

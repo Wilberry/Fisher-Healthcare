@@ -26,6 +26,9 @@ describe('Patient account entry and provider signup',()=>{
    expect(html).toContain('href="/register"');
    expect(html).toContain('href="/sign-in"');
    expect(html).not.toContain('name="password"');
+   expect(html).not.toContain('Care, on your terms.');
+   expect(html).not.toContain('fisher-account-entry-visual');
+   expect(html).not.toContain('Collection history');
    expect(html).not.toContain('href="/auth/login?');
   }
  });
