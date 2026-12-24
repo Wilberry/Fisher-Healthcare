@@ -53,7 +53,7 @@ export function PatientFooter(){
     <div className="fisher-container fisher-patient-footer-inner">
       <div className="fisher-patient-footer-grid">
         <div className="fisher-footer-identity">
-          <Link href="/" className="fisher-footer-brand" aria-label="Fisher Clinical Care home">
+          <Link href="/" prefetch={false} className="fisher-footer-brand" aria-label="Fisher Clinical Care home">
             <span className="fisher-footer-draw" ref={mark} aria-hidden="true"><BrandMark/></span>
             <span className="fisher-footer-wordmark"><strong>Fisher</strong><small>Clinical Care</small></span>
           </Link>
@@ -63,7 +63,7 @@ export function PatientFooter(){
         <nav className="fisher-footer-directory" aria-label="Footer navigation">
           {groups.map(group=><div className="fisher-footer-group" key={group.title}>
             <h2>{group.title}</h2>
-            <ul>{group.links.map(link=><li key={link.href}><Link href={link.href}>{link.label}</Link></li>)}</ul>
+            <ul>{group.links.map(link=><li key={link.href}><Link href={link.href} prefetch={false}>{link.label}</Link></li>)}</ul>
           </div>)}
         </nav>
       </div>
