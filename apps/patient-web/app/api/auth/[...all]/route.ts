@@ -1,6 +1,7 @@
 import { readBoundedText, secureLocalReturn } from '@fisher/auth';
 import { isIP } from 'node:net';
 import { getFisherAuth } from '../../../../lib/better-auth-server';
+import { fisherAuthRequestUrl } from '../../../../lib/better-auth-origin';
 
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
@@ -31,10 +32,11 @@ function redirectResponse(upstream:Response,origin:string){
 }
 export async function GET(request:Request){
  const service=getFisherAuth();if(!service)return reply({error:'Authentication unavailable'},503);
- const url=new URL(request.url),path=endpoint(url),cfg=service.config;
- if(url.origin!==cfg.origin||url.search.length>8192)return reply({error:'Invalid request'},400);
+ const cfg=service.config,url=fisherAuthRequestUrl(request,cfg);
+ if(!url||url.search.length>8192)return reply({error:'Invalid request'},400);
+ const path=endpoint(url);
  if(path==='jwks'){
-  const result=await service.auth.handler(request);
+  const result=await service.auth.handler(new Request(url,{headers:request.headers}));
   // Only public signing keys are returned; no session header.
   if(!result.ok)return reply({error:'Keys unavailable'},503);
   return new Response(result.body,{status:200,headers:{...noStore,'Content-Type':'application/json'}});
@@ -55,13 +57,14 @@ export async function GET(request:Request){
   return redirectResponse(await service.auth.handler(new Request(url,{headers:request.headers})),cfg.origin);
  }
  if((path==='callback/google'&&cfg.google)||(path==='callback/apple'&&cfg.apple))
-  return redirectResponse(await service.auth.handler(request),cfg.origin);
+  return redirectResponse(await service.auth.handler(new Request(url,{headers:request.headers})),cfg.origin);
  return reply({error:'Not found'},404);
 }
 export async function POST(request:Request){
  const service=getFisherAuth();if(!service)return reply({error:'Authentication unavailable'},503);
- const cfg=service.config,url=new URL(request.url),path=endpoint(url);
- if(url.origin!==cfg.origin)return reply({error:'Invalid request'},400);
+ const cfg=service.config,url=fisherAuthRequestUrl(request,cfg);
+ if(!url)return reply({error:'Invalid request'},400);
+ const path=endpoint(url);
  if(path==='callback/apple'&&cfg.apple){
   if(request.headers.get('origin')!=='https://appleid.apple.com')return reply({error:'Invalid callback'},403);
   try{
