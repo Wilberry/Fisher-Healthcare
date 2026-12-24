@@ -1,7 +1,8 @@
 import 'server-only';
 import { readBoundedText, rejectsCrossOrigin, secureLocalReturn, verifiedOrigin } from '@fisher/auth';
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
+import { betterAuthSelected } from './better-auth-config';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 
 export type PatientIntent='login'|'register';
@@ -47,7 +48,7 @@ function secret():Buffer{
 }
 export function patientLoginAvailable():boolean{
  try{
-  if(!accountAccessEnabled()||!loginConfig()||!verifiedOrigin(process.env.FISHER_API_SERVER_URL,process.env.NODE_ENV!=='production'))return false;
+  if(betterAuthSelected()||!accountAccessEnabled()||!loginConfig()||!verifiedOrigin(process.env.FISHER_API_SERVER_URL,process.env.NODE_ENV!=='production'))return false;
   secret();return true;
  }catch{return false;}
 }
@@ -115,6 +116,16 @@ export function authCookieOptions(maxAge:number){
   sameSite:'lax' as const,path:'/',maxAge};
 }
 export async function readSession():Promise<PatientSession|null>{
+ if(betterAuthSelected()){
+  try{
+   const {getVerifiedBetterPatient}=await import('./better-auth-server');
+   const session=await getVerifiedBetterPatient(await headers());
+   if(!session)return null;
+   // Idempotent, dedicated account writer: a valid identity alone is never a clinical permission.
+   await provisionPatientAccount(session.accessToken);
+   return {type:'session',...session};
+  }catch{return null;}
+ }
  if(!patientLoginAvailable())return null;
  const store=await cookies();
  const payload=unseal(store.get(cookieNames().session)?.value);

@@ -74,3 +74,6 @@ Development milestones are governed by the [Development Roadmap](docs/06-develop
 Phases 1–3 are merged. Phase 4 is under development.
 
 [Development Roadmap](docs/06-development-roadmap.md)
+
+### Approved identity architecture
+Fisher uses [Better Auth (ADR 0006)](docs/adr/0006-better-auth-fisher-identity.md) for the approved patient authentication implementation. Actual production identity remains disabled until the provider/SMTP/terms/database acceptance and release approval. Existing staff OIDC and clinical access remain independent.

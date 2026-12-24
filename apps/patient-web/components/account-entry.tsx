@@ -1,9 +1,9 @@
 import Link from 'next/link';
 import { SiteShell } from './patient-site-shell';
-import { AuthFormDesign } from './auth-form-design';
+import { AuthFormDesign, type BetterAuthFormOptions } from './auth-form-design';
 
 type Mode='login'|'register'|'recover';
-type Props={mode:Mode;next:string;signedIn:boolean;enabled:boolean;failed?:boolean;providers?:{google:boolean;apple:boolean}};
+type Props={mode:Mode;next:string;signedIn:boolean;enabled:boolean;failed?:boolean;providers?:{google:boolean;apple:boolean};better?:BetterAuthFormOptions|undefined;verified?:boolean;resetDone?:boolean};
 
 function AccountIcon({name}:{name:'shield'|'lock'|'arrow'}){
  const paths={
@@ -13,13 +13,13 @@ function AccountIcon({name}:{name:'shield'|'lock'|'arrow'}){
  };
  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
 }
-export function AccountEntry({mode,next,signedIn,enabled,failed=false,providers={google:false,apple:false}}:Props){
+export function AccountEntry({mode,next,signedIn,enabled,failed=false,providers={google:false,apple:false},better,verified=false,resetDone=false}:Props){
  const registering=mode==='register';
  const recovery=mode==='recover';
  const nextParam=next==='/account'?'':'?next='+encodeURIComponent(next);
 
  return <SiteShell navigation={[{href:'/',label:'Home'},{href:'/tests',label:'Tests & pricing'},{href:'/support',label:'Customer care'}]}>
-  <section className="fisher-account-entry" aria-labelledby="fisher-account-heading">
+  <section className={'fisher-account-entry'+(!recovery?' fisher-account-entry--minimal':'')} aria-labelledby="fisher-account-heading">
    <div className="fisher-account-entry-grid">
     <div className="fisher-account-entry-card">
      <div className="fisher-account-entry-lock"><AccountIcon name="lock"/></div>
@@ -29,12 +29,14 @@ export function AccountEntry({mode,next,signedIn,enabled,failed=false,providers=
      </nav>}
      <p className="fisher-eyebrow">{recovery?'Account recovery':registering?'Get started':'Welcome back'}</p>
      <h1 id="fisher-account-heading">{recovery?'Reset your password':registering?'Create your Fisher account':'Sign in to your Fisher account'}</h1>
-     <p className="fisher-account-entry-description">{recovery?(enabled?'Use the secure identity service to request a password reset.':'Enter the email address associated with your account to request a secure reset link.'):registering?'Your private space for managing collections, family profiles and authorized results.':'Access your bookings, authorized family profiles and released laboratory results in one secure place.'}</p>
+     {recovery&&<p className="fisher-account-entry-description">Enter the email address associated with your account to request a secure reset link.</p>}
+     {verified&&<div className="fisher-account-entry-alert" role="status">Your email is verified. Sign in to continue.</div>}
+     {resetDone&&<div className="fisher-account-entry-alert" role="status">Your password has been reset. Sign in again.</div>}
      {failed&&<div className="fisher-account-entry-alert fisher-account-entry-alert--error" role="status"><strong>We couldn’t complete account access.</strong><p>Please try again. No account access was granted from the unsuccessful attempt.</p></div>}
      {signedIn?<><div className="fisher-account-entry-alert" role="status"><strong>You’re already signed in</strong><p>Continue to your verified Fisher account.</p></div><Link className="fisher-button fisher-button--primary fisher-entry-action" href={next}>Continue to your account <AccountIcon name="arrow"/></Link></>:
       <>
-       {!enabled&&<div className="fisher-auth-availability" role="status"><span className="fisher-auth-availability-dot"/><div><strong>{recovery?'Password recovery is not available yet':registering?'Registration is not available yet':'Sign-in is not available yet'}</strong><small>Account access opens when authentication is connected. Do not enter real credentials.</small></div></div>}
-       <AuthFormDesign mode={mode} next={next} connected={enabled} providers={providers}/>
+       {recovery&&!enabled&&!better&&<div className="fisher-auth-availability" role="status"><span className="fisher-auth-availability-dot"/><div><strong>Password recovery is not available yet</strong><small>Account access opens when authentication is connected. Do not enter real credentials.</small></div></div>}
+       <AuthFormDesign mode={mode} next={next} connected={enabled} providers={providers} better={better}/>
       </>}
      <div className="fisher-account-entry-switch">{recovery?<>Remembered your password? <Link href={'/sign-in'+nextParam}>Back to sign in</Link></>:registering?<>Already have an account? <Link href={'/sign-in'+nextParam}>Sign in</Link></>:<>New to Fisher? <Link href={'/register'+nextParam}>Create an account</Link></>}</div>
      <div className="fisher-account-entry-help"><AccountIcon name="shield"/><span>Account privacy comes first.</span><Link href="/support">Account help</Link></div>

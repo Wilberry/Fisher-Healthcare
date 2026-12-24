@@ -21,7 +21,9 @@ describe('Patient account entry and provider signup',()=>{
  it('shows distinct honest prelaunch sign-in and registration pages without collecting credentials',()=>{
   for(const mode of ['login','register'] as const){
    const html=renderToStaticMarkup(<AccountEntry mode={mode} next="/account" signedIn={false} enabled={false}/>);
-   expect(html).toContain(mode==='login'?'Sign-in is not available yet':'Registration is not available yet');
+   for(const copy of ['Your private space for managing collections, family profiles and authorized results.','Access your bookings, authorized family profiles and released laboratory results in one secure place.','Registration is not available yet','Sign-in is not available yet','Account access opens when authentication is connected. Do not enter real credentials.'])expect(html).not.toContain(copy);
+   expect(html).not.toContain('fisher-auth-availability');
+   expect(html).not.toContain('<form');
    expect(html).toContain('disabled=""');
    expect(html).toContain('href="/register"');
    expect(html).toContain('href="/sign-in"');

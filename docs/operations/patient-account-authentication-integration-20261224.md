@@ -1,5 +1,7 @@
 # Patient account authentication integration (provider-configurable, prelaunch)
 
+**Provider decision superseded:** Wilberry approved Better Auth on 24 December 2026. See [ADR 0006](../adr/0006-better-auth-fisher-identity.md). The prior generic OIDC handoff remains isolated legacy/synthetic evidence; patient production activation must follow the Better Auth release plan.
+
 This change is **not** clinical launch authorization. The Patient Web's login, registration, email recovery handoff and separately configured Google/Apple actions use the approved identity provider, not password storage in Fisher. The centered account design remains the prelaunch presentation when no provider is configured. Once configured, the email action opens the provider's branded credential form; the provider handles password policy, verification, recovery, MFA and abuse prevention. The local UI does not collect or transmit passwords itself. Provider policy/branding and real social/email tests are outstanding until the owner selects and configures the provider.
 
 ## Implementation and isolation

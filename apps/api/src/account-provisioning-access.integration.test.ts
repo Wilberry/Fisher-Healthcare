@@ -64,6 +64,14 @@ suite.sequential('independent verified patient account provisioning',()=>{
    await expect(restricted.query('SELECT id FROM staff')).rejects.toThrow('permission denied');
   }finally{await writer.onModuleDestroy();await restricted.end();await pool.query('DROP OWNED BY '+role);await pool.query('DROP ROLE '+role);}
  });
+ it('provisions the separate Better Auth patient namespace only for the approved patient issuer and client',async()=>{
+  vi.stubEnv('FISHER_PATIENT_AUTH_PROVIDER','better-auth');vi.stubEnv('FISHER_BETTER_AUTH_ISSUER','https://fisher.example.test/api/auth');
+  await expect(accounts.provision(principal)).rejects.toThrow('Verified account identity required');
+  const patient={...principal,subject:'better-patient:'+randomUUID(),issuer:'https://fisher.example.test/api/auth',clientId:'fisher-patient-web'};
+  const result=await accounts.provision(patient);expect(result.verifiedContactEmail).toBe(true);
+  expect((await patients.list(patient.subject)).data).toHaveLength(0);
+  await expect(accounts.provision({...patient,subject:'synthetic-staff'})).rejects.toThrow();
+ });
  it('does not link distinct verified identities based on matching email',async()=>{
   const one=await accounts.provision(principal);
   const other=await accounts.provision({...principal,subject:subject+'-another'});

@@ -16,14 +16,21 @@ export class AccountProvisioningService implements OnModuleDestroy {
   const enabled=process.env.FISHER_ACCOUNT_ACCESS_MODE==='enabled';
   const synthetic=process.env.NODE_ENV!=='production'&&process.env.FISHER_PHASE2_BOOKING_MODE==='synthetic';
   if(!enabled&&!synthetic)throw new ServiceUnavailableException('Patient onboarding not enabled');
-  if(enabled&&(!identity.verifiedEmail||identity.issuer!==process.env.OIDC_ISSUER||!process.env.FISHER_OIDC_CLIENT_ID||identity.clientId!==process.env.FISHER_OIDC_CLIENT_ID||!identity.subject||identity.subject.length>255))
+  const better=process.env.FISHER_PATIENT_AUTH_PROVIDER==='better-auth';
+  const approvedIssuer=better?process.env.FISHER_BETTER_AUTH_ISSUER:process.env.OIDC_ISSUER;
+  const approvedClient=better?'fisher-patient-web':process.env.FISHER_OIDC_CLIENT_ID;
+  if(enabled&&(!identity.verifiedEmail||!approvedIssuer||identity.issuer!==approvedIssuer||!approvedClient||identity.clientId!==approvedClient||!identity.subject||identity.subject.length>255||
+   (better&&!/^better-patient:[A-Za-z0-9_-]{1,100}$/.test(identity.subject))))
    throw new ForbiddenException('Verified account identity required');
   if(!this.pool)throw new ServiceUnavailableException('Database unavailable');
   const result=await this.pool.query<{id:string;email:string|null}>(`INSERT INTO users(identity_subject,email)
    VALUES($1,$2)
    ON CONFLICT(identity_subject) DO UPDATE
      SET email=COALESCE(EXCLUDED.email,users.email),updated_at=now()
+   WHERE EXCLUDED.email IS NOT NULL AND users.email IS DISTINCT FROM EXCLUDED.email
    RETURNING id,email`,[identity.subject,identity.verifiedEmail??null]);
-  return {accountId:result.rows[0]!.id,verifiedContactEmail:Boolean(result.rows[0]?.email)};
+  const account=result.rows[0]??(await this.pool.query<{id:string;email:string|null}>('SELECT id,email FROM users WHERE identity_subject=$1',[identity.subject])).rows[0];
+  if(!account)throw new ServiceUnavailableException('Patient account unavailable');
+  return {accountId:account.id,verifiedContactEmail:Boolean(account.email)};
  }
 }

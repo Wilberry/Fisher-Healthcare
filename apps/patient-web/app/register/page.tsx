@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { AccountEntry } from '../../components/account-entry';
 import { patientRegistrationAvailable, patientProviderConnection, readSession, safeLocalRedirect } from '../../lib/patient-auth';
+import { betterAuthFormOptions } from '../../lib/better-auth-config';
 import { scalarQuery } from '../../lib/public-api';
 
 export const dynamic='force-dynamic';
@@ -9,5 +10,6 @@ export default async function Register({searchParams}:{searchParams:Promise<{nex
  const query=await searchParams;
  const next=safeLocalRedirect(scalarQuery(query.next,300));
  const session=await readSession();
- return <AccountEntry mode="register" next={next} signedIn={Boolean(session)} enabled={patientRegistrationAvailable()} providers={{google:Boolean(patientProviderConnection('google')),apple:Boolean(patientProviderConnection('apple'))}} failed={query.auth==='failed'}/>;
+ const better=betterAuthFormOptions();
+ return <AccountEntry mode="register" next={next} signedIn={Boolean(session)} enabled={Boolean(better?.registration)||patientRegistrationAvailable()} better={better} providers={{google:Boolean(patientProviderConnection('google')),apple:Boolean(patientProviderConnection('apple'))}} failed={query.auth==='failed'}/>;
 }
