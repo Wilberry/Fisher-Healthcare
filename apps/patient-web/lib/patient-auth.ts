@@ -46,6 +46,11 @@ function secret():Buffer{
 export function patientLoginAvailable():boolean{
  try{if(!loginConfig())return false;secret();return true;}catch{return false;}
 }
+/** Registration is opt-in only after the approved provider is confirmed to
+ * support the OIDC prompt=create extension. A login config alone is insufficient. */
+export function patientRegistrationAvailable():boolean{
+ return process.env.FISHER_OIDC_REGISTRATION_MODE==='prompt-create'&&patientLoginAvailable();
+}
 export function seal(value:Sealed):string{
  const nonce=randomBytes(12);
  const cipher=createCipheriv('aes-256-gcm',secret(),nonce);
