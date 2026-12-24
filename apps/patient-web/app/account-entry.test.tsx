@@ -23,6 +23,8 @@ describe('Patient account entry and provider signup',()=>{
    const html=renderToStaticMarkup(<AccountEntry mode={mode} next="/account" signedIn={false} enabled={false}/>);
    for(const copy of ['Your private space for managing collections, family profiles and authorized results.','Access your bookings, authorized family profiles and released laboratory results in one secure place.','Registration is not available yet','Sign-in is not available yet','Account access opens when authentication is connected. Do not enter real credentials.'])expect(html).not.toContain(copy);
    expect(html).not.toContain('fisher-auth-availability');
+   expect(html).not.toContain('Account privacy comes first.');
+   expect(html).not.toContain('Account help');
    expect(html).not.toContain('<form');
    expect(html).toContain('disabled=""');
    expect(html).toContain('href="/register"');
